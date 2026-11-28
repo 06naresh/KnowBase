@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
 import App from "@/App";
 import {
+  adminUser,
   agentUser,
   customerUser,
   errorBody,
@@ -184,6 +185,45 @@ describe("public application", () => {
   it("redirects non-agent users away from the agent portal", async () => {
     window.history.pushState({}, "", "/agent/tickets");
     installAuthenticatedFetchMock(() => mockFetchResponse({ data: [] }));
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /Find answers and get back to what matters/i,
+      }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
+  });
+
+  it("redirects unauthenticated visitors away from the admin portal", async () => {
+    window.history.pushState({}, "", "/admin/users");
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/login");
+    expect(window.location.search).toContain("next=%2Fadmin%2Fusers");
+  });
+
+  it("redirects non-admin users away from the admin portal", async () => {
+    window.history.pushState({}, "", "/admin/users");
+    installAuthenticatedFetchMock(
+      () => mockFetchResponse({ data: [] }),
+      { ...adminUser, role: "AGENT" },
+    );
 
     await act(async () => {
       render(

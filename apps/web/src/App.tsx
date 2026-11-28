@@ -1,9 +1,19 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
+import { AdminLayout } from "@/layouts/AdminLayout";
 import { AgentLayout } from "@/layouts/AgentLayout";
 import { CustomerLayout } from "@/layouts/CustomerLayout";
 import { PublicLayout } from "@/layouts/PublicLayout";
 import { ArticlePage } from "@/pages/ArticlePage";
+import { AdminAuditLogsPage } from "@/pages/admin/AdminAuditLogsPage";
+import { AdminCategoriesPage } from "@/pages/admin/AdminCategoriesPage";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminFaqsPage } from "@/pages/admin/AdminFaqsPage";
+import { AdminKnowledgePage } from "@/pages/admin/AdminKnowledgePage";
+import { AdminRolesPage } from "@/pages/admin/AdminRolesPage";
+import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage";
+import { AdminTicketsPage } from "@/pages/admin/AdminTicketsPage";
+import { AdminUsersPage } from "@/pages/admin/AdminUsersPage";
 import { AgentDashboardPage } from "@/pages/agent/AgentDashboardPage";
 import { AgentNotificationsPage } from "@/pages/agent/AgentNotificationsPage";
 import { AgentTicketListPage } from "@/pages/agent/AgentTicketListPage";
@@ -22,6 +32,7 @@ import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { TicketCreatePage } from "@/pages/customer/TicketCreatePage";
 import { TicketDetailPage } from "@/pages/customer/TicketDetailPage";
 import { TicketListPage } from "@/pages/customer/TicketListPage";
+import { RequireAdmin } from "@/routes/require-admin";
 import { RequireAgent } from "@/routes/require-agent";
 import { RequireCustomer } from "@/routes/require-customer";
 
@@ -58,6 +69,20 @@ export default function App() {
             <Route path="tickets" element={<AgentTicketListPage />} />
             <Route path="tickets/:ticketId" element={<AgentTicketWorkspacePage />} />
             <Route path="notifications" element={<AgentNotificationsPage />} />
+          </Route>
+        </Route>
+
+        <Route path="/admin" element={<RequireAdmin />}>
+          <Route element={<AdminLayout />}>
+            <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="roles" element={<AdminRolesPage />} />
+            <Route path="tickets" element={<AdminTicketsPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="knowledge" element={<AdminKnowledgePage />} />
+            <Route path="faqs" element={<AdminFaqsPage />} />
+            <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
         </Route>
       </Routes>

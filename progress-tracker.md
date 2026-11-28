@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 9 committed as `3b77e13`; authoritative Phase 10 agent portal implemented and verified (uncommitted)
-**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, and frontend Phases 8–10 completed; later phases require explicit approval
+**Status:** Phases 9 and 10 committed as `3b77e13` and `b6ed83b`; authoritative Phase 11 admin portal fully implemented, verified, and awaiting commit authorization
+**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints and documented Phase 11 admin APIs implemented and verified; frontend Phases 8–11 implemented and verified; Phase 11 remains uncommitted
 **Last updated:** 2026-11-29
 
 ---
@@ -55,11 +55,12 @@ This tracker records progress. It does not independently authorize implementatio
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified; Phase 7 reused existing KB/FAQ tables |
-| Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; approved minimal Phase 9 category and customer-notification endpoints added; later API work pending |
-| Frontend implementation | In progress | Phase 8 public website, authentication, theme system, and shared UI committed as `0ec4069`; Phase 9 customer portal committed as `3b77e13`; authoritative Phase 10 agent portal implemented and verified, awaiting commit authorization |
+| Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; approved minimal Phase 9 category and customer-notification endpoints added; documented Phase 11 admin dashboard/statistics/summary, reporting, audit-log read, and ticket-category management APIs added and fully verified |
+| Frontend implementation | Completed for Phases 8–11 | Phase 8 public website, authentication, theme system, and shared UI committed as `0ec4069`; Phase 9 customer portal committed as `3b77e13`; authoritative Phase 10 agent portal committed as `b6ed83b`; authoritative Phase 11 admin portal fully implemented and verified but uncommitted |
 | Customer portal workflow | Completed | Approved Phase 9 customer layout, dashboard, ticket list/create/detail, public replies/reopen, attachments, profile, notifications, role guard, and tests implemented, verified, and committed as `3b77e13` |
-| Agent portal workflow | Completed | Authoritative Phase 10 agent layout, dashboard, queue/filters, workspace, public replies, internal notes, assignment/status/priority controls, attachments, history, notifications, role guard, and tests implemented and verified |
-| Automated testing | In progress | Backend suite: 80 passed; frontend suite: 36 passed across 16 files; customer E2E suite: 5 passed; agent E2E suite: 2 passed; later-phase tests pending |
+| Agent portal workflow | Completed | Authoritative Phase 10 agent layout, dashboard, queue/filters, workspace, public replies, internal notes, assignment/status/priority controls, attachments, history, notifications, role guard, and tests implemented, verified, and committed as `b6ed83b` |
+| Admin portal workflow | Completed — uncommitted | Authoritative Phase 11 admin portal explicitly approved on 2026-11-29; guard, layout, dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, and settings fully implemented and verified |
+| Automated testing | Completed for Phase 11 | Final clean run: backend 87 passed; frontend typecheck/build passed; Vitest 56 passed across 25 files; Playwright 9 passed (5 customer, 2 agent, 2 admin); `git diff --check` clean |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -225,13 +226,13 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 7 | Ticket messages and internal notes (included in approved Phase 5 scope) | Completed |
 | 8 | Attachment handling (approved Phase 6) | Completed |
 | 9 | Knowledge base and FAQ | Completed |
-| 10 | Admin dashboard and administration features | Not started |
+| 10 | Admin dashboard and administration features | Completed — authorized Phase 11 scope implemented and verified; uncommitted |
 | 11 | Frontend public website and authentication (authoritative Phase 8) | Completed |
 | 12 | Notifications and supporting functionality | Partial — minimal customer notification APIs/UI implemented under authoritative Phase 9 and agent notification UI implemented under authoritative Phase 10; broader supporting functionality pending |
 | 13 | Testing, security, and quality assurance | Not started |
 | 14 | Deployment and release verification | Not started |
 
-**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, and recorded in section 29. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
+**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, committed as `b6ed83b`, and recorded in section 29; authoritative Phase 11 — admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, and recorded in sections 31–32; it remains uncommitted. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
 
 ### Phase completion rules
 
@@ -366,13 +367,15 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Admin dashboard layout | Not started |
-| User management | Not started |
-| Role management | Not started |
-| Ticket category management | Not started |
-| Knowledge article management | Not started |
-| FAQ management | Not started |
-| Audit-log viewing | Not started |
+| Admin dashboard layout | Completed — implemented and verified with component tests on 2026-11-29 |
+| User management | Completed — search/filter/pagination, account creation, role changes, lifecycle actions, confirmations, and backend-error handling implemented and verified |
+| Role management | Completed — approved roles and high-level responsibilities displayed; role changes directed through user management |
+| Ticket administration | Completed — all-ticket queue with search/status/priority/category/assignment filters, pagination, selected-ticket workspace, separate public conversation and support-team-only internal notes, admin controls, history, and tests verified |
+| Ticket category management | Completed — backend CRUD/deactivation and frontend create/edit/deactivate screen with confirmation implemented and verified |
+| Knowledge article management | Completed — article create/edit, safe preview, status-based publish/unpublish, delete, categories, tags, published-only notice, and tests verified |
+| FAQ management | Completed — FAQ create/edit, publish/unpublish, ordering, delete, categories, published-only notice, and tests verified |
+| Audit-log viewing | Completed — read-only records, filters, pagination, detail view, and safe-details allowlist implemented and verified |
+| Settings boundary | Completed — environment-managed configuration boundary displayed without invented controls, stored values, or secrets |
 
 ### 6.8 Frontend and shared functionality
 
@@ -389,7 +392,7 @@ Use this section to monitor individual features.
 | In-memory access-token session handling | Completed |
 | Customer dashboard | Completed |
 | Agent dashboard | Completed |
-| Admin dashboard | Not started |
+| Admin dashboard | Completed — implemented and verified with Phase 11 component and E2E tests |
 | Responsive layout | Completed |
 | Light theme | Completed |
 | Dark theme | Completed |
@@ -441,8 +444,8 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Phase 9 full backend suite re-verified during Phase 10: 80 passed on 2026-11-29 |
-| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, Phase 6 attachment endpoints, Phase 7 knowledge/FAQ endpoints, and Phase 9 category/notification endpoints tested with Pytest/HTTPX |
+| Backend unit tests | Completed | Final clean Phase 11 backend suite: 87 passed, 0 failed, 0 skipped, 1 upstream deprecation warning on 2026-11-29 in 84.71s |
+| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, Phase 6 attachment endpoints, Phase 7 knowledge/FAQ endpoints, Phase 9 category/notification endpoints, and Phase 11 admin summary/reporting/audit/category endpoints tested with Pytest/HTTPX |
 | Category and notification API tests | Completed | Phase 9 backend tests cover active-category filtering, authentication, user-scoped notification access, owner-concealing 404 responses, read/read-all/delete, filters, pagination bounds, validation errors, and route registration |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
@@ -457,11 +460,12 @@ Testing must be recorded based on actual execution.
 | Account lifecycle tests | Completed | Phase 4 activation, deactivation, soft delete, restore, revocation, and audit tests passed |
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
 | KB/FAQ visibility and sanitization tests | Completed | Phase 7 tests cover published-only public reads, administrative authorization, allowlist HTML sanitization, duplicate slugs, search/filtering/pagination, related articles, publication changes, and audit records |
-| Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, and Phase 7 content-management events verified |
-| Frontend component tests | Completed | Phase 10 full Vitest/RTL suite: 36 passed across 16 files on 2026-11-29 |
-| Customer E2E tests | Completed | Phase 9 Playwright customer workflow suite: 5 passed on 2026-11-29 during final Phase 10 verification |
-| Agent E2E tests | Completed | Phase 10 Playwright agent workflow suite: 2 passed on 2026-11-29 |
-| Admin E2E tests | Not started | Pending |
+| Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, Phase 7 content-management events, and Phase 11 read-only audit-log list/detail/filter/pagination verified |
+| Frontend component tests | Completed | Final clean Phase 11 Vitest/RTL suite: 56 passed across 25 files on 2026-11-29, 0 failed, 0 skipped; Node `--localstorage-file` warnings are non-blocking |
+| Admin frontend component tests | Completed | Dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, settings, guard, and login-redirect tests all passed in the final 56-test suite |
+| Customer E2E tests | Completed | Phase 9 Playwright customer workflow suite: 5 passed on 2026-11-29 during final Phase 11 verification |
+| Agent E2E tests | Completed | Phase 10 Playwright agent workflow suite: 2 passed on 2026-11-29 during final Phase 11 verification |
+| Admin E2E tests | Completed | Phase 11 Playwright admin sign-in redirect and non-admin denial: 2 passed in the final 9-test full suite |
 | Accessibility tests | Not started | Pending |
 | Performance tests | Not started | Pending |
 | Production smoke tests | Not started | Pending |
@@ -492,7 +496,7 @@ Security is a release requirement, not an optional enhancement.
 | Refresh-token rotation | Completed |
 | Session revocation | Completed |
 | Backend RBAC | Completed |
-| Resource-level authorization | Completed — Phase 9 notification endpoints derive ownership from the authenticated session and conceal foreign records with 404 responses |
+| Resource-level authorization | Completed — Phase 9 notification endpoints derive ownership from the authenticated session and conceal foreign records with 404 responses; Phase 11 admin/report/audit/category endpoints enforce ADMIN, `report.view`, and `audit.view` checks in the backend |
 | Customer ticket ownership | Completed — Phase 5 backend tests plus Phase 9 customer route and Playwright cross-ticket denial tests passed |
 | Internal-note confidentiality | Completed — Phase 5 backend separation plus Phase 9 frontend/E2E tests prove secret note content is absent from customer responses and UI; Phase 10 keeps agent notes on a separate endpoint with an explicit support-team-only label |
 | Attachment validation | Completed — Phase 6 backend and Phase 9 frontend validation cover approved formats, size, and count limits |
@@ -500,6 +504,7 @@ Security is a release requirement, not an optional enhancement.
 | Attachment metadata isolation | Completed |
 | Customer portal role guard | Completed — unauthenticated visitors are redirected to login with `next`; non-CUSTOMER sessions are redirected away from customer routes |
 | Agent portal role guard | Completed — unauthenticated visitors are redirected to login with `next`; non-AGENT sessions are redirected away from agent routes |
+| Admin portal role guard | Completed — `RequireAdmin` redirects unauthenticated visitors to login with `next` and non-ADMIN sessions away from admin routes; backend remains authoritative |
 | CORS restrictions | Completed |
 | CSRF protection | Completed |
 | Frontend access-token storage | Completed — Phase 8 keeps access tokens in memory and verifies no access token is persisted to `localStorage` |
@@ -512,7 +517,7 @@ Security is a release requirement, not an optional enhancement.
 | Rate limiting | Not started |
 | Secure response headers | Partial — Phase 6 attachment downloads set `X-Content-Type-Options: nosniff` and safe `Content-Disposition`; global headers remain pending |
 | Secret management | Completed |
-| Audit logging | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, and Phase 7 content-management events verified |
+| Audit logging | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, Phase 7 content-management events, and Phase 11 read-only audit-log access verified |
 | Last-active-admin protection | Completed |
 | Account lifecycle session revocation | Completed |
 | Production HTTPS and cookie configuration | Not started |
@@ -542,6 +547,7 @@ Critical security requirements must be verified with negative tests and direct A
 | Verify KB/FAQ schema usage | Completed | Phase 7 reused the existing Phase 2 category, article, tag, and FAQ tables; no migration was required |
 | Verify Phase 9 category/notification data access | Completed | Phase 9 reused existing ticket-category and notification tables; no migration was required |
 | Verify Phase 10 ticket/assignment/note/notification data access | Completed | Phase 10 reused existing API-backed ticket data; no schema change or migration was required |
+| Verify Phase 11 admin/report/audit/category data access | Completed | Phase 11 reused existing user, ticket, assignment, audit, content, and category tables; no schema change or migration was required |
 | Configure Neon production database | Not started |
 | Validate production migrations | Not started |
 
@@ -759,7 +765,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 7 is committed as `aafed13`, Phase 8 is committed as `0ec4069`, and authoritative Phase 9 — the customer portal — is committed as `3b77e13`. Authoritative Phase 10 — the agent portal — was explicitly approved, implemented, and verified; its changes remain uncommitted pending authorization.
+Phase 7 is committed as `aafed13`, Phase 8 is committed as `0ec4069`, authoritative Phase 9 — the customer portal — is committed as `3b77e13`, and authoritative Phase 10 — the agent portal — is committed as `b6ed83b`. Authoritative Phase 11 — the admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, and recorded in sections 31–32; it remains uncommitted.
 
 | Order | Task | Status |
 |---:|---|---|
@@ -790,10 +796,12 @@ Phase 7 is committed as `aafed13`, Phase 8 is committed as `0ec4069`, and author
 | 25 | Commit verified Phase 9 changes, if authorized | Completed as `3b77e13` |
 | 26 | Obtain explicit approval for the next development phase | Completed — authoritative Phase 10 agent portal approved |
 | 27 | Implement approved Phase 10 agent portal scope | Completed |
-| 28 | Commit verified Phase 10 changes, if authorized | Pending |
-| 29 | Obtain explicit approval for the next development phase | Pending |
+| 28 | Commit verified Phase 10 changes, if authorized | Completed as `b6ed83b` |
+| 29 | Obtain explicit approval for the next development phase | Completed — authoritative Phase 11 admin portal approved |
+| 30 | Implement approved Phase 11 admin portal scope | Completed — fully verified |
+| 31 | Commit verified Phase 11 changes, if authorized | Pending — explicit authorization required |
 
-Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval, verified, and committed as `0ec4069`. Phase 9 was explicitly approved on 2026-11-29, implemented, verified, recorded in section 28, and committed as `3b77e13`. Phase 10 was explicitly approved, implemented, verified, and recorded in section 29; its changes remain uncommitted pending authorization. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
+Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval, verified, and committed as `0ec4069`. Phase 9 was explicitly approved on 2026-11-29, implemented, verified, recorded in section 28, and committed as `3b77e13`. Phase 10 was explicitly approved, implemented, verified, recorded in section 29, and committed as `b6ed83b`. Phase 11 was explicitly approved on 2026-11-29, implemented, fully verified, and recorded in sections 31–32; it remains uncommitted. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
 
 ---
 
@@ -1540,8 +1548,8 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Reason: Existing Phase 8/9 security behavior must remain unchanged.
 
 ### In Progress
-- [ ] None. Approved Phase 10 deliverables are implemented and verified.
-- [ ] Phase 10 changes remain uncommitted pending explicit project-owner authorization.
+- [ ] None. Approved Phase 10 deliverables are implemented, verified, and committed as `b6ed83b`.
+- [x] Phase 10 changes were committed as `b6ed83b` (`Add Phase 10 agent portal`) after explicit project-owner authorization.
 
 ### Files Created or Modified
 - Frontend created: `apps/web/src/features/agent/agent-attachment-list.tsx`, `agent-controls.test.tsx`, `agent-conversation.tsx`, `agent-dashboard.test.tsx`, `agent-public-reply-editor.tsx`, `agent-ticket-card.tsx`, `agent-workspace.test.tsx`, `assignment-controls.test.tsx`, `assignment-controls.tsx`, `internal-notes-panel.tsx`, `lifecycle.ts`, `schemas.ts`, and `ticket-controls.tsx` under `apps/web/src/features/agent/`.
@@ -1578,16 +1586,16 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: No agent-accessible user-directory endpoint exists in the approved API contract, so assignment targets are limited to the acting agent and prior assignees until a separately approved endpoint is added.
 - Issue: Playwright agent workflows use mocked API responses and do not exercise a live backend or production credentials.
 - Issue: Full accessibility audit, admin portal, global secure-response headers, rate limiting, and deployment remain outside the verified Phase 10 scope.
-- Issue: Phase 10 changes are verified but uncommitted pending authorization.
+- Issue: Phase 10 changes were verified but uncommitted when originally recorded; they were subsequently committed as `b6ed83b` after authorization.
 
 ### Decisions Required
-- Decision: Authorization to commit the verified Phase 10 changes, if desired.
-- Decision: Explicit approval before beginning authoritative Phase 11 — Admin Portal.
+- Decision: Authorization to commit the verified Phase 10 changes — completed as `b6ed83b`.
+- Decision: Explicit approval before beginning authoritative Phase 11 — Admin Portal — completed on 2026-11-29.
 - Reason: No push, merge, or deployment has been authorized.
 
 ### Next Steps
-1. Commit the Phase 10 changes only if authorized by the project owner.
-2. Obtain explicit approval before beginning authoritative Phase 11 — Admin Portal.
+1. Commit the Phase 10 changes only if authorized by the project owner — completed as `b6ed83b`.
+2. Obtain explicit approval before beginning authoritative Phase 11 — Admin Portal — completed.
 3. Continue recording verified progress in this tracker after each approved task.
 4. Reconcile the KB-008 phase labels only when explicitly approved.
 
@@ -1597,6 +1605,202 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - No planning document was rewritten and no database migration was added.
 
 ### Approval Status
-- Phase 10: Explicitly approved by the project owner on 2026-11-29, implemented, verified, and recorded here; changes remain uncommitted pending authorization.
-- Phase 11: Not started; explicit approval is required before implementation.
+- Phase 10: Explicitly approved by the project owner on 2026-11-29, implemented, verified, recorded here, and committed as `b6ed83b`.
+- Phase 11: Explicitly approved by the project owner on 2026-11-29; implementation and verification completed and recorded in sections 31–32.
+
+---
+
+## 30. Phase 11 Implementation Plan — 2026-11-29
+
+### Feature Scope
+- Implement the authoritative Phase 11 Admin Portal scope in `docs/development-phases.md` section 15 and the admin UI requirements in `docs/frontend-design.md` sections 10 and 26.
+- Add an ADMIN-only layout, route guard, dashboard, user/role management, ticket administration, ticket-category management, knowledge/article/category/tag management, FAQ management, audit-log viewer, and any analytics/settings screens supported by existing backend APIs.
+- Preserve all existing public, customer, agent, backend, security, and authorization behavior.
+
+### Planned Files
+- Add admin routes and guard following the existing customer and agent patterns.
+- Add an `AdminLayout`, admin pages, and feature modules under the existing frontend structure.
+- Extend shared API types and narrowly scoped API wrappers only where required by admin screens.
+- Add frontend component tests and an admin Playwright workflow, following existing mocking conventions.
+
+### Database and API Changes
+- Do not add a database migration; reuse existing tables.
+- The project owner explicitly approved adding documented backend APIs needed unblock the admin portal. Implement only endpoints already defined in `docs/api-contracts.md`: administrative dashboard/statistics/summaries, reporting, audit-log reads, and ticket-category management.
+- Do not change approved API contracts otherwise. Consume existing admin/user/ticket/content endpoints and surface backend errors safely.
+- Do not introduce a public administrator-registration route or client-side permission escalation.
+- No documented settings or role/permission-list API exists, so the settings screen must expose no invented controls and the roles screen must direct role changes through the documented user-role endpoint. No undocumented admin article/FAQ listing endpoint will be added; the UI must state that the current public list exposes only published content.
+
+### Frontend Changes
+- Add `/admin/dashboard`, `/admin/users`, `/admin/roles`, `/admin/tickets`, `/admin/categories`, `/admin/knowledge`, `/admin/faqs`, `/admin/audit-logs`, and `/admin/settings` routes as required by the approved design.
+- Use role-aware navigation and confirmation dialogs for role changes, deactivation, deletion, and other sensitive actions.
+- Show loading, empty, error, and success states; keep audit records read-only.
+- Keep access tokens in memory and preserve credentialed refresh/logout with CSRF headers.
+
+### Security Considerations
+- Backend RBAC remains authoritative; frontend guards and hidden controls are not security boundaries.
+- User and audit data must be requested only through authorized administrator endpoints.
+- Role selectors must exist only in the administrator-managed account workflow; public registration remains CUSTOMER-only.
+- Last-active-administrator rejections must be displayed without falsely updating account state.
+- Account-management operations must invalidate or refresh affected frontend data and react to revoked sessions.
+
+### Testing Strategy
+- Run the full backend suite to check for regressions.
+- Run frontend typecheck, Vitest/RTL, and production build.
+- Run all Playwright suites, including new admin workflows and non-admin denial checks.
+- Record exact commands and actual pass/fail/skip results in this tracker before reporting completion.
+
+### Risks or Blockers
+- Some Phase 11 screens may lack dedicated backend analytics, settings, roles, or category endpoints. If an approved endpoint is missing, implement only what the existing API supports and report the gap rather than inventing an undocumented endpoint.
+- KB-008 phase-label alignment remains open and non-blocking; authoritative `docs/development-phases.md` labels govern this implementation.
+- No push, merge, or deployment is authorized.
+
+---
+
+## 31. Phase 11 Verification Snapshot — 2026-11-29
+
+> Historical snapshot: this record is superseded by section 32, which contains the final clean full-suite results and completion status. The snapshot is retained for verification history.
+
+### Completed
+- [x] Verified the ADMIN-only route guard, admin layout, `/admin/*` routes, admin sign-in redirect, and unauthenticated/non-admin denial behavior.
+- [x] Verified the admin dashboard, user-management, and roles screens with frontend component tests.
+- [x] Verified the documented backend additions: administrative dashboard/statistics/summaries, ticket/category/agent reporting, read-only audit-log list/detail with filtering and pagination, and ticket-category create/read/update/deactivate operations.
+- [x] Confirmed backend RBAC denials for customer and agent sessions, admin success paths, report/audit permission checks, and category deactivation preserving references.
+- [x] Confirmed no database migration was required because Phase 11 reused existing user, ticket, assignment, audit, content, and category tables.
+- [x] Confirmed the current full Playwright suite still passes after adding admin sign-in and non-admin denial workflows.
+- [x] Confirmed no whitespace errors with `git diff --check`.
+
+### In Progress at Snapshot Time — Subsequently Completed in Section 32
+- [x] Admin ticket administration screen and workspace.
+- [x] Admin ticket-category management screen.
+- [x] Admin knowledge/category/tag management screen.
+- [x] Admin FAQ/category management screen.
+- [x] Admin audit-log viewer screen.
+- [x] Admin settings screen that exposes no invented controls or secrets.
+- [x] Final full-suite rerun after all operational screens and their component tests are complete.
+- [x] Phase 11 remains uncommitted; commit requires explicit project-owner authorization.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — initial run was invalid because another test process reset the same local test schema concurrently: 1 failed, 72 passed, 7 errors in 171.34s with `duplicate key value violates unique constraint "pg_type_typname_nsp_index"` and `relation "roles" does not exist`.
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — clean serial rerun: 87 passed, 0 failed, 0 skipped, 1 warning in 150.86s.
+- `npm run typecheck` from `apps/web` — succeeded.
+- `npm test -- --run` from `apps/web` — 16 test files passed, 39 tests passed, 0 failed, 0 skipped.
+- `npm run build` from `apps/web` — succeeded; Vite reported non-blocking Zod annotation warnings from dependency files.
+- `npx playwright test` from `tests/e2e` — 9 passed, 0 failed, 0 skipped (5 customer, 2 agent, 2 admin).
+- `git diff --check` from the repository root — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Backend coverage included admin dashboard/statistics/summary and report response keys, customer/agent denial for admin/report/audit/category-management endpoints, audit-log filters/pagination/detail, safe audit details, category create/update/deactivate behavior, category reference preservation, and unaffected last-active-administrator protection.
+- Frontend coverage included admin guard redirection, admin login redirect, dashboard counts/statistics/workload rendering, user search/filter/pagination, creation for all three roles from the same form, role-change confirmation, lifecycle confirmations, backend-error display, and last-active-admin error presentation.
+- E2E coverage included admin sign-in redirect to `/admin/dashboard`, admin navigation visibility, and non-admin denial of `/admin/users`.
+
+### Issues
+- Issue: The first backend verification run raced with another process that reset `knowbase_test` simultaneously, producing DDL uniqueness errors and cascading missing-table errors. A clean serial rerun passed all 87 tests; no application defect was identified.
+- Issue: At the time of this snapshot, admin ticket, category, knowledge, FAQ, audit-log, and settings screens were still being implemented, so the 39-test frontend run and 9-test E2E run were partial Phase 11 evidence. Resolved by the final clean run recorded in section 32.
+- Issue: KB-008 phase-label alignment remains open; implementation follows authoritative `docs/development-phases.md` Phase 11 scope.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings in this environment.
+- Issue: The Vite build emitted non-blocking Rollup warnings about comments inside Zod v4 dependency files; no source error was reported.
+- Issue: No configured API lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added in Phase 11.
+- Issue: No settings or role/permission-list API exists in the approved contract; the settings screen must expose no invented controls, and the roles screen must not invent permission mappings.
+- Issue: No documented administrator list endpoint exists for drafts or unpublished KB/FAQ content; the admin UI must state that the current list exposes only published content rather than inventing an undocumented API.
+- Issue: Playwright workflows use mocked API responses and do not exercise a live backend or production credentials.
+- Issue: No push, merge, or deployment has been authorized or performed.
+
+### Decisions Required
+- Decision: Authorization to commit the fully verified Phase 11 changes after the remaining screens and final rerun are complete — screens and final rerun completed in section 32; commit authorization is still pending.
+- Reason: Phase 11 implementation is now fully verified; no push, merge, or deployment has been authorized.
+
+### Next Steps
+1. Finish the remaining admin operational screens and their component tests — completed in section 32.
+2. Rerun backend, frontend typecheck/Vitest/build, all Playwright suites, and `git diff --check` against the final working tree — completed in section 32.
+3. Append a Phase 11 completion record containing final actual results — completed in section 32.
+4. Commit only if explicitly authorized by the project owner; do not push, merge, or deploy.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 11 verification status updates across project, phase, feature, testing, security, database, next-step, and approval sections, plus this verification snapshot.
+- No planning document was rewritten and no database migration was added.
+
+### Approval Status
+- Phase 11: Explicitly approved by the project owner on 2026-11-29; implementation and verification at snapshot time were in progress and are now completed in section 32.
+- Commit: Not authorized or performed for Phase 11.
+
+---
+
+## 32. Phase 11 Completion Record — 2026-11-29
+
+### Completed
+- [x] Implemented the full authorized Phase 11 admin portal: ADMIN-only guard and layout, dashboard, user management, role overview, ticket administration, category management, knowledge management, FAQ management, read-only audit-log viewer, and settings boundary.
+- [x] Implemented the documented additive backend APIs: admin dashboard/statistics/user and ticket summaries, ticket/category/agent reports, read-only audit-log list and detail, and ticket-category create/read/update/deactivate.
+- [x] Enforced backend authorization with `ADMIN`, `report.view`, and `audit.view` checks; customer and agent denial paths were tested.
+- [x] Kept public messages and internal notes separate in the admin ticket workspace and verified that secret note content is not exposed through customer-facing paths.
+- [x] Preserved existing public, customer, agent, backend, and security behavior.
+- [x] Added no database migration, no dependency, and no undocumented settings, role/permission-list, or draft/unpublished-content API.
+- [x] Ran the final clean full suite after all implementation agents completed; all commands passed.
+- [x] Updated this tracker incrementally; no planning document was rewritten.
+
+### Files Created
+- Backend endpoints: `apps/api/app/api/v1/endpoints/admin.py`, `apps/api/app/api/v1/endpoints/audit_logs.py`, `apps/api/app/api/v1/endpoints/reports.py`.
+- Backend schemas: `apps/api/app/schemas/admin.py`, `apps/api/app/schemas/audit.py`, `apps/api/app/schemas/category.py`.
+- Backend services: `apps/api/app/services/admin.py`, `apps/api/app/services/audit.py`, `apps/api/app/services/categories.py`.
+- Backend tests: `apps/api/tests/test_admin_api.py`.
+- Frontend administration: `apps/web/src/features/admin/`, `apps/web/src/layouts/AdminLayout.tsx`, `apps/web/src/routes/require-admin.tsx`, `apps/web/src/components/ui/confirm-dialog.tsx`.
+- Frontend admin pages and co-located components/tests: `apps/web/src/pages/admin/`.
+- Admin E2E coverage: `tests/e2e/admin/admin.spec.ts`.
+
+### Files Modified
+- Backend: `apps/api/app/api/v1/endpoints/categories.py`, `apps/api/app/api/v1/router.py`.
+- Frontend shared wiring/types/tests: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`, `apps/web/src/features/auth/auth.test.tsx`, `apps/web/src/pages/LoginPage.tsx`, `apps/web/src/test/fetch.ts`, `apps/web/src/types/api.ts`.
+- Progress record: `progress-tracker.md`.
+
+### Database Changes
+- None. Phase 11 reused existing user, role, ticket, assignment, audit, article, FAQ, and category tables.
+- No Alembic migration was added or executed.
+- Category deletion deactivates the existing record instead of deleting it, preserving ticket references.
+- The approved category schema has no persisted slug column; responses use a safe derived slug without a schema change.
+
+### API Changes
+- Added `GET /api/v1/admin/dashboard`, `GET /api/v1/admin/statistics`, `GET /api/v1/admin/users/summary`, and `GET /api/v1/admin/tickets/summary`.
+- Added `GET /api/v1/reports/tickets`, `GET /api/v1/reports/agents`, and `GET /api/v1/reports/categories`.
+- Added `GET /api/v1/audit-logs` and `GET /api/v1/audit-logs/{audit_id}`.
+- Added `POST /api/v1/categories`, `GET /api/v1/categories/{category_id}`, `PATCH /api/v1/categories/{category_id}`, and `DELETE /api/v1/categories/{category_id}` while preserving existing `GET /api/v1/categories` behavior.
+- No undocumented settings, role/permission-list, or administrator draft/unpublished-content endpoints were added.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 87 passed, 0 failed, 0 skipped, 1 non-blocking upstream deprecation warning in 84.71s.
+- `npm run typecheck` from `apps/web` — passed.
+- `npm test -- --run` from `apps/web` — 25 test files passed, 56 tests passed, 0 failed, 0 skipped in 43.08s.
+- `npm run build` from `apps/web` — passed; 1826 modules transformed; non-blocking Zod/Rollup annotation and chunk-size warnings only.
+- `npx playwright test` from `tests/e2e` — 9 passed, 0 failed, 0 skipped in 16.0s (5 customer, 2 agent, 2 admin).
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+- Final backend coverage included admin summary/report response keys, customer/agent denial of admin and report endpoints, audit permission denial, audit filters/pagination/detail, safe audit details, category create/update/deactivate, category reference preservation, and last-active-administrator protection.
+- Final frontend coverage included all admin routes, dashboard counts and workload, user search/filter/pagination and creation for all three roles, role-change and lifecycle confirmations, backend error display, ticket filters and internal-note separation, category deactivation confirmation, knowledge/FAQ management, audit-log filters and secret exclusion, settings boundary, and login/guard redirects.
+
+### Issues
+- Earlier intermediate verification runs failed because multiple test processes were running concurrently: the backend test database was reset while another suite used it, and several Vitest tests exceeded the default 5-second timeout under parallel load. An initial TypeScript error from calling `includes` on a `RequestInfo | URL` value was also corrected. All issues were resolved before the final clean run above.
+- Issue: KB-008 phase-label alignment remains open; implementation follows authoritative `docs/development-phases.md` Phase 11 scope.
+- Issue: Pytest reports one non-blocking Starlette/AnyIO deprecation warning.
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings in this environment.
+- Issue: The Vite build emitted non-blocking Zod/Rollup annotation and chunk-size warnings; no source error was reported.
+- Issue: No configured backend lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added in Phase 11.
+- Issue: No settings, role/permission-list, or documented administrator draft/unpublished-content API exists; the portal reports those boundaries instead of inventing behavior.
+- Issue: Playwright workflows use mocked API responses and do not exercise a live backend or production credentials.
+- Issue: Accessibility, performance, and production smoke tests remain outside the completed Phase 11 scope.
+- Issue: Phase 11 changes are uncommitted. No push, merge, or deployment has been authorized or performed.
+
+### Decisions Required
+- Decision: Authorization to commit the fully verified Phase 11 changes.
+- Reason: Implementation and verification are complete, but the project owner has not authorized a Phase 11 commit; no push, merge, or deployment is authorized.
+
+### Next Steps
+1. Obtain explicit project-owner authorization to commit Phase 11.
+2. If authorized, commit only the Phase 11 files listed above; do not push, merge, or deploy.
+3. Reconcile KB-008 phase labels only when explicitly approved.
+
+### Documentation Updated
+- File: `progress-tracker.md`.
+- Changes: Incremental Phase 11 status updates across project, phase, feature, testing, security, database, next-step, approval, and completion-record sections.
+- No planning document was rewritten and no database migration was added.
+
+### Approval Status
+- Phase 11: Explicitly approved by the project owner on 2026-11-29; implementation and verification completed and recorded here.
+- Commit: Not authorized or performed for Phase 11.
 

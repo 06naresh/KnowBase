@@ -3,14 +3,17 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    admin,
     admin_users,
     attachments,
+    audit_logs,
     auth,
     categories,
     faq,
     health,
     knowledge,
     notifications,
+    reports,
     tickets,
     users,
 )
@@ -26,3 +29,6 @@ api_router.include_router(knowledge.router)
 api_router.include_router(faq.router)
 api_router.include_router(categories.router)
 api_router.include_router(notifications.router)
+api_router.include_router(admin.router)
+api_router.include_router(reports.router)
+api_router.include_router(audit_logs.router)

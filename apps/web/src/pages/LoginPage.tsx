@@ -38,7 +38,9 @@ export function LoginPage() {
           ? "/customer/dashboard"
           : currentUser.role === "AGENT"
             ? "/agent/dashboard"
-            : "/";
+            : currentUser.role === "ADMIN"
+              ? "/admin/dashboard"
+              : "/";
       navigate(safeNext ?? defaultDestination);
     } catch (error) {
       setError("root", {

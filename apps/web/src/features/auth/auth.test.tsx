@@ -158,6 +158,40 @@ describe("authentication forms and session handling", () => {
     expect(await screen.findByText("Agent workspace home")).toBeInTheDocument();
   });
 
+  it("sends administrators to the admin dashboard after sign-in", async () => {
+    const user = userEvent.setup();
+    const admin = { ...currentUser(), role: "ADMIN" as const };
+    installFetchMock((url) => {
+      if (url.includes("/auth/refresh")) {
+        return errorBody("AUTHENTICATION_REQUIRED", "No active session", 401);
+      }
+      if (url.includes("/auth/login")) {
+        return mockFetchResponse({
+          data: {
+            access_token: accessToken,
+            token_type: "bearer",
+            expires_in: 900,
+            user: admin,
+          },
+        });
+      }
+      return mockFetchResponse({ message: "OK" });
+    });
+
+    renderWithAuth(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin/dashboard" element={<div>Administration home</div>} />
+      </Routes>,
+    );
+
+    await user.type(screen.getByLabelText("Email address"), "alex@example.com");
+    await user.type(screen.getByLabelText("Password"), "ExamplePassword123!");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByText("Administration home")).toBeInTheDocument();
+  });
+
   it("rejects mismatched registration passwords", async () => {
     const user = userEvent.setup();
     renderWithAuth(<RegisterPage />, "/register");

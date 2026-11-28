@@ -56,6 +56,16 @@ export interface TagData {
   created_at: string;
 }
 
+export interface TagListResponse {
+  data: TagData[];
+  message: string;
+}
+
+export interface TagResponse {
+  data: TagData;
+  message: string;
+}
+
 export interface AuthorBrief {
   id: string;
   first_name: string;
@@ -108,6 +118,11 @@ export interface KnowledgeCategoryListResponse {
   message: string;
 }
 
+export interface KnowledgeCategoryResponse {
+  data: KnowledgeCategory;
+  message: string;
+}
+
 export interface FaqCategory {
   id: string;
   name: string;
@@ -120,6 +135,11 @@ export interface FaqCategory {
 
 export interface FaqCategoryListResponse {
   data: FaqCategory[];
+  message: string;
+}
+
+export interface FaqCategoryResponse {
+  data: FaqCategory;
   message: string;
 }
 
@@ -137,6 +157,11 @@ export interface FaqItem {
 export interface FaqListResponse {
   data: FaqItem[];
   pagination: Pagination;
+}
+
+export interface FaqResponse {
+  data: FaqItem;
+  message: string;
 }
 
 export type TicketStatus =
@@ -370,4 +395,224 @@ export interface MarkAllReadResponse {
 export interface NotificationDeleteResponse {
   data: { id: string; deleted: boolean };
   message: string;
+}
+
+export interface UserListResponse {
+  data: UserDetailData[];
+  pagination: Pagination;
+}
+
+export interface AdminCreateUserInput {
+  first_name: string;
+  last_name?: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
+export interface AdminUpdateUserInput {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  is_verified?: boolean;
+}
+
+export interface UserCreatedData {
+  id: string;
+  first_name: string;
+  last_name: string | null;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface UserCreatedResponse {
+  data: UserCreatedData;
+  message: string;
+}
+
+export interface RoleUpdateData {
+  id: string;
+  role: UserRole;
+  updated_at: string;
+}
+
+export interface RoleUpdateResponse {
+  data: RoleUpdateData;
+  message: string;
+}
+
+export interface StatusUpdateData {
+  id: string;
+  is_active: boolean;
+  deleted_at: string | null;
+  updated_at: string;
+}
+
+export interface StatusUpdateResponse {
+  data: StatusUpdateData;
+  message: string;
+}
+
+export interface TicketCategoryDetail {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TicketCategoryDetailResponse {
+  data: TicketCategoryDetail;
+  message: string;
+}
+
+export interface TicketCategoryInput {
+  name: string;
+  description?: string;
+  is_active?: boolean;
+}
+
+export interface AuditLogData {
+  id: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  details: Record<string, unknown> | null;
+  ip_address: string | null;
+  created_at: string;
+}
+
+export interface AuditLogListResponse {
+  data: AuditLogData[];
+  pagination: Pagination;
+}
+
+export interface AuditLogResponse {
+  data: AuditLogData;
+  message: string;
+}
+
+export interface AdminMetricsData {
+  total_tickets: number;
+  open_tickets: number;
+  in_progress_tickets: number;
+  waiting_for_customer_tickets: number;
+  resolved_tickets: number;
+  closed_tickets: number;
+  unassigned_tickets: number;
+  high_priority_tickets: number;
+  total_users: number;
+  active_users: number;
+  published_articles: number;
+  published_faqs: number;
+}
+
+export interface AdminMetricsResponse {
+  data: AdminMetricsData;
+  message: string;
+}
+
+export interface UserSummaryData {
+  total_users: number;
+  active_users: number;
+  inactive_users: number;
+  deleted_users: number;
+  users_by_role: Record<UserRole, number>;
+}
+
+export interface UserSummaryResponse {
+  data: UserSummaryData;
+  message: string;
+}
+
+export interface TicketSummaryData {
+  total_tickets: number;
+  open_tickets: number;
+  in_progress_tickets: number;
+  waiting_for_customer_tickets: number;
+  resolved_tickets: number;
+  closed_tickets: number;
+  unassigned_tickets: number;
+  high_priority_tickets: number;
+}
+
+export interface TicketSummaryResponse {
+  data: TicketSummaryData;
+  message: string;
+}
+
+export interface AdminStatisticsData {
+  tickets_by_status: Record<TicketStatus, number>;
+  tickets_by_priority: Record<TicketPriority, number>;
+  tickets_by_category: Array<{ category_id: string; name: string; count: number }>;
+  agent_workload: Array<{ agent_id: string; name: string; assigned_count: number }>;
+  average_resolution_hours: number | null;
+}
+
+export interface AdminStatisticsResponse {
+  data: AdminStatisticsData;
+  message: string;
+}
+
+export interface AgentReportEntry {
+  agent_id: string;
+  name: string;
+  assigned_count: number;
+  resolved_count: number;
+}
+
+export interface AgentReportResponse {
+  data: { agents: AgentReportEntry[] };
+  message: string;
+}
+
+export interface CategoryReportEntry {
+  category_id: string;
+  name: string;
+  ticket_count: number;
+}
+
+export interface CategoryReportResponse {
+  data: { categories: CategoryReportEntry[] };
+  message: string;
+}
+
+export interface CreateArticleInput {
+  title: string;
+  summary?: string;
+  content: string;
+  category_id?: string;
+  tags?: string[];
+  status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  is_featured?: boolean;
+}
+
+export interface UpdateArticleInput extends Partial<CreateArticleInput> {}
+
+export interface CreateFaqInput {
+  question: string;
+  answer: string;
+  category_id?: string;
+  display_order?: number;
+  is_published?: boolean;
+}
+
+export interface UpdateFaqInput extends Partial<CreateFaqInput> {}
+
+export interface KnowledgeCategoryInput {
+  name: string;
+  description?: string;
+  is_active?: boolean;
+}
+
+export interface FaqCategoryInput {
+  name: string;
+  description?: string;
+  is_active?: boolean;
 }
