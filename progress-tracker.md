@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 3 complete — backend foundation and authentication ready
-**Development status:** Phases 0–3 completed; later phases require explicit approval
+**Status:** Phase 4 complete — RBAC and user management ready
+**Development status:** Phases 0–4 completed; later phases require explicit approval
 **Last updated:** 2026-11-28
 
 ---
@@ -47,14 +47,14 @@ This tracker records progress. It does not independently authorize implementatio
 | Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP |
 | Deployment strategy | Approved | Separate Vercel frontend and backend projects |
 | Authentication design | Approved | JWT-based authentication; Phase 3 registration, login, tokens, sessions, logout, and password reset implemented |
-| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; design approved in Phase 0; reusable RBAC implementation remains in Phase 4 |
-| Administrator account management | Approved | Admins can create accounts, assign roles, and manage account lifecycle |
+| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 reusable RBAC dependencies, permission checks, and self/administrator resource checks implemented |
+| Administrator account management | Approved | Phase 4 admin-only creation, listing, updates, lifecycle, role changes, and audit logging implemented |
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified |
-| Backend implementation | In progress | Phase 3 foundation and authentication complete; ticket, RBAC, and admin API work pending |
+| Backend implementation | In progress | Phase 3 foundation/auth and Phase 4 RBAC/user management complete; ticket and later API work pending |
 | Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | In progress | Phase 3 backend suite: 41 passed; E2E and later-phase tests pending |
+| Automated testing | In progress | Backend suite: 52 passed; E2E and later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -214,8 +214,8 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 1 | Repository and development environment setup | Completed |
 | 2 | Database schema and migrations | Completed |
 | 3 | Backend foundation and configuration | Completed |
-| 4 | Authentication and user management | Not started |
-| 5 | Role-based authorization | Not started |
+| 4 | RBAC and user management (approved Phase 4) | Completed |
+| 5 | Role-based authorization (included in approved Phase 4 scope) | Completed |
 | 6 | Ticket management | Not started |
 | 7 | Ticket messages and internal notes | Not started |
 | 8 | Attachment handling | Not started |
@@ -267,22 +267,22 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Customer account creation | Not started |
-| Agent account creation | Not started |
-| Administrator account creation | Not started |
-| User listing | Not started |
-| User search and filtering | Not started |
-| User detail view | Not started |
-| User profile editing | Not started |
-| Role assignment | Not started |
-| Role changes | Not started |
-| Account activation | Not started |
-| Account deactivation | Not started |
-| Account deletion or soft deletion | Not started |
-| Account restoration, where supported | Not started |
-| Session revocation after account changes | Not started |
-| Last-active-administrator protection | Not started |
-| Account-management audit logging | Not started |
+| Customer account creation | Completed |
+| Agent account creation | Completed |
+| Administrator account creation | Completed |
+| User listing | Completed |
+| User search and filtering | Completed |
+| User detail view | Completed |
+| User profile editing | Completed |
+| Role assignment | Completed |
+| Role changes | Completed |
+| Account activation | Completed |
+| Account deactivation | Completed |
+| Account deletion or soft deletion | Completed |
+| Account restoration, where supported | Completed |
+| Session revocation after account changes | Completed |
+| Last-active-administrator protection | Completed |
+| Account-management audit logging | Completed |
 
 ### 6.3 Ticket management
 
@@ -380,17 +380,17 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Phase 3 backend suite: 41 passed on 2026-11-28 |
-| Backend API integration tests | Completed | Phase 3 health, readiness, and auth endpoints tested with Pytest/HTTPX |
+| Backend unit tests | Completed | Phase 4 full backend suite: 52 passed on 2026-11-28 |
+| Backend API integration tests | Completed | Phase 3 auth endpoints plus Phase 4 user/RBAC endpoints tested with Pytest/HTTPX |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
-| Authorization tests | Not started | Pending Phase 4 RBAC work |
-| Ticket ownership tests | Not started | Pending |
+| Authorization tests | Completed | Phase 4 RBAC, self-or-admin, role/permission, and negative authorization tests passed |
+| Ticket ownership tests | Not started | Pending ticket endpoints |
 | Internal-note confidentiality tests | Not started | Pending |
 | Attachment security tests | Not started | Pending |
-| Account lifecycle tests | In progress | Phase 3 inactive-account and session-revocation paths tested; admin lifecycle pending |
-| Last-active-admin concurrency tests | Not started | Pending |
-| Audit logging tests | Not started | Pending |
+| Account lifecycle tests | Completed | Phase 4 activation, deactivation, soft delete, restore, revocation, and audit tests passed |
+| Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
+| Audit logging tests | Completed | Phase 4 account-management audit events verified |
 | Frontend component tests | Not started | Pending |
 | Customer E2E tests | Not started | Pending |
 | Agent E2E tests | Not started | Pending |
@@ -424,8 +424,8 @@ Security is a release requirement, not an optional enhancement.
 | JWT validation | Completed |
 | Refresh-token rotation | Completed |
 | Session revocation | Completed |
-| Backend RBAC | Not started |
-| Resource-level authorization | Not started |
+| Backend RBAC | Completed |
+| Resource-level authorization | Completed |
 | Customer ticket ownership | Not started |
 | Internal-note confidentiality | Not started |
 | Attachment validation | Not started |
@@ -439,8 +439,8 @@ Security is a release requirement, not an optional enhancement.
 | Secure response headers | Not started |
 | Secret management | Completed |
 | Audit logging | Completed |
-| Last-active-admin protection | Not started |
-| Account lifecycle session revocation | Not started |
+| Last-active-admin protection | Completed |
+| Account lifecycle session revocation | Completed |
 | Production HTTPS and cookie configuration | Not started |
 
 Critical security requirements must be verified with negative tests and direct API tests.
@@ -557,9 +557,9 @@ Record significant defects and risks here.
 | KB-R001 | Unauthorized access to customer ticket data | Critical | Security / Backend | Open until tested |
 | KB-R002 | Internal notes exposed to customers | Critical | Backend / QA | Open until tested |
 | KB-R003 | Attachment authorization bypass | Critical | Backend / Security | Open until tested |
-| KB-R004 | Administrator privilege escalation | Critical | Backend / Security | Open until tested |
-| KB-R005 | Last active administrator can be removed | Critical | Backend / Database | Open until tested |
-| KB-R006 | Session remains usable after account deactivation | High | Backend / Security | Mitigated for tested inactive-account paths in Phase 3; admin deactivation workflow remains pending |
+| KB-R004 | Administrator privilege escalation | Critical | Backend / Security | Mitigated in Phase 4 by admin-only creation/role/lifecycle endpoints, live permission checks, and negative tests |
+| KB-R005 | Last active administrator can be removed | Critical | Backend / Database | Mitigated in Phase 4 by transactional advisory locking and a concurrency test |
+| KB-R006 | Session remains usable after account deactivation | High | Backend / Security | Mitigated; Phase 4 deactivation, role-change, and soft-delete revocation tests passed |
 | KB-R007 | Attachment storage increases database usage | Medium | Architecture / Backend | Monitor |
 | KB-R008 | Serverless database connection limits | Medium | Backend / DevOps | Validate during deployment |
 
@@ -682,7 +682,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 3 is complete. The next action is explicit project-owner approval to begin Phase 4 (RBAC and user management).
+Phase 4 is complete. The next action is explicit project-owner approval to begin Phase 5 (ticket management).
 
 | Order | Task | Status |
 |---:|---|---|
@@ -691,13 +691,15 @@ Phase 3 is complete. The next action is explicit project-owner approval to begin
 | 3 | Confirm planning-document approval | Completed |
 | 4 | Obtain explicit Phase 0 approval | Completed |
 | 5 | Obtain explicit Phase 1 implementation approval | Completed |
-| 6 | Begin approved development phases | Completed for Phases 1–2 |
+| 6 | Begin approved development phases | Completed for Phases 1–4 |
 | 7 | Obtain explicit Phase 2 implementation approval | Completed |
 | 8 | Implement approved Phase 2 scope | Completed |
 | 9 | Obtain explicit Phase 3 implementation approval | Completed |
 | 10 | Implement approved Phase 3 scope | Completed |
-| 11 | Obtain explicit Phase 4 implementation approval | Pending |
-| 12 | Implement approved Phase 4 scope | Pending |
+| 11 | Obtain explicit Phase 4 implementation approval | Completed |
+| 12 | Implement approved Phase 4 scope | Completed |
+| 13 | Obtain explicit Phase 5 implementation approval | Pending |
+| 14 | Implement approved Phase 5 scope | Pending |
 
 No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker without explicit project-owner approval.
 
@@ -794,8 +796,9 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 1: Approved and completed.
-- Phase 2: Approved by the project owner on 2026-11-28; completion recorded in section 21.
-- Phase 3: Pending explicit approval.
+- Phase 2: Approved by the project owner on 2026-11-28; completed and committed as `c596e43`; recorded in section 21.
+- Phase 3: Explicitly approved by the project owner; completed and committed as `8ad15e0`; recorded in section 22.
+- Phase 4: Explicitly approved by the project owner; completed and recorded in section 23.
 
 ---
 
@@ -845,8 +848,8 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 2: Approved by the project owner, completed, and committed as `c596e43`.
-- Phase 3: Approved by the project owner and completed; recorded in section 22.
-- Phase 4: Pending explicit approval.
+- Phase 3: Approved by the project owner, completed, and committed as `8ad15e0`; recorded in section 22.
+- Phase 4: Explicitly approved by the project owner, completed, and recorded in section 23.
 
 ---
 
@@ -877,10 +880,11 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### In Progress
 - [ ] None. Approved Phase 3 deliverables are complete and verified.
-- [ ] Phase 4 RBAC and user-management implementation remains unapproved.
+- [ ] Phase 4 RBAC and user-management implementation is recorded in section 23.
 
 ### Tests Executed
 - `git add -A` then `git commit -m "Add Phase 2 database schema and migrations"` — succeeded; commit `c596e43`; staged diff was checked for database credentials before commit.
+- `git add -A` then `git commit -m "Add Phase 3 backend foundation and authentication"` — succeeded; commit `8ad15e0`; staged diff was checked for credentials before commit.
 - `& ./apps/api/.venv/Scripts/python.exe -m pip install "PyJWT[crypto]==2.15.1" "cryptography==50.0.2" "argon2-cffi==25.1.0"` — succeeded.
 - `& ./.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from `apps/api` — succeeded; reported `routes= 13`.
 - `& ./.venv/Scripts/python.exe -m alembic revision --autogenerate -m "Add password reset tokens"` from `apps/api` — generated `1fff41bb81a7_add_password_reset_tokens.py`.
@@ -899,13 +903,13 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Phase 3 source, migration, and tracker changes were uncommitted before this commit; Phase 3 is now being committed at the project owner's request.
 
 ### Decisions Required
-- Decision: Explicit approval to begin Phase 4 — RBAC and user management.
-- Reason: Phase 4 is outside the approved Phase 3 scope.
+- Decision: Explicit approval to begin Phase 5 — ticket management.
+- Reason: Phase 5 is outside the approved Phase 4 scope.
 
 ### Next Steps
-1. Commit the Phase 3 changes at the project owner's request.
-2. Implement the explicitly approved Phase 4 scope defined in `docs/development-phases.md`.
-3. Update this tracker with verified Phase 4 results.
+1. Commit the Phase 4 changes if authorized by the project owner.
+2. Obtain explicit Phase 5 implementation approval.
+3. After approval, implement only the Phase 5 scope defined in `docs/development-phases.md`.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -914,6 +918,77 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Changes: Added placeholder environment configuration for local database, JWT, cookie, CSRF, CORS, password-reset, and SMTP settings.
 
 ### Approval Status
-- Phase 3: Explicitly approved by the project owner, completed, and committed at the project owner's request.
-- Phase 4: Explicitly approved by the project owner; implementation recorded in section 23.
+- Phase 3: Explicitly approved by the project owner, completed, and committed as `8ad15e0`.
+- Phase 4: Explicitly approved by the project owner, completed, and recorded in section 23; Phase 4 changes remain uncommitted pending authorization.
+
+---
+
+## 23. Phase 4 Completion Record — 2026-11-28
+
+### Completed
+- [x] Committed the verified Phase 3 work as `8ad15e0` (`Add Phase 3 backend foundation and authentication`) without pushing or deploying.
+- [x] Implemented live role and permission lookup from the seeded `roles`, `permissions`, and `role_permissions` tables.
+- [x] Added reusable authorization dependencies for role checks, permission checks, self-or-administrator access, administrator role checks, and user-management permission checks.
+- [x] Implemented `GET /api/v1/users/me` and `PATCH /api/v1/users/me` with strict allowlisted self-profile fields.
+- [x] Implemented administrator user listing with search, role/status filters, pagination, and bounded page size.
+- [x] Implemented administrator user detail and general user update endpoints.
+- [x] Implemented administrator account activation and deactivation with session revocation and audit records.
+- [x] Implemented administrator role assignment and role changes using current server-side role/permission data.
+- [x] Implemented the common administrator-controlled account creation endpoint `POST /api/v1/admin/users` for CUSTOMER, AGENT, and ADMIN accounts.
+- [x] Implemented soft deletion via `DELETE /api/v1/admin/users/{user_id}` and restoration via `POST /api/v1/admin/users/{user_id}/restore`.
+- [x] Preserved historical records by soft-deleting accounts rather than permanently removing user rows.
+- [x] Enforced last-active-administrator protection transactionally with a PostgreSQL advisory lock so concurrent demotion/deactivation/soft-delete requests cannot leave zero active administrators.
+- [x] Revoked all active sessions after deactivation, role change, and soft deletion.
+- [x] Recorded account-management audit events, including role changes, activation, deactivation, soft deletion, restoration, updates, and session revocation, without storing secrets.
+- [x] Added 11 authorization, RBAC, lifecycle, audit, and concurrency tests.
+
+### Implementation Decisions
+- Decision: Authorization dependencies resolve the current user, role, permissions, account status, and session from the database on every protected request.
+- Reason: Role and lifecycle changes must take effect immediately and must not rely on role claims embedded in an access token.
+- Decision: Last-active-administrator checks acquire a transaction-scoped PostgreSQL advisory lock before changing any state that can reduce the active administrator set.
+- Reason: A plain count-then-update check is vulnerable to concurrent requests; the lock serializes those decisions across application instances.
+- Decision: Administrator account deletion is implemented as soft deletion with a separate restoration endpoint.
+- Reason: The retention policy requires preserving ticket, message, assignment, and audit history.
+- Decision: Public registration remains CUSTOMER-only and administrator creation remains confined to the authenticated administrator endpoint.
+- Reason: This satisfies the no-public-admin-registration rule and prevents role escalation.
+
+### In Progress
+- [ ] None. Approved Phase 4 deliverables are complete and verified.
+- [ ] Ticket-level ownership and agent-assignment rules remain pending because no ticket endpoints exist yet.
+- [ ] None. Phase 4 changes are committed at the project owner's request.
+
+### Tests Executed
+- `git add -A` then `git commit -m "Add Phase 3 backend foundation and authentication"` from the repository root — succeeded; commit `8ad15e0`.
+- `git add -A` then `git commit -m "Add Phase 4 RBAC and user management"` from the repository root — succeeded; commit `872827a`; staged diff was checked for credentials before commit.
+- `& ./.venv/Scripts/python.exe -m compileall -q app tests` from `apps/api` — succeeded.
+- `& ./.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from `apps/api` — succeeded; reported `routes= 23` after Phase 4 routers were included.
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 52 passed, 0 failed, 0 skipped in 41.96s on the final verification run.
+- `& ./.venv/Scripts/python.exe -m alembic check` from `apps/api` — `No new upgrade operations detected.`
+- `git diff --check` — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Credential-pattern scan over changed application files — no private keys, database passwords, tokens, or password literals found.
+- Test coverage included administrator creation for all three roles, non-admin creation denial, anonymous denial, user directory pagination/search/filtering, self-profile read/update, privileged-field rejection, self-or-admin detail access, administrator user updates, activation, deactivation, reactivation, role promotion/demotion, live permission changes, old-session revocation, soft deletion, restoration, last-active-administrator protection, required audit events, role/permission lookup for all roles, and concurrent admin demotion protection.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; it did not block Phase 4.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Playwright browser binaries and E2E specs were not part of Phase 4; no E2E test was executed.
+- Issue: No frontend changes were made in Phase 4.
+- Issue: Ticket-level customer ownership and agent-assignment checks are represented by reusable RBAC dependencies and tests, but cannot be exercised through ticket endpoints until the approved ticket phase is implemented.
+
+### Decisions Required
+- Decision: None for Phase 4; the project owner approved Phase 5 implementation.
+- Reason: Phase 5 is outside the approved Phase 4 scope but was explicitly approved after the Phase 4 commit.
+
+### Next Steps
+1. Implement only the ticket-management scope defined in `docs/development-phases.md`.
+2. Update this tracker with verified Phase 5 results.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 4 status updates across project, phase, feature, testing, security, risk, and next-step sections; Phase 3 commit record; and this completion record.
+- No planning document was rewritten. No new migration was added because Phase 4 introduced no schema change.
+
+### Approval Status
+- Phase 4: Explicitly approved by the project owner, implemented, verified, and committed as `872827a`.
+- Phase 5: Explicitly approved by the project owner; implementation recorded in section 24.
 

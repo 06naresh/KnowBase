@@ -1,5 +1,7 @@
 """Controlled lookup values used by the initial seed process."""
 
+APPROVED_ROLES = ("CUSTOMER", "AGENT", "ADMIN")
+
 PERMISSION_NAMES = (
     "ticket.create",
     "ticket.view_own",
