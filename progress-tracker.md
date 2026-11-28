@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 5 complete — ticket management ready
-**Development status:** Phases 0–5 completed; later phases require explicit approval
+**Status:** Phase 6 complete — attachment management ready (uncommitted)
+**Development status:** Phases 0–6 completed; later phases require explicit approval
 **Last updated:** 2026-11-28
 
 ---
@@ -44,18 +44,19 @@ This tracker records progress. It does not independently authorize implementatio
 | Project requirements | Approved | Core customer-support portal requirements |
 | Technology stack | Approved | React, TypeScript, Vite, FastAPI, PostgreSQL |
 | Database strategy | Approved | Local PostgreSQL; Neon for production |
-| Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP |
+| Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP; Phase 6 adapter, validation, and authorized upload/download implemented |
 | Deployment strategy | Approved | Separate Vercel frontend and backend projects |
 | Authentication design | Approved | JWT-based authentication; Phase 3 registration, login, tokens, sessions, logout, and password reset implemented |
-| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 RBAC and self/administrator checks plus Phase 5 ticket ownership, queue, assignment, and staff permission checks implemented |
+| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 RBAC and self/administrator checks, Phase 5 ticket ownership/queue/assignment checks, and Phase 6 attachment ownership/queue checks implemented |
 | Administrator account management | Approved | Phase 4 admin-only creation, listing, updates, lifecycle, role changes, and audit logging implemented |
 | Ticket workflow | Approved | Phase 5 ticket creation, retrieval, lifecycle, public messages, internal notes, assignments, and history implemented |
+| Attachment workflow | Approved | Phase 6 upload, metadata listing, authorized download, deletion, validation, auditing, and storage abstraction implemented |
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified |
-| Backend implementation | In progress | Phases 3–5 complete: foundation/auth, RBAC/user management, and ticket workflow; later API work pending |
+| Backend implementation | In progress | Phases 3–6 complete: foundation/auth, RBAC/user management, ticket workflow, and attachments; later API work pending |
 | Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | In progress | Backend suite: 60 passed; E2E and later-phase tests pending |
+| Automated testing | In progress | Backend suite: 68 passed; E2E and later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -219,7 +220,7 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 5 | Role-based authorization (included in approved Phase 4 scope) | Completed |
 | 6 | Ticket management (approved Phase 5) | Completed |
 | 7 | Ticket messages and internal notes (included in approved Phase 5 scope) | Completed |
-| 8 | Attachment handling | Not started |
+| 8 | Attachment handling (approved Phase 6) | Completed |
 | 9 | Knowledge base and FAQ | Not started |
 | 10 | Admin dashboard and administration features | Not started |
 | 11 | Frontend integration and user workflows | Not started |
@@ -317,15 +318,20 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Attachment upload | Not started |
-| File-size validation | Not started |
-| File-type validation | Not started |
-| File-signature validation | Not started |
-| Attachment-count validation | Not started |
-| Metadata storage | Not started |
-| Binary storage | Not started |
-| Authorized downloads | Not started |
-| Unauthorized download rejection | Not started |
+| Attachment upload | Completed |
+| File-size validation | Completed |
+| File-type validation | Completed |
+| File-signature validation | Completed |
+| Attachment-count validation | Completed |
+| Metadata storage | Completed |
+| Binary storage | Completed |
+| Authorized downloads | Completed |
+| Unauthorized download rejection | Completed |
+| Attachment metadata retrieval | Completed |
+| Safe download headers | Completed |
+| Attachment deletion rules | Completed |
+| UUID storage identifiers | Completed |
+| Storage service abstraction | Completed |
 
 ### 6.6 Knowledge base and FAQs
 
@@ -381,19 +387,21 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Phase 5 full backend suite: 60 passed on 2026-11-28 |
-| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, and Phase 5 ticket endpoints tested with Pytest/HTTPX |
+| Backend unit tests | Completed | Phase 6 full backend suite: 68 passed on 2026-11-28 |
+| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, and Phase 6 attachment endpoints tested with Pytest/HTTPX |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
-| Authorization tests | Completed | Phase 4 RBAC and Phase 5 ticket ownership, queue, assignment, and staff permission tests passed |
+| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, and Phase 6 attachment ownership/queue tests passed |
 | Ticket ownership tests | Completed | Phase 5 customer-ownership and cross-customer denial tests passed |
 | Ticket lifecycle tests | Completed | Phase 5 status transition, reopen-policy, priority, and history tests passed |
 | Assignment history tests | Completed | Phase 5 accept, assign, reassign, unassign, and preserved-history tests passed |
 | Internal-note confidentiality tests | Completed | Phase 5 tests prove notes are absent from customer details and public messages |
-| Attachment security tests | Not started | Pending Phase 6 attachment endpoints |
+| Attachment security tests | Completed | Phase 6 tests cover cross-customer denial, agent queue/assignment access, safe headers, and metadata-only responses |
+| Attachment validation tests | Completed | Phase 6 tests cover size, extension, declared MIME, signature, unsafe filename, conflicting extensions, and all approved formats |
+| Attachment concurrency tests | Completed | Phase 6 four-worker test confirmed only three attachments are stored and the fourth upload is rejected |
 | Account lifecycle tests | Completed | Phase 4 activation, deactivation, soft delete, restore, revocation, and audit tests passed |
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
-| Audit logging tests | Completed | Phase 4 account-management and Phase 5 ticket lifecycle/assignment events verified |
+| Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, and Phase 6 attachment upload/delete events verified |
 | Frontend component tests | Not started | Pending |
 | Customer E2E tests | Not started | Pending |
 | Agent E2E tests | Not started | Pending |
@@ -431,15 +439,16 @@ Security is a release requirement, not an optional enhancement.
 | Resource-level authorization | Completed |
 | Customer ticket ownership | Completed |
 | Internal-note confidentiality | Completed |
-| Attachment validation | Not started |
-| Authorized attachment downloads | Not started |
+| Attachment validation | Completed |
+| Authorized attachment downloads | Completed |
+| Attachment metadata isolation | Completed |
 | CORS restrictions | Completed |
 | CSRF protection | Completed |
 | Input validation | Completed |
 | SQL injection protection | Not started |
 | XSS protection | Not started |
 | Rate limiting | Not started |
-| Secure response headers | Not started |
+| Secure response headers | Partial — Phase 6 attachment downloads set `X-Content-Type-Options: nosniff` and safe `Content-Disposition`; global headers remain pending |
 | Secret management | Completed |
 | Audit logging | Completed |
 | Last-active-admin protection | Completed |
@@ -559,7 +568,7 @@ Record significant defects and risks here.
 |---|---|---|---|---|
 | KB-R001 | Unauthorized access to customer ticket data | Critical | Security / Backend | Mitigated in Phase 5 by backend ownership/queue filters and cross-customer negative tests |
 | KB-R002 | Internal notes exposed to customers | Critical | Backend / QA | Mitigated in Phase 5 by separate note endpoints and customer-response absence tests |
-| KB-R003 | Attachment authorization bypass | Critical | Backend / Security | Open until tested |
+| KB-R003 | Attachment authorization bypass | Critical | Backend / Security | Mitigated in Phase 6 by parent-ticket access checks, attachment-to-ticket validation, role/ownership/assignment policy, and negative tests |
 | KB-R004 | Administrator privilege escalation | Critical | Backend / Security | Mitigated in Phase 4 by admin-only creation/role/lifecycle endpoints, live permission checks, and negative tests |
 | KB-R005 | Last active administrator can be removed | Critical | Backend / Database | Mitigated in Phase 4 by transactional advisory locking and a concurrency test |
 | KB-R006 | Session remains usable after account deactivation | High | Backend / Security | Mitigated; Phase 4 deactivation, role-change, and soft-delete revocation tests passed |
@@ -685,7 +694,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 5 is complete. The next action is explicit project-owner approval to begin Phase 6 (attachment management).
+Phase 6 is complete. The next action is explicit project-owner approval to begin Phase 7 (knowledge base and FAQ).
 
 | Order | Task | Status |
 |---:|---|---|
@@ -694,7 +703,7 @@ Phase 5 is complete. The next action is explicit project-owner approval to begin
 | 3 | Confirm planning-document approval | Completed |
 | 4 | Obtain explicit Phase 0 approval | Completed |
 | 5 | Obtain explicit Phase 1 implementation approval | Completed |
-| 6 | Begin approved development phases | Completed for Phases 1–5 |
+| 6 | Begin approved development phases | Completed for Phases 1–6 |
 | 7 | Obtain explicit Phase 2 implementation approval | Completed |
 | 8 | Implement approved Phase 2 scope | Completed |
 | 9 | Obtain explicit Phase 3 implementation approval | Completed |
@@ -703,8 +712,10 @@ Phase 5 is complete. The next action is explicit project-owner approval to begin
 | 12 | Implement approved Phase 4 scope | Completed |
 | 13 | Obtain explicit Phase 5 implementation approval | Completed |
 | 14 | Implement approved Phase 5 scope | Completed |
-| 15 | Obtain explicit Phase 6 implementation approval | Pending |
-| 16 | Implement approved Phase 6 scope | Pending |
+| 15 | Obtain explicit Phase 6 implementation approval | Completed |
+| 16 | Implement approved Phase 6 scope | Completed |
+| 17 | Obtain explicit Phase 7 implementation approval | Pending |
+| 18 | Implement approved Phase 7 scope | Pending |
 
 No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker without explicit project-owner approval.
 
@@ -993,14 +1004,14 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 4: Explicitly approved by the project owner, implemented, verified, and committed as `01876ec`.
-- Phase 5: Explicitly approved by the project owner, implemented, verified, recorded in section 24, and committed at the project owner's request.
+- Phase 5: Explicitly approved by the project owner, implemented, verified, recorded in section 24, and committed as `20dcaaf` at the project owner's request.
 
 ---
 
 ## 24. Phase 5 Completion Record — 2026-11-28
 
 ### Completed
-- [x] Committed the verified Phase 4 work as `01876ec` (`Add Phase 4 RBAC and user management`) without pushing or deploying.
+- [x] Committed the verified Phase 4 work as `01876ec` (`Add Phase 4 RBAC and user management`) and the verified Phase 5 work as `20dcaaf` (`Add Phase 5 ticket management`) without pushing or deploying.
 - [x] Implemented customer ticket creation with server-derived ownership, validated subject/description, active-category selection, approved priorities, initial `OPEN` status, and database-generated ticket numbers.
 - [x] Implemented role-aware ticket listing with ownership/customer filters, agent queue and assignment filters, administrator access to all tickets, search, status/priority/category/assignee/date filters, allowlisted sorting, and pagination applied after access filters.
 - [x] Implemented authorized ticket details with category, customer summary, current assignment, timestamps, public messages, and attachment metadata only; binary attachment data is not returned.
@@ -1033,7 +1044,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 ### In Progress
 - [ ] None. Approved Phase 5 deliverables are complete and verified.
 - [ ] None. Phase 5 changes are committed at the project owner's request.
-- [ ] Attachment upload/download remains pending because it belongs to approved Phase 6.
+- [ ] Attachment upload/download was implemented in approved Phase 6 and is recorded in section 25.
 
 ### Tests Executed
 - `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 60 passed, 0 failed, 0 skipped in 50.21s on the final verification run.
@@ -1049,18 +1060,17 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
 - Issue: Playwright browser binaries and E2E specs were not part of Phase 5; no E2E test was executed.
 - Issue: No frontend changes were made in Phase 5.
-- Issue: Attachment upload, validation, download, and deletion were not implemented because they belong to Phase 6.
+- Issue: Attachment upload, validation, download, and deletion were outside Phase 5 and were subsequently implemented in Phase 6.
 - Issue: Ticket binary attachment data is not exposed; only safe metadata is included in ticket details.
 
 ### Decisions Required
-- Decision: Explicit approval to commit the Phase 5 changes, if the project owner wants them committed.
-- Decision: Explicit approval to begin Phase 6 — attachment management.
-- Reason: Phase 6 is outside the approved Phase 5 scope.
+- Decision: None for Phase 5; the project owner authorized the commit and subsequently approved Phase 6.
+- Reason: Phase 6 was outside the approved Phase 5 scope but was explicitly approved after the Phase 5 commit.
 
 ### Next Steps
-1. Commit the Phase 5 changes only if authorized by the project owner.
-2. Obtain explicit Phase 6 implementation approval.
-3. After approval, implement only the attachment-management scope defined in `docs/development-phases.md`.
+1. Record only the Phase 5 scope and results in this section.
+2. Implement approved Phase 6 attachment management in section 25.
+3. Obtain explicit approval before beginning Phase 7.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -1068,6 +1078,83 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - No planning document was rewritten. No new migration was added because Phase 5 used the ticket tables already present in the approved Phase 2 schema.
 
 ### Approval Status
-- Phase 5: Explicitly approved by the project owner, implemented, and verified.
-- Phase 6: Pending explicit approval.
+- Phase 5: Explicitly approved by the project owner, implemented, verified, and committed as `20dcaaf`.
+- Phase 6: Explicitly approved by the project owner, implemented, verified, and recorded in section 25; Phase 6 changes remain uncommitted pending authorization.
+
+---
+
+## 25. Phase 6 Completion Record — 2026-11-28
+
+### Completed
+- [x] Committed the verified Phase 5 work as `20dcaaf` (`Add Phase 5 ticket management`) without pushing or deploying.
+- [x] Added and pinned `python-multipart==0.0.34` in `apps/api/pyproject.toml` and `apps/api/requirements.lock.txt` because the approved multipart upload contract requires FastAPI's multipart parser.
+- [x] Implemented a storage abstraction with conceptual save, retrieve, exists, and delete operations and a PostgreSQL `BYTEA` adapter for the approved MVP.
+- [x] Implemented backend upload validation for the 2 MB size limit, approved extensions, declared MIME types, actual file signatures, unsafe filenames, conflicting extensions, empty content, and attachment count.
+- [x] Implemented authorized attachment metadata listing, single attachment metadata retrieval, and binary download under `/api/v1/tickets/{ticket_id}/attachments`.
+- [x] Implemented upload authorization so customers can upload only to their own tickets, agents must be assigned to the ticket, and administrators may act across tickets.
+- [x] Implemented attachment listing and download authorization using ticket visibility rules, attachment-to-ticket checks, and uploader/staff deletion policy.
+- [x] Implemented safe download headers using validated stored metadata, `Content-Disposition: attachment`, RFC 5987 filename encoding, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store`.
+- [x] Implemented attachment deletion with audit records, preserving audit history while hard-deleting the attachment row and binary content under the approved MVP policy.
+- [x] Added `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`, `ATTACHMENT_LIMIT_REACHED`, `INVALID_FILE_CONTENT`, and `ATTACHMENT_STORAGE_ERROR` stable error codes.
+- [x] Added 8 Phase 6 integration tests covering valid formats, validation failures, limit enforcement, concurrent uploads, customer/agent/admin authorization, metadata isolation, safe downloads, deletion, audit records, and storage-failure rollback.
+
+### Implementation Decisions
+- Decision: Attachment storage is accessed through an `AttachmentStorage` abstraction with a PostgreSQL `BYTEA` adapter.
+- Reason: `docs/file-storage-design.md` requires future object-storage migration without redesigning ticket authorization.
+- Decision: Uploads lock the parent ticket row before counting attachments and storing content.
+- Reason: Concurrent uploads must not exceed the approved three-attachment limit.
+- Decision: Agents may view attachments only on tickets they are authorized to handle, and uploads/deletes require active assignment; customers may act only on their own tickets.
+- Reason: Attachment operations align with the approved queue and assignment policy and must be enforced by the backend.
+- Decision: An uploader or authorized staff member may delete an attachment, and every deletion writes an audit record.
+- Reason: The approved contract permits uploader/staff deletion under policy while requiring auditable lifecycle actions.
+- Decision: Hard deletion is used for attachments under the MVP policy because the approved schema has no attachment retention-marker field and the deletion audit record preserves required history.
+- Reason: Binary content and metadata are removed consistently without destroying ticket, assignment, status, or account audit records.
+- Decision: No new attachment-specific permission was introduced; attachment endpoints reuse the approved ticket roles, ownership, assignment, and administrator rules.
+- Reason: Approved permission constants do not define attachment permissions, and adding new permissions would expand the approved RBAC scope.
+- Decision: Download responses use safe headers and never expose database paths, direct storage URLs, or binary fields in ordinary JSON responses.
+- Reason: `docs/security-design.md` requires backend-mediated downloads and safe content handling.
+
+### In Progress
+- [ ] None. Approved Phase 6 deliverables are complete and verified.
+- [ ] Phase 6 changes remain uncommitted pending project-owner authorization.
+- [ ] Frontend attachment UI, E2E workflows, global secure-response headers, and rate limiting remain outside the approved backend scope.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 68 passed, 0 failed, 0 skipped in 59.07s on the final verification run.
+- `& ./apps/api/.venv/Scripts/python.exe -m compileall -q apps/api/app apps/api/tests` from the repository root — succeeded.
+- `& ./apps/api/.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from the repository root — succeeded; reported `routes= 44` after Phase 6 routers were included.
+- OpenAPI route inspection — confirmed the five attachment operations are registered under `/api/v1/tickets/{ticket_id}/attachments`.
+- `& ./.venv/Scripts/python.exe -m alembic check` from `apps/api` — `No new upgrade operations detected.`
+- `& ./apps/api/.venv/Scripts/python.exe -m pip freeze | Select-String -Pattern '^python-multipart=='` — confirmed `python-multipart==0.0.34`.
+- `git diff --check` — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Credential-pattern scan over changed application files — no private keys, database passwords, tokens, or production secrets found.
+- Ruff was not installed in the API virtual environment, so no configured lint command was run.
+- Test coverage included valid PDF/PNG/JPG/JPEG uploads, oversized rejection, unsupported extension rejection, MIME mismatch rejection, invalid signature rejection, unsafe filename rejection, conflicting extension rejection, metadata-only responses, binary download verification, safe headers, three-attachment limit, four-worker concurrent limit enforcement, customer cross-ticket denial, agent queue/assignment enforcement, former-assignee denial, administrator access, uploader and staff deletion policy, audit records, and storage-failure rollback.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; implementation followed the authoritative `docs/development-phases.md` Phase 6 scope.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Playwright browser binaries and E2E specs were not part of Phase 6; no E2E test was executed.
+- Issue: No frontend changes were made in Phase 6.
+- Issue: Global secure-response headers and rate limiting remain pending outside the attachment endpoint scope.
+- Issue: No new migration was required because the approved Phase 2 schema already contains `ticket_attachments`.
+
+### Decisions Required
+- Decision: Explicit approval to commit the Phase 6 changes, if the project owner wants them committed.
+- Decision: Explicit approval to begin Phase 7 — knowledge base and FAQ.
+- Reason: Phase 7 is outside the approved Phase 6 scope.
+
+### Next Steps
+1. Commit the Phase 6 changes only if authorized by the project owner.
+2. Obtain explicit Phase 7 implementation approval.
+3. After approval, implement only the knowledge base and FAQ scope defined in `docs/development-phases.md`.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 6 status updates across project, phase, feature, testing, security, risk, and next-step sections; Phase 5 commit hash correction; and this completion record.
+- No planning document was rewritten. No new migration was added because Phase 6 used the `ticket_attachments` table already present in the approved Phase 2 schema.
+
+### Approval Status
+- Phase 6: Explicitly approved by the project owner, implemented, verified, and recorded in section 25; changes remain uncommitted pending authorization.
+- Phase 7: Pending explicit approval.
 

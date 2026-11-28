@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import String, cast, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.models import (
     AuditLog,
@@ -291,14 +291,8 @@ def list_attachment_metadata(
     """Return attachment metadata without loading binary file content."""
     return list(
         db.scalars(
-            select(
-                TicketAttachment.id,
-                TicketAttachment.original_filename,
-                TicketAttachment.content_type,
-                TicketAttachment.file_size,
-                TicketAttachment.uploaded_by,
-                TicketAttachment.created_at,
-            )
+            select(TicketAttachment)
+            .options(defer(TicketAttachment.file_data))
             .where(TicketAttachment.ticket_id == ticket_id)
             .order_by(TicketAttachment.created_at, TicketAttachment.id)
         ).all()

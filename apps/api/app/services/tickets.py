@@ -212,6 +212,35 @@ def _assert_staff_access(
     return assignment
 
 
+def authorize_ticket_view(
+    db: Session, ticket_id: uuid.UUID, actor_id: uuid.UUID, role_name: str
+) -> Ticket:
+    """Return a ticket only when the current role may view it."""
+    ticket = _ticket_or_404(db, ticket_id)
+    _assert_view_access(db, ticket, actor_id, role_name)
+    return ticket
+
+
+def authorize_ticket_modification(
+    db: Session,
+    ticket_id: uuid.UUID,
+    actor_id: uuid.UUID,
+    role_name: str,
+    *,
+    require_assignment: bool = False,
+) -> Ticket:
+    """Lock and return a ticket only when the current role may modify it."""
+    ticket = _ticket_or_404(db, ticket_id, for_update=True)
+    if role_name == "CUSTOMER":
+        if ticket.customer_id != actor_id:
+            raise _not_found()
+        return ticket
+    _assert_staff_access(
+        db, ticket, actor_id, role_name, require_assignment=require_assignment
+    )
+    return ticket
+
+
 def _validate_transition(old_status: str, new_status: str) -> None:
     if new_status not in ALLOWED_TRANSITIONS.get(old_status, set()):
         raise ApiError(

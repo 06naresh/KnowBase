@@ -23,6 +23,7 @@ pydantic-settings==2.9.1
 pydantic_core==2.33.1
 pytest==8.3.5
 python-dotenv==1.1.0
+python-multipart==0.0.34
 PyYAML==6.0.4
 SQLAlchemy==2.0.40
 starlette==0.46.2
