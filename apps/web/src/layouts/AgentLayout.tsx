@@ -5,6 +5,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { NotificationBell } from "@/features/notifications/notification-bell";
 
 const navigation = [
   { to: "/agent/dashboard", label: "Dashboard" },
@@ -49,6 +50,11 @@ export function AgentLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <NotificationBell
+              role="agent"
+              to="/agent/notifications"
+              label="Agent notifications"
+            />
             <ThemeToggle />
             <Button
               type="button"

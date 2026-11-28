@@ -13,6 +13,10 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { notificationsApi } from "@/features/notifications/api";
+import {
+  notificationKeys,
+  invalidateNotificationQueries,
+} from "@/features/notifications/query-keys";
 import { formatDate } from "@/lib/format";
 import { getApiErrorMessage } from "@/services/api-client";
 
@@ -25,12 +29,12 @@ export function AgentNotificationsPage() {
   const isRead = filter === "all" ? undefined : filter === "read";
 
   const notificationsQuery = useQuery({
-    queryKey: ["agent", "notifications", { filter, page }],
+    queryKey: notificationKeys.list("agent", { filter, page }),
     queryFn: () => notificationsApi.list({ page, pageSize: 10, isRead }),
   });
 
   const invalidateNotifications = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["agent", "notifications"] });
+    await invalidateNotificationQueries(queryClient);
   };
 
   const markReadMutation = useMutation({

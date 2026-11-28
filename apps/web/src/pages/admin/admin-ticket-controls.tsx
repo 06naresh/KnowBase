@@ -16,6 +16,7 @@ import {
   humanizeTicketValue,
   ticketPriorities,
 } from "@/features/agent/lifecycle";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { ticketsApi } from "@/features/tickets/api";
 import { getApiErrorMessage } from "@/services/api-client";
 import type { TicketDetailData, TicketPriority, TicketStatus } from "@/types/api";
@@ -100,6 +101,7 @@ export function AdminTicketControls({
       queryClient.invalidateQueries({
         queryKey: ["admin", "internal-notes", ticket.id],
       }),
+      invalidateNotificationQueries(queryClient),
     ]);
   };
 

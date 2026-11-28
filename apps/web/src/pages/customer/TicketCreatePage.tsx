@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { ticketsApi } from "@/features/tickets/api";
 import {
   createTicketSchema,
@@ -52,6 +53,7 @@ export function TicketCreatePage() {
     onSuccess: async (response) => {
       await queryClient.invalidateQueries({ queryKey: ["customer", "tickets"] });
       await queryClient.invalidateQueries({ queryKey: ["customer", "dashboard"] });
+      await invalidateNotificationQueries(queryClient);
       navigate(`/customer/tickets/${response.data.id}`);
     },
   });

@@ -18,6 +18,7 @@ from app.models import (
     User,
 )
 from app.repositories import tickets as ticket_repository
+from app.services import notifications as notification_service
 from app.schemas.ticket import (
     AssignmentRequest,
     CreateTicketRequest,
@@ -307,6 +308,7 @@ def create_ticket(
         ticket_id=ticket.id,
         details={"status": "OPEN", "priority": request.priority},
     )
+    notification_service.notify_new_ticket(db, ticket)
     db.commit()
     db.refresh(ticket)
     return ticket
@@ -455,6 +457,8 @@ def add_public_message(
     message = ticket_repository.create_message(
         db, ticket.id, actor_id, message_text.strip()
     )
+    if role_name in ("AGENT", "ADMIN"):
+        notification_service.notify_agent_response(db, ticket)
     db.commit()
     db.refresh(message)
     return message
@@ -583,6 +587,13 @@ def change_status(
         details={"old_status": old_status, "new_status": request.status},
         at=at,
     )
+    notification_service.notify_status_change(
+        db,
+        ticket,
+        old_status=old_status,
+        new_status=request.status,
+        actor_id=actor_id,
+    )
     db.commit()
     db.refresh(ticket)
     return build_ticket_data(db, ticket, include_details=True)  # type: ignore[return-value]
@@ -658,6 +669,13 @@ def reopen_ticket(
         ticket_id=ticket.id,
         details={"old_status": old_status, "new_status": "OPEN"},
         at=at,
+    )
+    notification_service.notify_status_change(
+        db,
+        ticket,
+        old_status=old_status,
+        new_status="OPEN",
+        actor_id=actor_id,
     )
     db.commit()
     db.refresh(ticket)
@@ -763,6 +781,7 @@ def assign_ticket(
         details={"assigned_to": str(request.assigned_to)},
         at=at,
     )
+    notification_service.notify_assignment(db, ticket, request.assigned_to)
     db.commit()
     db.refresh(assignment)
     return assignment

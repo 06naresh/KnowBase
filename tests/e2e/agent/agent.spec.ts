@@ -4,6 +4,7 @@ const agentId = "22222222-2222-4222-8222-222222222222";
 const ticketId = "33333333-3333-4333-8333-333333333333";
 const categoryId = "55555555-5555-4555-8555-555555555555";
 const noteId = "44444444-4444-4444-8444-444444444444";
+const notificationId = "77777777-7777-4777-8777-777777777777";
 
 const agent = {
   id: agentId,
@@ -49,6 +50,28 @@ async function mockAuthenticatedRefresh(page: Page, user: typeof agent | typeof 
         expires_in: 900,
         user,
       },
+    }),
+  );
+}
+
+function notification() {
+  return {
+    id: notificationId,
+    title: "Ticket assigned to you",
+    message: "You were assigned to a support ticket.",
+    notification_type: "TICKET_ASSIGNED",
+    related_ticket_id: ticketId,
+    is_read: false,
+    created_at: "2026-11-21T10:00:00Z",
+    read_at: null,
+  };
+}
+
+async function mockNotifications(page: Page): Promise<void> {
+  await page.route(/\/api\/v1\/notifications/, (route) =>
+    jsonResponse(route, {
+      data: [notification()],
+      pagination: { ...pagination, page: 1, page_size: 10 },
     }),
   );
 }
@@ -298,4 +321,20 @@ test("non-agent users cannot access the agent portal", async ({ page }) => {
   await expect(
     page.getByText("Internal note — visible only to the support team."),
   ).toHaveCount(0);
+});
+
+test("agent unread bell links to the notification inbox", async ({ page }) => {
+  await mockAuthenticatedRefresh(page, agent);
+  await mockNotifications(page);
+
+  await page.goto("/agent/notifications");
+
+  const bell = page.getByRole("link", {
+    name: /Agent notifications, 1 unread notification/,
+  });
+  await expect(bell).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Agent notifications" }),
+  ).toBeVisible();
+  await expect(page.getByText("Ticket assigned to you")).toBeVisible();
 });

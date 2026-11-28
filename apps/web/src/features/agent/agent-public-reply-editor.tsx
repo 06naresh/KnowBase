@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/services/api-client";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { ticketsApi } from "@/features/tickets/api";
 import {
   publicReplySchema,
@@ -37,6 +38,7 @@ export function AgentPublicReplyEditor({ ticketId }: { ticketId: string }) {
         queryClient.invalidateQueries({ queryKey: ["agent", "ticket", ticketId] }),
         queryClient.invalidateQueries({ queryKey: ["agent", "tickets"] }),
         queryClient.invalidateQueries({ queryKey: ["agent", "dashboard"] }),
+        invalidateNotificationQueries(queryClient),
       ]);
     },
   });

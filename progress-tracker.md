@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9 and 10 committed as `3b77e13` and `b6ed83b`; authoritative Phase 11 admin portal fully implemented, verified, and awaiting commit authorization
-**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints and documented Phase 11 admin APIs implemented and verified; frontend Phases 8–11 implemented and verified; Phase 11 remains uncommitted
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a3d0758`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed
+**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified
 **Last updated:** 2026-11-29
 
 ---
@@ -55,12 +55,12 @@ This tracker records progress. It does not independently authorize implementatio
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified; Phase 7 reused existing KB/FAQ tables |
-| Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; approved minimal Phase 9 category and customer-notification endpoints added; documented Phase 11 admin dashboard/statistics/summary, reporting, audit-log read, and ticket-category management APIs added and fully verified |
-| Frontend implementation | Completed for Phases 8–11 | Phase 8 public website, authentication, theme system, and shared UI committed as `0ec4069`; Phase 9 customer portal committed as `3b77e13`; authoritative Phase 10 agent portal committed as `b6ed83b`; authoritative Phase 11 admin portal fully implemented and verified but uncommitted |
+| Backend implementation | Completed for approved Phases 3–7, 9, 11, and 12 | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; approved minimal Phase 9 category and customer-notification endpoints added; documented Phase 11 admin dashboard/statistics/summary, reporting, audit-log read, and ticket-category management APIs added; Phase 12 server-generated notification creation/integration added and fully verified |
+| Frontend implementation | Completed for Phases 8–12 | Phase 8 public website, authentication, theme system, and shared UI committed as `0ec4069`; Phase 9 customer portal committed as `3b77e13`; authoritative Phase 10 agent portal committed as `b6ed83b`; authoritative Phase 11 admin portal committed as `51a1719`; Phase 12 notification bell and cross-feature cache invalidation implemented, verified, and committed as `a3d0758` |
 | Customer portal workflow | Completed | Approved Phase 9 customer layout, dashboard, ticket list/create/detail, public replies/reopen, attachments, profile, notifications, role guard, and tests implemented, verified, and committed as `3b77e13` |
 | Agent portal workflow | Completed | Authoritative Phase 10 agent layout, dashboard, queue/filters, workspace, public replies, internal notes, assignment/status/priority controls, attachments, history, notifications, role guard, and tests implemented, verified, and committed as `b6ed83b` |
-| Admin portal workflow | Completed — uncommitted | Authoritative Phase 11 admin portal explicitly approved on 2026-11-29; guard, layout, dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, and settings fully implemented and verified |
-| Automated testing | Completed for Phase 11 | Final clean run: backend 87 passed; frontend typecheck/build passed; Vitest 56 passed across 25 files; Playwright 9 passed (5 customer, 2 agent, 2 admin); `git diff --check` clean |
+| Admin portal workflow | Completed | Authoritative Phase 11 admin portal explicitly approved on 2026-11-29; guard, layout, dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, and settings fully implemented, verified, and committed as `51a1719` |
+| Automated testing | Completed for Phase 12 | Final clean run: backend 90 passed; frontend typecheck/build passed; Vitest 61 passed across 28 files; Playwright 10 passed (5 customer, 3 agent, 2 admin); `git diff --check` clean |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -226,13 +226,13 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 7 | Ticket messages and internal notes (included in approved Phase 5 scope) | Completed |
 | 8 | Attachment handling (approved Phase 6) | Completed |
 | 9 | Knowledge base and FAQ | Completed |
-| 10 | Admin dashboard and administration features | Completed — authorized Phase 11 scope implemented and verified; uncommitted |
+| 10 | Admin dashboard and administration features | Completed — authorized Phase 11 scope implemented, verified, and committed as `51a1719` |
 | 11 | Frontend public website and authentication (authoritative Phase 8) | Completed |
-| 12 | Notifications and supporting functionality | Partial — minimal customer notification APIs/UI implemented under authoritative Phase 9 and agent notification UI implemented under authoritative Phase 10; broader supporting functionality pending |
+| 12 | Notifications and supporting functionality | Completed — minimal customer notification APIs/UI from authoritative Phase 9 and agent notification UI from authoritative Phase 10 extended with Phase 12 server-generated notifications, unread bell, and cross-feature cache invalidation; implemented, verified, and committed as `a3d0758` |
 | 13 | Testing, security, and quality assurance | Not started |
 | 14 | Deployment and release verification | Not started |
 
-**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, committed as `b6ed83b`, and recorded in section 29; authoritative Phase 11 — admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, and recorded in sections 31–32; it remains uncommitted. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
+**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, committed as `b6ed83b`, and recorded in section 29; authoritative Phase 11 — admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, committed as `51a1719`, and recorded in sections 31–32; authoritative Phase 12 — notifications and final integration — was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 33–34, and committed as `a3d0758`. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
 
 ### Phase completion rules
 
@@ -444,16 +444,16 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Final clean Phase 11 backend suite: 87 passed, 0 failed, 0 skipped, 1 upstream deprecation warning on 2026-11-29 in 84.71s |
+| Backend unit tests | Completed | Final clean Phase 12 backend suite: 90 passed, 0 failed, 0 skipped, 1 upstream deprecation warning on 2026-11-29 in 133.13s |
 | Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, Phase 6 attachment endpoints, Phase 7 knowledge/FAQ endpoints, Phase 9 category/notification endpoints, and Phase 11 admin summary/reporting/audit/category endpoints tested with Pytest/HTTPX |
-| Category and notification API tests | Completed | Phase 9 backend tests cover active-category filtering, authentication, user-scoped notification access, owner-concealing 404 responses, read/read-all/delete, filters, pagination bounds, validation errors, and route registration |
+| Category and notification API tests | Completed | Phase 9 backend tests cover active-category filtering, authentication, user-scoped notification access, owner-concealing 404 responses, read/read-all/delete, filters, pagination bounds, validation errors, and route registration; Phase 12 adds cross-feature tests for server-generated ticket, assignment, and administrative account notifications |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
-| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, Phase 6 attachment ownership/queue, Phase 7 content-management denial, Phase 9 customer route-guard/notification-ownership denial, and Phase 10 agent route-guard denial tests passed |
+| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, Phase 6 attachment ownership/queue, Phase 7 content-management denial, Phase 9 customer route-guard/notification-ownership denial, Phase 10 agent route-guard denial, and Phase 12 owner-scoped server-generated notification tests passed |
 | Ticket ownership tests | Completed | Phase 5 customer-ownership and cross-customer denial tests passed; Phase 9 Playwright denial covers another customer's ticket without exposing internal notes; Phase 10 UI relies on the existing backend agent-queue authorization |
 | Ticket lifecycle tests | Completed | Phase 5 status transition, reopen-policy, priority, and history tests passed; Phase 10 component/E2E tests send only lifecycle-allowed status transitions and priority changes |
 | Assignment history tests | Completed | Phase 5 accept, assign, reassign, unassign, and preserved-history tests passed; Phase 10 component tests cover acceptance and reassignment confirmation |
-| Internal-note confidentiality tests | Completed | Phase 5 backend tests prove notes are absent from customer details and public messages; Phase 9 frontend/E2E tests prove secret note content is never rendered in the customer portal; Phase 10 tests prove agent notes use a separate endpoint and explicit support-team-only presentation |
+| Internal-note confidentiality tests | Completed | Phase 5 backend tests prove notes are absent from customer details and public messages; Phase 9 frontend/E2E tests prove secret note content is never rendered in the customer portal; Phase 10 tests prove agent notes use a separate endpoint and explicit support-team-only presentation; Phase 12 backend tests prove internal-note content is absent from customer notifications |
 | Attachment security tests | Completed | Phase 6 tests cover cross-customer denial, agent queue/assignment access, safe headers, and metadata-only responses; Phase 10 agent list uses authorized blob downloads |
 | Attachment validation tests | Completed | Phase 6 backend tests cover size, extension, declared MIME, signature, unsafe filename, conflicting extensions, and all approved formats; Phase 9 frontend tests cover unsupported files and the 2 MB limit before API calls |
 | Attachment concurrency tests | Completed | Phase 6 four-worker test confirmed only three attachments are stored and the fourth upload is rejected |
@@ -461,11 +461,11 @@ Testing must be recorded based on actual execution.
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
 | KB/FAQ visibility and sanitization tests | Completed | Phase 7 tests cover published-only public reads, administrative authorization, allowlist HTML sanitization, duplicate slugs, search/filtering/pagination, related articles, publication changes, and audit records |
 | Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, Phase 7 content-management events, and Phase 11 read-only audit-log list/detail/filter/pagination verified |
-| Frontend component tests | Completed | Final clean Phase 11 Vitest/RTL suite: 56 passed across 25 files on 2026-11-29, 0 failed, 0 skipped; Node `--localstorage-file` warnings are non-blocking |
+| Frontend component tests | Completed | Final clean Phase 12 Vitest/RTL suite: 61 passed across 28 files on 2026-11-29, 0 failed, 0 skipped; Node `--localstorage-file` warnings are non-blocking |
 | Admin frontend component tests | Completed | Dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, settings, guard, and login-redirect tests all passed in the final 56-test suite |
-| Customer E2E tests | Completed | Phase 9 Playwright customer workflow suite: 5 passed on 2026-11-29 during final Phase 11 verification |
-| Agent E2E tests | Completed | Phase 10 Playwright agent workflow suite: 2 passed on 2026-11-29 during final Phase 11 verification |
-| Admin E2E tests | Completed | Phase 11 Playwright admin sign-in redirect and non-admin denial: 2 passed in the final 9-test full suite |
+| Customer E2E tests | Completed | Phase 9 Playwright customer workflow suite: 5 passed on 2026-11-29 during final Phase 12 verification, including notification-bell visibility |
+| Agent E2E tests | Completed | Phase 10 Playwright agent workflow suite plus Phase 12 unread-bell workflow: 3 passed on 2026-11-29 during final Phase 12 verification |
+| Admin E2E tests | Completed | Phase 11 Playwright admin sign-in redirect and non-admin denial: 2 passed in the final 10-test full suite |
 | Accessibility tests | Not started | Pending |
 | Performance tests | Not started | Pending |
 | Production smoke tests | Not started | Pending |
@@ -497,8 +497,9 @@ Security is a release requirement, not an optional enhancement.
 | Session revocation | Completed |
 | Backend RBAC | Completed |
 | Resource-level authorization | Completed — Phase 9 notification endpoints derive ownership from the authenticated session and conceal foreign records with 404 responses; Phase 11 admin/report/audit/category endpoints enforce ADMIN, `report.view`, and `audit.view` checks in the backend |
+| Notification ownership and confidentiality | Completed — Phase 12 creates notifications only for the authorized recipient, keeps all creation inside the triggering transaction, and backend tests prove foreign notification IDs remain concealed |
 | Customer ticket ownership | Completed — Phase 5 backend tests plus Phase 9 customer route and Playwright cross-ticket denial tests passed |
-| Internal-note confidentiality | Completed — Phase 5 backend separation plus Phase 9 frontend/E2E tests prove secret note content is absent from customer responses and UI; Phase 10 keeps agent notes on a separate endpoint with an explicit support-team-only label |
+| Internal-note confidentiality | Completed — Phase 5 backend separation plus Phase 9 frontend/E2E tests prove secret note content is absent from customer responses and UI; Phase 10 keeps agent notes on a separate endpoint with an explicit support-team-only label; Phase 12 proves internal-note content is absent from customer notifications |
 | Attachment validation | Completed — Phase 6 backend and Phase 9 frontend validation cover approved formats, size, and count limits |
 | Authorized attachment downloads | Completed — Phase 6 backend endpoint plus Phase 9 customer UI requests authorized binary downloads |
 | Attachment metadata isolation | Completed |
@@ -548,6 +549,7 @@ Critical security requirements must be verified with negative tests and direct A
 | Verify Phase 9 category/notification data access | Completed | Phase 9 reused existing ticket-category and notification tables; no migration was required |
 | Verify Phase 10 ticket/assignment/note/notification data access | Completed | Phase 10 reused existing API-backed ticket data; no schema change or migration was required |
 | Verify Phase 11 admin/report/audit/category data access | Completed | Phase 11 reused existing user, ticket, assignment, audit, content, and category tables; no schema change or migration was required |
+| Verify Phase 12 notification data access | Completed | Phase 12 reused the existing `notifications` table and owner-scoped API; notification creation is an internal service side effect in the caller's transaction, with no schema change or migration |
 | Configure Neon production database | Not started |
 | Validate production migrations | Not started |
 
@@ -765,7 +767,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 7 is committed as `aafed13`, Phase 8 is committed as `0ec4069`, authoritative Phase 9 — the customer portal — is committed as `3b77e13`, and authoritative Phase 10 — the agent portal — is committed as `b6ed83b`. Authoritative Phase 11 — the admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, and recorded in sections 31–32; it remains uncommitted.
+Phase 7 is committed as `aafed13`, Phase 8 is committed as `0ec4069`, authoritative Phase 9 — the customer portal — is committed as `3b77e13`, authoritative Phase 10 — the agent portal — is committed as `b6ed83b`, and authoritative Phase 11 — the admin portal — is committed as `51a1719`. Authoritative Phase 12 — notifications and final integration — was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 33–34, and committed as `a3d0758`.
 
 | Order | Task | Status |
 |---:|---|---|
@@ -799,9 +801,12 @@ Phase 7 is committed as `aafed13`, Phase 8 is committed as `0ec4069`, authoritat
 | 28 | Commit verified Phase 10 changes, if authorized | Completed as `b6ed83b` |
 | 29 | Obtain explicit approval for the next development phase | Completed — authoritative Phase 11 admin portal approved |
 | 30 | Implement approved Phase 11 admin portal scope | Completed — fully verified |
-| 31 | Commit verified Phase 11 changes, if authorized | Pending — explicit authorization required |
+| 31 | Commit verified Phase 11 changes, if authorized | Completed as `51a1719` |
+| 32 | Obtain explicit approval for authoritative Phase 12 — notifications and final integration | Completed |
+| 33 | Implement approved Phase 12 notification creation/integration scope | Completed — fully verified |
+| 34 | Commit verified Phase 12 changes, if authorized | Completed as `a3d0758` |
 
-Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval, verified, and committed as `0ec4069`. Phase 9 was explicitly approved on 2026-11-29, implemented, verified, recorded in section 28, and committed as `3b77e13`. Phase 10 was explicitly approved, implemented, verified, recorded in section 29, and committed as `b6ed83b`. Phase 11 was explicitly approved on 2026-11-29, implemented, fully verified, and recorded in sections 31–32; it remains uncommitted. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
+Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval, verified, and committed as `0ec4069`. Phase 9 was explicitly approved on 2026-11-29, implemented, verified, recorded in section 28, and committed as `3b77e13`. Phase 10 was explicitly approved, implemented, verified, recorded in section 29, and committed as `b6ed83b`. Phase 11 was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 31–32, and committed as `51a1719`. Phase 12 was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 33–34, and committed as `a3d0758`. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
 
 ---
 
@@ -1705,7 +1710,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: No push, merge, or deployment has been authorized or performed.
 
 ### Decisions Required
-- Decision: Authorization to commit the fully verified Phase 11 changes after the remaining screens and final rerun are complete — screens and final rerun completed in section 32; commit authorization is still pending.
+- Decision: Authorization to commit the fully verified Phase 11 changes after the remaining screens and final rerun are complete — screens and final rerun completed in section 32; commit completed as `51a1719`.
 - Reason: Phase 11 implementation is now fully verified; no push, merge, or deployment has been authorized.
 
 ### Next Steps
@@ -1721,7 +1726,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 11: Explicitly approved by the project owner on 2026-11-29; implementation and verification at snapshot time were in progress and are now completed in section 32.
-- Commit: Not authorized or performed for Phase 11.
+- Commit: Explicitly authorized by the project owner on 2026-11-29 and completed as `51a1719`; no push, merge, or deployment was performed.
 
 ---
 
@@ -1784,16 +1789,16 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: No settings, role/permission-list, or documented administrator draft/unpublished-content API exists; the portal reports those boundaries instead of inventing behavior.
 - Issue: Playwright workflows use mocked API responses and do not exercise a live backend or production credentials.
 - Issue: Accessibility, performance, and production smoke tests remain outside the completed Phase 11 scope.
-- Issue: Phase 11 changes are uncommitted. No push, merge, or deployment has been authorized or performed.
+- Issue: Phase 11 changes were committed as `51a1719` after explicit project-owner authorization. No push, merge, or deployment has been authorized or performed.
 
 ### Decisions Required
-- Decision: Authorization to commit the fully verified Phase 11 changes.
-- Reason: Implementation and verification are complete, but the project owner has not authorized a Phase 11 commit; no push, merge, or deployment is authorized.
+- Decision: Authorization to commit the fully verified Phase 11 changes — granted by the project owner on 2026-11-29 and completed as `51a1719`.
+- Reason: Implementation and verification were complete; no push, merge, or deployment is authorized.
 
 ### Next Steps
-1. Obtain explicit project-owner authorization to commit Phase 11.
-2. If authorized, commit only the Phase 11 files listed above; do not push, merge, or deploy.
-3. Reconcile KB-008 phase labels only when explicitly approved.
+1. Phase 11 commit completed as `51a1719`; no push, merge, or deployment was performed.
+2. Reconcile KB-008 phase labels only when explicitly approved.
+3. Proceed with explicitly approved Phase 12 work while preserving committed Phase 8–11 behavior.
 
 ### Documentation Updated
 - File: `progress-tracker.md`.
@@ -1802,5 +1807,146 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 11: Explicitly approved by the project owner on 2026-11-29; implementation and verification completed and recorded here.
-- Commit: Not authorized or performed for Phase 11.
+- Commit: Explicitly authorized by the project owner on 2026-11-29 and completed as `51a1719`; no push, merge, or deployment was performed.
+
+---
+
+## 33. Phase 12 Implementation Plan — 2026-11-29
+
+### Feature Scope
+- Implement the authoritative Phase 12 notifications and final-integration scope in `docs/development-phases.md` section 16, using the notification requirements in `docs/PRD.md`, `docs/database-design.md`, `docs/api-contracts.md`, `docs/security-design.md`, `docs/frontend-design.md`, and `docs/testing-strategy.md`.
+- Generate in-app notifications as internal side effects of existing ticket, assignment, and administrator account workflows.
+- Extend the existing customer and agent notification UI with a documented unread notification bell and keep notification caches fresh after related mutations.
+- Preserve all existing public, customer, agent, admin, backend, API, database, and security behavior. No email delivery, WebSocket delivery, new public notification-create endpoint, or unapproved storage service is included.
+
+### Planned Files
+- Backend: `apps/api/app/models/enums.py`, `apps/api/app/repositories/notifications.py`, `apps/api/app/services/notifications.py`, `apps/api/app/services/tickets.py`, `apps/api/app/services/users.py`, and a dedicated cross-feature test file.
+- Frontend: notification query-key helper, notification bell component, customer/agent layouts, customer/agent notification pages, ticket and admin mutation components, and co-located tests.
+- E2E: `tests/e2e/customer/customer.spec.ts` and `tests/e2e/agent/agent.spec.ts`.
+- Progress record: `progress-tracker.md` updated incrementally with the plan, verification results, and completion record.
+
+### Database and API Changes
+- Reuse the existing `notifications` table; no Alembic migration was required.
+- Reuse the documented list/read/read-all/delete notification endpoints; no new public endpoint was added.
+- Keep notification creation inside the same database transaction as the triggering ticket or account event, with commit/rollback still controlled by the existing service.
+- Preserve all documented API paths, methods, request schemas, response schemas, pagination behavior, and owner filtering.
+
+### Frontend Changes
+- Add `NotificationBell` with an accessible link label and unread badge, deriving the count from the documented `GET /api/v1/notifications?is_read=false` list response because no unread-count endpoint exists in the approved contract.
+- Mount the bell in the customer and agent layouts, linking to the already-approved role-specific notification routes. Do not add an admin bell because no admin notification route is defined in the approved frontend design.
+- Introduce a single notification query-key root so notification-page mutations, unread-count queries, and cross-feature ticket/account mutations all invalidate the same cache family.
+- Do not add a toast dependency; retain the existing inline feedback and shared loading/error/empty-state patterns.
+
+### Security Considerations
+- Notification recipients are derived from the triggering domain record or authenticated workflow, never from client input.
+- Active-agent notifications exclude inactive and soft-deleted agents.
+- Internal-note content is never included in notification titles or messages, and customer notifications are tested for absence of such content.
+- Existing backend RBAC, ticket ownership, assignment rules, last-active-administrator protection, audit logging, and session revocation remain authoritative and unchanged.
+- Foreign notification IDs remain concealed by the existing owner-scoped `404` behavior.
+
+### Testing Strategy
+- Add backend cross-feature integration tests for new-ticket agent notices, assignment notices, public replies, status changes, administrative account events, owner isolation, and internal-note confidentiality.
+- Add frontend unit tests for the unread bell, query-key invalidation, and agent notification behavior.
+- Extend mocked Playwright coverage for customer and agent notification bell visibility.
+- Run the full backend suite, frontend typecheck/Vitest/build, all Playwright suites, and `git diff --check`; record exact commands and actual results before reporting completion.
+
+### Risks or Blockers
+- No separate Phase 12 feature implementation Markdown was supplied; implementation followed the approved core planning documents and the project owner's explicit Phase 12 approval.
+- No documented unread-count endpoint exists, so the bell derives its count from the approved paginated list API without changing the contract.
+- Adding a bell to protected layouts introduces authenticated notification-list requests in mocked UI tests; all suites were rerun after the change.
+- KB-008 phase-label alignment remains open and non-blocking; authoritative `docs/development-phases.md` labels govern this implementation.
+- Phase 12 was committed as `a3d0758` after explicit project-owner authorization; no push, merge, or deployment was authorized.
+
+---
+
+## 34. Phase 12 Completion Record — 2026-11-29
+
+### Completed
+- [x] Implemented the approved Phase 12 in-app notification creation and integration scope without email, WebSocket, new public create endpoint, migration, dependency, or storage-service changes.
+- [x] Added internal notification helpers for new tickets, staff public replies, staff-driven status changes and reopens, assignment/acceptance, and approved administrative account events.
+- [x] Added an internal `NotificationType` enum and notification insert/active-agent lookup repository helpers while preserving the existing notification API contract.
+- [x] Created each notification in the triggering service's transaction so notification state cannot diverge from the committed domain event.
+- [x] Notified eligible active, non-deleted agents when a customer creates a ticket and notified the assigned staff member on assignment/acceptance.
+- [x] Notified the ticket customer on staff public replies and staff-driven status changes/reopens; customer-initiated reopen does not generate a redundant self-notification.
+- [x] Notified affected users about administrator-managed account creation, activation, deactivation, role change, soft deletion, and restoration without changing last-active-administrator protection or audit behavior.
+- [x] Kept internal notes entirely out of generated notifications and added backend proof that secret internal-note content never appears in customer notifications.
+- [x] Added the documented `NotificationBell` to customer and agent layouts with an accessible unread label and badge.
+- [x] Added a shared notification query-key root and cross-feature invalidation after ticket creation, public replies, reopen/status/assignment actions, admin ticket controls, and account-management mutations.
+- [x] Preserved existing list/read/read-all/delete notification behavior, role routes, ticket workflows, admin workflows, and backend authorization.
+- [x] Updated this tracker incrementally and recorded final full-suite verification results.
+- [x] Committed the fully verified Phase 12 changes as `a3d0758` (`Add Phase 12 notifications and final integration`) after explicit project-owner authorization, without pushing or deploying.
+
+### Files Created
+- Backend test: `apps/api/tests/test_notification_integration_api.py`.
+- Frontend feature files: `apps/web/src/features/notifications/query-keys.ts`, `apps/web/src/features/notifications/query-keys.test.ts`, `apps/web/src/features/notifications/notification-bell.tsx`, and `apps/web/src/features/notifications/notification-bell.test.tsx`.
+- Frontend page test: `apps/web/src/pages/agent/agent-notifications.test.tsx`.
+
+### Files Modified
+- Backend: `apps/api/app/models/enums.py`, `apps/api/app/repositories/notifications.py`, `apps/api/app/services/notifications.py`, `apps/api/app/services/tickets.py`, and `apps/api/app/services/users.py`.
+- Frontend layouts: `apps/web/src/layouts/CustomerLayout.tsx` and `apps/web/src/layouts/AgentLayout.tsx`.
+- Frontend notification pages: `apps/web/src/pages/customer/NotificationsPage.tsx` and `apps/web/src/pages/agent/AgentNotificationsPage.tsx`.
+- Frontend cross-feature invalidation: `apps/web/src/features/tickets/public-reply-editor.tsx`, `apps/web/src/features/agent/agent-public-reply-editor.tsx`, `apps/web/src/features/agent/assignment-controls.tsx`, `apps/web/src/features/agent/ticket-controls.tsx`, `apps/web/src/pages/customer/TicketCreatePage.tsx`, `apps/web/src/pages/customer/TicketDetailPage.tsx`, `apps/web/src/pages/admin/admin-ticket-controls.tsx`, and `apps/web/src/pages/admin/AdminUsersPage.tsx`.
+- E2E: `tests/e2e/customer/customer.spec.ts` and `tests/e2e/agent/agent.spec.ts`.
+- Progress record: `progress-tracker.md`.
+
+### Database Changes
+- None. Phase 12 reused the existing `notifications`, `users`, `roles`, `tickets`, and audit tables.
+- No Alembic migration was added or executed.
+- Notification rows are created with server-derived recipients, approved event labels, safe titles/messages, optional related ticket IDs, and server-generated timestamps.
+
+### API Changes
+- No new public endpoint, no changed path/method, and no changed request or response schema.
+- Notification creation remains an internal service side effect; clients continue to use `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notification_id}/read`, `PATCH /api/v1/notifications/read-all`, and `DELETE /api/v1/notifications/{notification_id}`.
+- Existing public, customer, agent, admin, ticket, attachment, knowledge, FAQ, and authentication behavior was preserved.
+
+### Security Outcomes
+- Notification ownership remains tied to the authenticated user and the triggering domain record; foreign IDs continue to return resource-not-found responses.
+- Active-agent fan-out excludes inactive and soft-deleted users.
+- Internal-note content is not present in notification payloads; backend tests assert absence from customer notifications.
+- No client-supplied recipient, role, ticket owner, or notification identifier is trusted for creation.
+- Existing backend RBAC, ticket ownership, assignment checks, lifecycle validation, audit logging, last-active-administrator protection, and session revocation were not weakened.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/test_notification_integration_api.py -q` during implementation — 3 passed, 0 failed, 0 skipped, 1 non-blocking deprecation warning.
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — final clean run: 90 passed, 0 failed, 0 skipped, 1 non-blocking Starlette/AnyIO deprecation warning in 133.13s.
+- `npm run typecheck` from `apps/web` — passed.
+- `npm test -- --run --reporter=dot` from `apps/web` — 28 test files passed, 61 tests passed, 0 failed, 0 skipped in 69.38s.
+- `npm run build` from `apps/web` — passed; 1828 modules transformed; non-blocking Zod/Rollup annotation and chunk-size warnings only.
+- `npx playwright test` from `tests/e2e` — 10 passed, 0 failed, 0 skipped in 43.0s (5 customer, 3 agent, 2 admin).
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+- Backend coverage included agent fan-out on ticket creation, assignment recipient isolation, staff public-reply notices, customer status-change notices, customer-initiated reopen suppression, administrative account event notices, owner-scoped foreign-notification denial, and absence of internal-note text from customer notifications.
+- Frontend coverage included derived unread count without a new endpoint, accessible bell link/navigation, zero-unread badge suppression, agent notification listing/deep links, mark-read refresh, and notification query-root invalidation.
+- E2E coverage included customer bell visibility during notification management and a new agent bell/notification-inbox workflow.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; implementation followed authoritative `docs/development-phases.md` Phase 12 scope.
+- Issue: No separate Phase 12 feature implementation Markdown was supplied; the approved core planning documents and explicit owner approval defined the scope.
+- Issue: No documented unread-count endpoint exists; the bell derives its count from the approved notification list response with `page_size=1` rather than changing the API contract.
+- Issue: No toast dependency was added because adding one would require explicit approval; existing inline feedback patterns were retained.
+- Issue: No admin notification bell/route was added because the approved frontend design defines only customer and agent notification screens.
+- Issue: Pytest reports one non-blocking Starlette/AnyIO deprecation warning.
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings in this environment.
+- Issue: The Vite build emitted non-blocking Zod/Rollup annotation and chunk-size warnings; no source error was reported.
+- Issue: No configured backend lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added in Phase 12.
+- Issue: Playwright workflows use mocked API responses and do not exercise a live backend or production credentials.
+- Issue: Accessibility, performance, production smoke tests, and deployment remain outside the completed Phase 12 scope.
+- Issue: Phase 12 changes were verified and committed as `a3d0758` after explicit project-owner authorization. No push, merge, or deployment has been authorized or performed.
+
+### Decisions Required
+- Decision: Authorization to commit the fully verified Phase 12 changes, if desired.
+- Reason: Implementation and verification are complete; no push, merge, or deployment is authorized.
+
+### Next Steps
+1. Commit the Phase 12 changes only if explicitly authorized by the project owner.
+2. Reconcile KB-008 phase labels only when explicitly approved.
+3. Proceed with a later phase only after explicit project-owner approval.
+
+### Documentation Updated
+- File: `progress-tracker.md`.
+- Changes: Incremental Phase 12 status updates across project, phase, feature, testing, security, database, next-step, approval, implementation-plan, and completion-record sections; corrected stale Phase 11 uncommitted entries after commit `51a1719` and recorded the Phase 12 commit as `a3d0758`.
+- No planning document was rewritten and no database migration was added.
+
+### Approval Status
+- Phase 12: Explicitly approved by the project owner on 2026-11-29; implementation and verification completed and recorded here.
+- Commit: Explicitly authorized by the project owner on 2026-11-29 and completed as `a3d0758`; no push, merge, or deployment was performed.
 

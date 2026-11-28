@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AttachmentList } from "@/features/attachments/attachment-list";
 import { AttachmentUploader } from "@/features/attachments/attachment-uploader";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { ticketsApi } from "@/features/tickets/api";
 import { PublicReplyEditor } from "@/features/tickets/public-reply-editor";
 import {
@@ -35,6 +36,7 @@ export function TicketDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["customer", "ticket", ticketId] }),
         queryClient.invalidateQueries({ queryKey: ["customer", "tickets"] }),
         queryClient.invalidateQueries({ queryKey: ["customer", "dashboard"] }),
+        invalidateNotificationQueries(queryClient),
       ]);
     },
   });

@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { adminApi } from "@/features/admin/api";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import {
   createUserSchema,
   roleChangeSchema,
@@ -119,6 +120,7 @@ function CreateUserForm() {
       });
       await queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       await queryClient.invalidateQueries({ queryKey: ["admin", "user-summary"] });
+      await invalidateNotificationQueries(queryClient);
     },
   });
 
@@ -447,6 +449,7 @@ function UserDetailsPanel({
       queryClient.invalidateQueries({ queryKey: ["admin", "user", userId] }),
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
       queryClient.invalidateQueries({ queryKey: ["admin", "user-summary"] }),
+      invalidateNotificationQueries(queryClient),
     ]);
   };
 

@@ -5,6 +5,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { NotificationBell } from "@/features/notifications/notification-bell";
 
 const navigation = [
   { to: "/customer/dashboard", label: "Dashboard" },
@@ -59,6 +60,11 @@ export function CustomerLayout() {
                 New ticket
               </Link>
             </Button>
+            <NotificationBell
+              role="customer"
+              to="/customer/notifications"
+              label="Customer notifications"
+            />
             <ThemeToggle />
             <Button
               type="button"

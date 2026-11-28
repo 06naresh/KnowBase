@@ -12,8 +12,10 @@ from app.core.constants import APPROVED_ROLES
 from app.core.errors import ApiError, ErrorCode
 from app.core.security import hash_password
 from app.models import User, UserProfile
+from app.models.enums import NotificationType
 from app.repositories import auth as auth_repository
 from app.repositories import users as user_repository
+from app.services import notifications as notification_service
 from app.schemas.user import (
     AdminCreateUserRequest,
     AdminUserUpdateRequest,
@@ -128,6 +130,13 @@ def create_user(
             action=action,
             user_id=user.id,
             details={"role": request.role},
+        )
+        notification_service.notify_account_event(
+            db,
+            user_id=user.id,
+            notification_type=NotificationType.ACCOUNT_CREATED,
+            title="Your KnowBase account was created",
+            message="An administrator created your account. You can sign in now.",
         )
         db.commit()
     except IntegrityError as exc:
@@ -250,6 +259,22 @@ def set_status(
             **({"reason": request.reason} if request.reason else {}),
         },
     )
+    if request.is_active and not previous_active:
+        notification_service.notify_account_event(
+            db,
+            user_id=target.id,
+            notification_type=NotificationType.ACCOUNT_ACTIVATED,
+            title="Your account is active",
+            message="Your KnowBase account was reactivated and you can sign in.",
+        )
+    elif not request.is_active:
+        notification_service.notify_account_event(
+            db,
+            user_id=target.id,
+            notification_type=NotificationType.ACCOUNT_DEACTIVATED,
+            title="Your account was deactivated",
+            message="Your KnowBase account is no longer active.",
+        )
     db.commit()
     db.refresh(target)
     return target
@@ -281,6 +306,14 @@ def change_role(
         user_id=target.id,
         details={"previous_role": previous_role, "new_role": request.role},
     )
+    if request.role != previous_role:
+        notification_service.notify_account_event(
+            db,
+            user_id=target.id,
+            notification_type=NotificationType.ACCOUNT_ROLE_CHANGED,
+            title="Your account role changed",
+            message=f"Your KnowBase role is now {request.role}.",
+        )
     db.commit()
     db.refresh(target)
     return target
@@ -312,6 +345,13 @@ def soft_delete(
         user_id=target.id,
         details={"reason": reason} if reason else {},
     )
+    notification_service.notify_account_event(
+        db,
+        user_id=target.id,
+        notification_type=NotificationType.ACCOUNT_SOFT_DELETED,
+        title="Your account was removed from active use",
+        message="An administrator removed your KnowBase account from active use.",
+    )
     db.commit()
     db.refresh(target)
     return target
@@ -335,6 +375,13 @@ def restore(db: Session, actor_id: uuid.UUID, user_id: uuid.UUID) -> User:
         action="USER_RESTORED",
         user_id=target.id,
         details={},
+    )
+    notification_service.notify_account_event(
+        db,
+        user_id=target.id,
+        notification_type=NotificationType.ACCOUNT_RESTORED,
+        title="Your account was restored",
+        message="Your KnowBase account was restored and you can sign in.",
     )
     db.commit()
     db.refresh(target)

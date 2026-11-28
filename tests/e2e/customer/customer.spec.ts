@@ -326,6 +326,11 @@ test("customer can update a profile and manage notifications", async ({
 
   await page.goto("/customer/notifications");
   await expect(
+    page.getByRole("link", {
+      name: /Customer notifications, 1 unread notification/,
+    }),
+  ).toBeVisible();
+  await expect(
     page.getByRole("heading", { name: "Notifications" }),
   ).toBeVisible();
   await expect(page.getByText("Support replied to your ticket.")).toBeVisible();

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { ticketsApi } from "@/features/tickets/api";
 import { getApiErrorMessage } from "@/services/api-client";
 import type { TicketPriority, TicketStatus } from "@/types/api";
@@ -49,6 +50,7 @@ export function TicketControls({
       queryClient.invalidateQueries({ queryKey: ["agent", "ticket", ticketId] }),
       queryClient.invalidateQueries({ queryKey: ["agent", "tickets"] }),
       queryClient.invalidateQueries({ queryKey: ["agent", "dashboard"] }),
+      invalidateNotificationQueries(queryClient),
     ]);
   };
 

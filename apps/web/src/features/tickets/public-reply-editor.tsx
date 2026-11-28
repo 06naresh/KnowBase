@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { getApiErrorMessage } from "@/services/api-client";
 
 import { ticketsApi } from "./api";
@@ -36,6 +37,7 @@ export function PublicReplyEditor({ ticketId }: { ticketId: string }) {
       setNotice("Your reply was sent.");
       await queryClient.invalidateQueries({ queryKey: ["customer", "ticket", ticketId] });
       await queryClient.invalidateQueries({ queryKey: ["customer", "tickets"] });
+      await invalidateNotificationQueries(queryClient);
     },
   });
 

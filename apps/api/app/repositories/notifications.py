@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.models import Notification
+from app.models import Notification, Role, User
 
 
 def list_notifications(
@@ -39,6 +39,46 @@ def list_notifications(
         ).all()
     )
     return notifications, total
+
+
+def create_notification(
+    db: Session,
+    *,
+    user_id: uuid.UUID,
+    title: str,
+    message: str,
+    notification_type: str,
+    related_ticket_id: uuid.UUID | None,
+    created_at: datetime,
+) -> Notification:
+    """Add a notification inside the caller's transaction without committing it."""
+    notification = Notification(
+        user_id=user_id,
+        title=title,
+        message=message,
+        notification_type=notification_type,
+        related_ticket_id=related_ticket_id,
+        is_read=False,
+        created_at=created_at,
+    )
+    db.add(notification)
+    db.flush()
+    return notification
+
+
+def list_active_agent_ids(db: Session) -> list[uuid.UUID]:
+    """Return active, non-deleted agents eligible for new-ticket queue notices."""
+    return list(
+        db.scalars(
+            select(User.id)
+            .join(Role, Role.id == User.role_id)
+            .where(
+                Role.name == "AGENT",
+                User.is_active.is_(True),
+                User.deleted_at.is_(None),
+            )
+        ).all()
+    )
 
 
 def get_for_user(

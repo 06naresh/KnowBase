@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
 import { ticketsApi } from "@/features/tickets/api";
 import { formatDate } from "@/lib/format";
 import { getApiErrorMessage } from "@/services/api-client";
@@ -74,6 +75,7 @@ export function AssignmentControls({
       queryClient.invalidateQueries({ queryKey: ["agent", "assignments", ticketId] }),
       queryClient.invalidateQueries({ queryKey: ["agent", "tickets"] }),
       queryClient.invalidateQueries({ queryKey: ["agent", "dashboard"] }),
+      invalidateNotificationQueries(queryClient),
     ]);
   };
 
