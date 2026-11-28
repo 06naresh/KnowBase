@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 1 complete — development environment ready  
-**Development status:** Phase 1 completed; later phases require explicit approval  
+**Status:** Phase 2 complete — database foundation ready
+**Development status:** Phases 0–2 completed; later phases require explicit approval
 **Last updated:** 2026-11-28
 
 ---
@@ -51,10 +51,10 @@ This tracker records progress. It does not independently authorize implementatio
 | Administrator account management | Approved | Admins can create accounts, assign roles, and manage account lifecycle |
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
-| Database implementation | Not started | Requires implementation approval |
-| Backend implementation | Not started | Requires implementation approval |
+| Database implementation | Completed | Phase 2 schema, migration, validation, and seed process verified |
+| Backend implementation | In progress | Phase 2 ORM models complete; API/service implementation pending |
 | Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | Not started | Requires implementation approval |
+| Automated testing | In progress | Backend and database tests executed in Phase 2; other categories pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -212,7 +212,7 @@ A phase must not be marked complete until its deliverables and acceptance criter
 |---:|---|---|
 | 0 | Documentation and planning approval | Completed |
 | 1 | Repository and development environment setup | Completed |
-| 2 | Database schema and migrations | Not started |
+| 2 | Database schema and migrations | Completed |
 | 3 | Backend foundation and configuration | Not started |
 | 4 | Authentication and user management | Not started |
 | 5 | Role-based authorization | Not started |
@@ -380,9 +380,9 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Not started | Pending |
-| Backend API integration tests | Not started | Pending |
-| Database integrity tests | Not started | Pending |
+| Backend unit tests | In progress | Phase 2 backend suite: 20 passed on 2026-11-28 |
+| Backend API integration tests | In progress | Health endpoint test passed; feature API tests pending |
+| Database integrity tests | Completed | Phase 2 schema, constraints, indexes, BYTEA, session, audit, and seed tests passed |
 | Authentication tests | Not started | Pending |
 | Authorization tests | Not started | Pending |
 | Ticket ownership tests | Not started | Pending |
@@ -451,19 +451,19 @@ Critical security requirements must be verified with negative tests and direct A
 
 | Database task | Status |
 |---|---|
-| Review database design | Not started |
-| Confirm entity relationships | Not started |
-| Create SQLAlchemy models | Not started |
+| Review database design | Completed |
+| Confirm entity relationships | Completed |
+| Create SQLAlchemy models | Completed |
 | Configure database connection | Completed |
-| Configure Alembic | Not started |
-| Create initial migration | Not started |
-| Apply migration locally | Not started |
-| Verify constraints and indexes | Not started |
-| Verify session persistence | Not started |
-| Verify audit-log persistence | Not started |
-| Verify account lifecycle constraints | Not started |
-| Verify attachment BYTEA storage | Not started |
-| Run database integration tests | Not started |
+| Configure Alembic | Completed |
+| Create initial migration | Completed |
+| Apply migration locally | Completed |
+| Verify constraints and indexes | Completed |
+| Verify session persistence | Completed |
+| Verify audit-log persistence | Completed |
+| Verify account lifecycle constraints | Completed |
+| Verify attachment BYTEA storage | Completed |
+| Run database integration tests | Completed |
 | Configure Neon production database | Not started |
 | Validate production migrations | Not started |
 
@@ -681,7 +681,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 1 is complete. The next action is explicit project-owner approval to begin Phase 2 (database schema and migrations).
+Phase 2 is complete. The next action is explicit project-owner approval to begin Phase 3 (backend foundation and configuration).
 
 | Order | Task | Status |
 |---:|---|---|
@@ -690,9 +690,11 @@ Phase 1 is complete. The next action is explicit project-owner approval to begin
 | 3 | Confirm planning-document approval | Completed |
 | 4 | Obtain explicit Phase 0 approval | Completed |
 | 5 | Obtain explicit Phase 1 implementation approval | Completed |
-| 6 | Begin approved development phases | Completed for Phase 1 |
-| 7 | Obtain explicit Phase 2 implementation approval | Pending |
-| 8 | Implement approved Phase 2 scope | Pending |
+| 6 | Begin approved development phases | Completed for Phases 1–2 |
+| 7 | Obtain explicit Phase 2 implementation approval | Completed |
+| 8 | Implement approved Phase 2 scope | Completed |
+| 9 | Obtain explicit Phase 3 implementation approval | Pending |
+| 10 | Implement approved Phase 3 scope | Pending |
 
 No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker.
 
@@ -789,5 +791,56 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 1: Approved and completed.
-- Phase 2: Pending explicit approval.
+- Phase 2: Approved by the project owner on 2026-11-28; completion recorded in section 21.
+- Phase 3: Pending explicit approval.
+
+---
+
+## 21. Phase 2 Completion Record — 2026-11-28
+
+### Completed
+- [x] Created SQLAlchemy 2.x ORM models for all 20 approved Phase 2 entities plus the required authentication-session entity (`user_sessions`).
+- [x] Defined primary keys, foreign keys, unique constraints, status/priority check constraints, the partial unique index for one active ticket assignment, and approved query indexes.
+- [x] Configured Alembic with the shared metadata, generated initial revision `65f42c016069_initial_schema.py`, and applied it to the local development database.
+- [x] Added an idempotent lookup-data seed process for three roles, 14 permissions, role-permission mappings, five ticket categories, three knowledge categories, and four FAQ categories.
+- [x] Deliberately did not seed an administrative account or any credential; administrative account provisioning remains a later secure-bootstrap phase.
+- [x] Configured backend tests to load the local `.env` before settings are imported and to reject a test database URL that equals the development database URL.
+
+### Implementation Decisions
+- Decision: Ticket status and priority use validated string columns with PostgreSQL `CHECK` constraints, not PostgreSQL enum types.
+- Reason: `docs/database-design.md` permits either approach and requires one consistent choice; constrained strings keep later service-layer transitions easier to evolve without a database enum migration.
+- Decision: Session storage uses `refresh_token_hash`, as required by `docs/security-design.md`, instead of the older `token_hash` wording in `docs/database-design.md`.
+- Reason: The security design is the more specific authoritative requirement, and no plaintext refresh token is stored.
+
+### In Progress
+- [ ] None. Phase 2 deliverables are complete.
+
+### Tests Executed
+- `python -m pytest apps/api/tests` — 20 passed, 0 failed, 0 skipped (1 upstream Starlette/AnyIO deprecation warning).
+- `python -m alembic current` — reported `65f42c016069 (head)`.
+- `python -m alembic check` — `No new upgrade operations detected.`
+- Local schema inspection — 22 relations including `ticket_number_seq`; `tickets.ticket_number` default is `nextval('ticket_number_seq')`; `ck_tickets_status` and `ck_tickets_priority` exist; `uq_ticket_assignments_active` exists.
+- Seed command run twice — both runs reported `Seed data is up to date.`; counts remained 3 roles, 14 permissions, 22 role-permission mappings, 5 ticket categories, 3 knowledge categories, and 4 FAQ categories.
+- Database tests verified unique email enforcement, invalid ticket/knowledge status rejection, generated ticket numbers, message/note table separation, one active assignment, BYTEA round-trip, session record persistence, audit JSONB/INET persistence, SELF `deleted_by` FK with `RESTRICT`, key indexes, lifecycle columns, and seed idempotency.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; it did not block Phase 2.
+- Issue: Starlette emits a non-blocking AnyIO deprecation warning during backend tests.
+- Issue: Playwright browser binaries and E2E specs were not part of Phase 2; no E2E test was executed.
+
+### Decisions Required
+- Decision: Explicit approval to begin Phase 3 — backend foundation and configuration.
+- Reason: Phase 3 is outside the approved Phase 2 scope.
+
+### Next Steps
+1. Obtain Phase 3 implementation approval from the project owner.
+2. After approval, implement only the Phase 3 scope defined in `docs/development-phases.md`.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Phase 2 status updates, project/database/testing tracker updates, current-next-step updates, Phase 2 approval status, and this completion record.
+
+### Approval Status
+- Phase 2: Approved by the project owner and completed.
+- Phase 3: Pending explicit approval.
 

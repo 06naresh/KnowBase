@@ -6,14 +6,14 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
+from app.models import Base  # noqa: F401 — imports all models into metadata
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Models are introduced in Phase 2; metadata will be wired in when entities exist.
-target_metadata = None
+target_metadata = Base.metadata
 
 database_url = get_settings().database_url.replace("%", "%%")
 config.set_main_option("sqlalchemy.url", database_url)

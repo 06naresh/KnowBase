@@ -1,8 +1,14 @@
 """Shared backend test configuration."""
 
 import os
+from pathlib import Path
 
-# Settings are loaded at import time; tests must never target a production database.
+from dotenv import load_dotenv
+
+# Load the local development environment before settings are imported.
+load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+
+# Fallback only applies when no local environment file is present.
 os.environ.setdefault(
     "DATABASE_URL",
     "postgresql+psycopg://test_user:test_password@localhost:5432/knowbase_test",
