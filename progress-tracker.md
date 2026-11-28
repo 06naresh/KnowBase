@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 4 complete — RBAC and user management ready
-**Development status:** Phases 0–4 completed; later phases require explicit approval
+**Status:** Phase 5 complete — ticket management ready
+**Development status:** Phases 0–5 completed; later phases require explicit approval
 **Last updated:** 2026-11-28
 
 ---
@@ -47,14 +47,15 @@ This tracker records progress. It does not independently authorize implementatio
 | Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP |
 | Deployment strategy | Approved | Separate Vercel frontend and backend projects |
 | Authentication design | Approved | JWT-based authentication; Phase 3 registration, login, tokens, sessions, logout, and password reset implemented |
-| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 reusable RBAC dependencies, permission checks, and self/administrator resource checks implemented |
+| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 RBAC and self/administrator checks plus Phase 5 ticket ownership, queue, assignment, and staff permission checks implemented |
 | Administrator account management | Approved | Phase 4 admin-only creation, listing, updates, lifecycle, role changes, and audit logging implemented |
+| Ticket workflow | Approved | Phase 5 ticket creation, retrieval, lifecycle, public messages, internal notes, assignments, and history implemented |
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified |
-| Backend implementation | In progress | Phase 3 foundation/auth and Phase 4 RBAC/user management complete; ticket and later API work pending |
+| Backend implementation | In progress | Phases 3–5 complete: foundation/auth, RBAC/user management, and ticket workflow; later API work pending |
 | Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | In progress | Backend suite: 52 passed; E2E and later-phase tests pending |
+| Automated testing | In progress | Backend suite: 60 passed; E2E and later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -216,8 +217,8 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 3 | Backend foundation and configuration | Completed |
 | 4 | RBAC and user management (approved Phase 4) | Completed |
 | 5 | Role-based authorization (included in approved Phase 4 scope) | Completed |
-| 6 | Ticket management | Not started |
-| 7 | Ticket messages and internal notes | Not started |
+| 6 | Ticket management (approved Phase 5) | Completed |
+| 7 | Ticket messages and internal notes (included in approved Phase 5 scope) | Completed |
 | 8 | Attachment handling | Not started |
 | 9 | Knowledge base and FAQ | Not started |
 | 10 | Admin dashboard and administration features | Not started |
@@ -288,29 +289,29 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Ticket creation | Not started |
-| Ticket listing | Not started |
-| Ticket details | Not started |
-| Ticket assignment | Not started |
-| Ticket reassignment | Not started |
-| Ticket status updates | Not started |
-| Ticket priority updates | Not started |
-| Ticket search | Not started |
-| Ticket filtering | Not started |
-| Ticket pagination | Not started |
-| Ticket history | Not started |
+| Ticket creation | Completed |
+| Ticket listing | Completed |
+| Ticket details | Completed |
+| Ticket assignment | Completed |
+| Ticket reassignment | Completed |
+| Ticket status updates | Completed |
+| Ticket priority updates | Completed |
+| Ticket search | Completed |
+| Ticket filtering | Completed |
+| Ticket pagination | Completed |
+| Ticket history | Completed |
 
 ### 6.4 Messages and internal notes
 
 | Feature | Status |
 |---|---|
-| Customer public replies | Not started |
-| Agent public replies | Not started |
-| Internal notes | Not started |
-| Conversation history | Not started |
-| Message ordering | Not started |
-| Internal-note confidentiality | Not started |
-| Message author information | Not started |
+| Customer public replies | Completed |
+| Agent public replies | Completed |
+| Internal notes | Completed |
+| Conversation history | Completed |
+| Message ordering | Completed |
+| Internal-note confidentiality | Completed |
+| Message author information | Completed |
 
 ### 6.5 Attachments
 
@@ -380,17 +381,19 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Phase 4 full backend suite: 52 passed on 2026-11-28 |
-| Backend API integration tests | Completed | Phase 3 auth endpoints plus Phase 4 user/RBAC endpoints tested with Pytest/HTTPX |
+| Backend unit tests | Completed | Phase 5 full backend suite: 60 passed on 2026-11-28 |
+| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, and Phase 5 ticket endpoints tested with Pytest/HTTPX |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
-| Authorization tests | Completed | Phase 4 RBAC, self-or-admin, role/permission, and negative authorization tests passed |
-| Ticket ownership tests | Not started | Pending ticket endpoints |
-| Internal-note confidentiality tests | Not started | Pending |
-| Attachment security tests | Not started | Pending |
+| Authorization tests | Completed | Phase 4 RBAC and Phase 5 ticket ownership, queue, assignment, and staff permission tests passed |
+| Ticket ownership tests | Completed | Phase 5 customer-ownership and cross-customer denial tests passed |
+| Ticket lifecycle tests | Completed | Phase 5 status transition, reopen-policy, priority, and history tests passed |
+| Assignment history tests | Completed | Phase 5 accept, assign, reassign, unassign, and preserved-history tests passed |
+| Internal-note confidentiality tests | Completed | Phase 5 tests prove notes are absent from customer details and public messages |
+| Attachment security tests | Not started | Pending Phase 6 attachment endpoints |
 | Account lifecycle tests | Completed | Phase 4 activation, deactivation, soft delete, restore, revocation, and audit tests passed |
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
-| Audit logging tests | Completed | Phase 4 account-management audit events verified |
+| Audit logging tests | Completed | Phase 4 account-management and Phase 5 ticket lifecycle/assignment events verified |
 | Frontend component tests | Not started | Pending |
 | Customer E2E tests | Not started | Pending |
 | Agent E2E tests | Not started | Pending |
@@ -426,8 +429,8 @@ Security is a release requirement, not an optional enhancement.
 | Session revocation | Completed |
 | Backend RBAC | Completed |
 | Resource-level authorization | Completed |
-| Customer ticket ownership | Not started |
-| Internal-note confidentiality | Not started |
+| Customer ticket ownership | Completed |
+| Internal-note confidentiality | Completed |
 | Attachment validation | Not started |
 | Authorized attachment downloads | Not started |
 | CORS restrictions | Completed |
@@ -554,8 +557,8 @@ Record significant defects and risks here.
 
 | ID | Description | Severity | Owner | Status |
 |---|---|---|---|---|
-| KB-R001 | Unauthorized access to customer ticket data | Critical | Security / Backend | Open until tested |
-| KB-R002 | Internal notes exposed to customers | Critical | Backend / QA | Open until tested |
+| KB-R001 | Unauthorized access to customer ticket data | Critical | Security / Backend | Mitigated in Phase 5 by backend ownership/queue filters and cross-customer negative tests |
+| KB-R002 | Internal notes exposed to customers | Critical | Backend / QA | Mitigated in Phase 5 by separate note endpoints and customer-response absence tests |
 | KB-R003 | Attachment authorization bypass | Critical | Backend / Security | Open until tested |
 | KB-R004 | Administrator privilege escalation | Critical | Backend / Security | Mitigated in Phase 4 by admin-only creation/role/lifecycle endpoints, live permission checks, and negative tests |
 | KB-R005 | Last active administrator can be removed | Critical | Backend / Database | Mitigated in Phase 4 by transactional advisory locking and a concurrency test |
@@ -682,7 +685,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 4 is complete. The next action is explicit project-owner approval to begin Phase 5 (ticket management).
+Phase 5 is complete. The next action is explicit project-owner approval to begin Phase 6 (attachment management).
 
 | Order | Task | Status |
 |---:|---|---|
@@ -691,15 +694,17 @@ Phase 4 is complete. The next action is explicit project-owner approval to begin
 | 3 | Confirm planning-document approval | Completed |
 | 4 | Obtain explicit Phase 0 approval | Completed |
 | 5 | Obtain explicit Phase 1 implementation approval | Completed |
-| 6 | Begin approved development phases | Completed for Phases 1–4 |
+| 6 | Begin approved development phases | Completed for Phases 1–5 |
 | 7 | Obtain explicit Phase 2 implementation approval | Completed |
 | 8 | Implement approved Phase 2 scope | Completed |
 | 9 | Obtain explicit Phase 3 implementation approval | Completed |
 | 10 | Implement approved Phase 3 scope | Completed |
 | 11 | Obtain explicit Phase 4 implementation approval | Completed |
 | 12 | Implement approved Phase 4 scope | Completed |
-| 13 | Obtain explicit Phase 5 implementation approval | Pending |
-| 14 | Implement approved Phase 5 scope | Pending |
+| 13 | Obtain explicit Phase 5 implementation approval | Completed |
+| 14 | Implement approved Phase 5 scope | Completed |
+| 15 | Obtain explicit Phase 6 implementation approval | Pending |
+| 16 | Implement approved Phase 6 scope | Pending |
 
 No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker without explicit project-owner approval.
 
@@ -903,13 +908,12 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Phase 3 source, migration, and tracker changes were uncommitted before this commit; Phase 3 is now being committed at the project owner's request.
 
 ### Decisions Required
-- Decision: Explicit approval to begin Phase 5 — ticket management.
-- Reason: Phase 5 is outside the approved Phase 4 scope.
+- Decision: None for Phase 3; the project owner subsequently approved and completed Phases 4 and 5.
+- Reason: Phase 5 is outside the original Phase 3 scope but was explicitly approved after the Phase 4 commit.
 
 ### Next Steps
-1. Commit the Phase 4 changes if authorized by the project owner.
-2. Obtain explicit Phase 5 implementation approval.
-3. After approval, implement only the Phase 5 scope defined in `docs/development-phases.md`.
+1. Implement only the ticket-management scope defined in `docs/development-phases.md`.
+2. Update this tracker with verified Phase 5 results.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -919,7 +923,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 3: Explicitly approved by the project owner, completed, and committed as `8ad15e0`.
-- Phase 4: Explicitly approved by the project owner, completed, and recorded in section 23; Phase 4 changes remain uncommitted pending authorization.
+- Phase 4: Explicitly approved by the project owner, completed, and committed at the project owner's request; recorded in section 23.
 
 ---
 
@@ -953,13 +957,12 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Reason: This satisfies the no-public-admin-registration rule and prevents role escalation.
 
 ### In Progress
-- [ ] None. Approved Phase 4 deliverables are complete and verified.
-- [ ] Ticket-level ownership and agent-assignment rules remain pending because no ticket endpoints exist yet.
-- [ ] None. Phase 4 changes are committed at the project owner's request.
+- [ ] None. Approved Phase 4 deliverables are complete, verified, and committed.
+- [ ] Ticket-level ownership and assignment rules are now implemented in approved Phase 5 and recorded in section 24.
 
 ### Tests Executed
 - `git add -A` then `git commit -m "Add Phase 3 backend foundation and authentication"` from the repository root — succeeded; commit `8ad15e0`.
-- `git add -A` then `git commit -m "Add Phase 4 RBAC and user management"` from the repository root — succeeded; commit `872827a`; staged diff was checked for credentials before commit.
+- `git add -A` then `git commit -m "Add Phase 4 RBAC and user management"` from the repository root — succeeded; commit `01876ec` after a final tracker cleanup amendment; staged diff was checked for credentials before commit.
 - `& ./.venv/Scripts/python.exe -m compileall -q app tests` from `apps/api` — succeeded.
 - `& ./.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from `apps/api` — succeeded; reported `routes= 23` after Phase 4 routers were included.
 - `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 52 passed, 0 failed, 0 skipped in 41.96s on the final verification run.
@@ -973,15 +976,15 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
 - Issue: Playwright browser binaries and E2E specs were not part of Phase 4; no E2E test was executed.
 - Issue: No frontend changes were made in Phase 4.
-- Issue: Ticket-level customer ownership and agent-assignment checks are represented by reusable RBAC dependencies and tests, but cannot be exercised through ticket endpoints until the approved ticket phase is implemented.
+- Issue: Ticket-level customer ownership and agent-assignment checks were covered by reusable RBAC design in Phase 4 and are now exercised through ticket endpoints in Phase 5.
 
 ### Decisions Required
-- Decision: None for Phase 4; the project owner approved Phase 5 implementation.
-- Reason: Phase 5 is outside the approved Phase 4 scope but was explicitly approved after the Phase 4 commit.
+- Decision: None for Phase 4; the project owner approved and completed Phase 5.
+- Reason: Phase 5 was outside the approved Phase 4 scope but was explicitly approved after the Phase 4 commit.
 
 ### Next Steps
-1. Implement only the ticket-management scope defined in `docs/development-phases.md`.
-2. Update this tracker with verified Phase 5 results.
+1. Implement only the Phase 6 scope defined in `docs/development-phases.md` after explicit approval.
+2. Update this tracker with verified Phase 6 results.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -989,6 +992,82 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - No planning document was rewritten. No new migration was added because Phase 4 introduced no schema change.
 
 ### Approval Status
-- Phase 4: Explicitly approved by the project owner, implemented, verified, and committed as `872827a`.
-- Phase 5: Explicitly approved by the project owner; implementation recorded in section 24.
+- Phase 4: Explicitly approved by the project owner, implemented, verified, and committed as `01876ec`.
+- Phase 5: Explicitly approved by the project owner, implemented, verified, recorded in section 24, and committed at the project owner's request.
+
+---
+
+## 24. Phase 5 Completion Record — 2026-11-28
+
+### Completed
+- [x] Committed the verified Phase 4 work as `01876ec` (`Add Phase 4 RBAC and user management`) without pushing or deploying.
+- [x] Implemented customer ticket creation with server-derived ownership, validated subject/description, active-category selection, approved priorities, initial `OPEN` status, and database-generated ticket numbers.
+- [x] Implemented role-aware ticket listing with ownership/customer filters, agent queue and assignment filters, administrator access to all tickets, search, status/priority/category/assignee/date filters, allowlisted sorting, and pagination applied after access filters.
+- [x] Implemented authorized ticket details with category, customer summary, current assignment, timestamps, public messages, and attachment metadata only; binary attachment data is not returned.
+- [x] Implemented staff ticket updates with strict field allowlists and audit records for priority and category changes.
+- [x] Implemented approved ticket status transitions: `OPEN -> IN_PROGRESS`, `IN_PROGRESS -> WAITING_FOR_CUSTOMER`, `WAITING_FOR_CUSTOMER -> IN_PROGRESS`, `IN_PROGRESS/WAITING_FOR_CUSTOMER -> RESOLVED`, `RESOLVED -> CLOSED`, and `RESOLVED/CLOSED -> OPEN`.
+- [x] Rejected unsupported status changes with `409 Conflict` and `INVALID_STATUS_TRANSITION`.
+- [x] Recorded status history atomically with each status change and updated `resolved_at`/`closed_at` timestamps.
+- [x] Implemented role-specific reopening: customers may reopen eligible `RESOLVED` tickets; authorized staff may reopen `RESOLVED` or `CLOSED` tickets.
+- [x] Implemented public message listing and creation with the sender derived from authentication.
+- [x] Implemented internal notes as a separate private resource with permission checks and no exposure through ticket details, public message endpoints, customer responses, or ticket history.
+- [x] Implemented agent ticket acceptance, assignment, reassignment, unassignment, and assignment history while preserving closed assignment records.
+- [x] Required active agent/administrator assignees and denied assignment to customers or inactive/deleted users.
+- [x] Implemented a combined ticket history endpoint for status changes, assignment records, and priority changes.
+- [x] Added 8 Phase 5 integration tests covering ownership, queue access, public/private separation, transitions, priority changes, assignment history, and reopen policy.
+
+### Implementation Decisions
+- Decision: Ticket visibility and modification rights are resolved on the backend from the current user, role, permissions, ownership, and active assignment.
+- Reason: Frontend role checks are not a security boundary, and agent access must follow the approved queue/assignment policy.
+- Decision: Agents may view unassigned and assigned tickets, but public replies, notes, status changes, priority changes, and reassignment require an active assignment to that agent or administrator access.
+- Reason: This supports queue acceptance while preventing agents from acting on tickets assigned to other agents.
+- Decision: Customers may reopen only `RESOLVED` tickets, while authorized staff may reopen `RESOLVED` or `CLOSED` tickets.
+- Reason: The approved contract permits customer reopening only under an approved policy; staff retain broader lifecycle control.
+- Decision: Internal notes use a separate model and endpoint and are never embedded in public ticket responses.
+- Reason: `docs/security-design.md` and `AGENTS.md` prohibit customer access to private notes through any response path.
+- Decision: Unassignment closes the active assignment record instead of deleting it.
+- Reason: Assignment history must remain consistent and auditable.
+- Decision: Status changes and status-history inserts are committed in one transaction; priority and lifecycle changes write ticket audit records.
+- Reason: The API contract requires atomic status/history updates and lifecycle auditability.
+
+### In Progress
+- [ ] None. Approved Phase 5 deliverables are complete and verified.
+- [ ] None. Phase 5 changes are committed at the project owner's request.
+- [ ] Attachment upload/download remains pending because it belongs to approved Phase 6.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 60 passed, 0 failed, 0 skipped in 50.21s on the final verification run.
+- `& ./apps/api/.venv/Scripts/python.exe -m compileall -q apps/api/app apps/api/tests` from the repository root — succeeded.
+- `& ./apps/api/.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from `apps/api` — succeeded; reported `routes= 39` after Phase 5 routers were included.
+- `& ./.venv/Scripts/python.exe -m alembic check` from `apps/api` — `No new upgrade operations detected.`
+- `git diff --check` — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Credential-pattern scan over changed application files — no private keys, real database credentials, tokens, or production secrets found.
+- Test coverage included customer creation identity enforcement, strict request rejection, customer-only listing, cross-customer denial, agent queue visibility, administrator listing and pagination, public message history, internal-note absence from customer responses, staff-only notes, invalid status transition rejection, full valid transition sequence, status history, priority audit/history, privileged-field injection rejection, agent acceptance, duplicate acceptance rejection, invalid assignee rejection, reassignment, former-assignee denial, unassignment, preserved assignment history, customer reopen policy, and staff reopen of closed tickets.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; implementation followed the authoritative `docs/development-phases.md` Phase 5 scope.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Playwright browser binaries and E2E specs were not part of Phase 5; no E2E test was executed.
+- Issue: No frontend changes were made in Phase 5.
+- Issue: Attachment upload, validation, download, and deletion were not implemented because they belong to Phase 6.
+- Issue: Ticket binary attachment data is not exposed; only safe metadata is included in ticket details.
+
+### Decisions Required
+- Decision: Explicit approval to commit the Phase 5 changes, if the project owner wants them committed.
+- Decision: Explicit approval to begin Phase 6 — attachment management.
+- Reason: Phase 6 is outside the approved Phase 5 scope.
+
+### Next Steps
+1. Commit the Phase 5 changes only if authorized by the project owner.
+2. Obtain explicit Phase 6 implementation approval.
+3. After approval, implement only the attachment-management scope defined in `docs/development-phases.md`.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 5 status updates across project, phase, feature, testing, security, risk, and next-step sections; Phase 4 commit correction; and this completion record.
+- No planning document was rewritten. No new migration was added because Phase 5 used the ticket tables already present in the approved Phase 2 schema.
+
+### Approval Status
+- Phase 5: Explicitly approved by the project owner, implemented, and verified.
+- Phase 6: Pending explicit approval.
 
