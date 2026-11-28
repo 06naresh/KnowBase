@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Providers } from "@/app/providers";
 import App from "@/App";
-import { errorBody, installFetchMock, mockFetchResponse } from "@/test/fetch";
+import {
+  customerUser,
+  errorBody,
+  installAuthenticatedFetchMock,
+  installFetchMock,
+  mockFetchResponse,
+} from "@/test/fetch";
 
 describe("public application", () => {
   beforeEach(() => {
@@ -60,6 +66,86 @@ describe("public application", () => {
     ).toBeGreaterThan(0);
     expect(
       await screen.findByRole("heading", { name: "Featured articles" }),
+    ).toBeInTheDocument();
+  });
+
+  it("redirects unauthenticated visitors away from the customer portal", async () => {
+    window.history.pushState({}, "", "/customer/dashboard");
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/login");
+    expect(window.location.search).toContain("next=%2Fcustomer%2Fdashboard");
+  });
+
+  it("renders the customer dashboard for an authenticated customer", async () => {
+    window.history.pushState({}, "", "/customer/dashboard");
+    installAuthenticatedFetchMock((url) => {
+      if (url.includes("/knowledge/articles")) {
+        return mockFetchResponse({
+          data: [],
+          pagination: { page: 1, page_size: 3, total_items: 0, total_pages: 0 },
+        });
+      }
+      if (url.includes("/tickets")) {
+        return mockFetchResponse({
+          data: [],
+          pagination: { page: 1, page_size: 5, total_items: 0, total_pages: 0 },
+        });
+      }
+      return mockFetchResponse({ data: [] });
+    });
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(
+      await screen.findByRole("heading", { name: /Welcome back, Ada/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Customer navigation" }),
+    ).toBeInTheDocument();
+  });
+
+  it("redirects non-customer users away from the customer portal", async () => {
+    window.history.pushState({}, "", "/customer/dashboard");
+    installAuthenticatedFetchMock(
+      (url) => {
+        if (url.includes("/knowledge/articles")) {
+          return mockFetchResponse({
+            data: [],
+            pagination: { page: 1, page_size: 3, total_items: 0, total_pages: 0 },
+          });
+        }
+        return mockFetchResponse({ data: [] });
+      },
+      { ...customerUser, role: "AGENT" },
+    );
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /Find answers and get back to what matters/i,
+      }),
     ).toBeInTheDocument();
   });
 });

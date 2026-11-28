@@ -85,7 +85,10 @@ describe("authentication forms and session handling", () => {
     renderWithAuth(
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<div>Signed-in home</div>} />
+        <Route
+          path="/customer/dashboard"
+          element={<div>Signed-in customer home</div>}
+        />
       </Routes>,
     );
 
@@ -93,7 +96,9 @@ describe("authentication forms and session handling", () => {
     await user.type(screen.getByLabelText("Password"), "ExamplePassword123!");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(await screen.findByText("Signed-in home")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Signed-in customer home"),
+    ).toBeInTheDocument();
 
     const loginCall = fetchMock.mock.calls.find(([url]) =>
       String(url).includes("/auth/login"),

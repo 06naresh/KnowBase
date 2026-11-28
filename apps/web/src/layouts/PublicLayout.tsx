@@ -16,6 +16,15 @@ export function PublicLayout() {
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
 
+  const customerLinks =
+    isAuthenticated && user?.role === "CUSTOMER"
+      ? [
+          { to: "/customer/dashboard", label: "Dashboard" },
+          { to: "/customer/tickets", label: "My tickets" },
+        ]
+      : [];
+  const visibleNavigation = [...navigation, ...customerLinks];
+
   const handleSignOut = async () => {
     setSigningOut(true);
     await logout();
@@ -36,7 +45,7 @@ export function PublicLayout() {
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-            {navigation.map((item) => (
+            {visibleNavigation.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -95,7 +104,7 @@ export function PublicLayout() {
                 aria-label="Mobile navigation"
                 className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-border bg-card p-2 shadow-lg"
               >
-                {navigation.map((item) => (
+                {visibleNavigation.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}

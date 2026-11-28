@@ -39,6 +39,17 @@ def get_category(
     return db.scalar(statement)
 
 
+def list_active_categories(db: Session) -> list[TicketCategory]:
+    """Return active ticket categories in a stable display order."""
+    return list(
+        db.scalars(
+            select(TicketCategory)
+            .where(TicketCategory.is_active.is_(True))
+            .order_by(TicketCategory.name, TicketCategory.id)
+        ).all()
+    )
+
+
 def get_active_assignment(
     db: Session, ticket_id: uuid.UUID, *, for_update: bool = False
 ) -> TicketAssignment | None:

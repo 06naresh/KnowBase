@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { getApiErrorMessage } from "@/services/api-client";
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     register,
     handleSubmit,
@@ -29,8 +30,13 @@ export function LoginPage() {
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
-      await login(values);
-      navigate("/");
+      const currentUser = await login(values);
+      const next = searchParams.get("next");
+      const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : null;
+      navigate(
+        safeNext ??
+          (currentUser.role === "CUSTOMER" ? "/customer/dashboard" : "/"),
+      );
     } catch (error) {
       setError("root", {
         message: getApiErrorMessage(error, "Unable to sign in."),

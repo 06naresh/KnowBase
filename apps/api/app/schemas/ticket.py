@@ -242,6 +242,13 @@ class TicketListResponse(BaseModel):
     pagination: Pagination
 
 
+class TicketCategoryListResponse(BaseModel):
+    """Active ticket-category options for ticket creation."""
+
+    data: list[TicketCategoryData]
+    message: str
+
+
 class TicketHistoryResponse(BaseModel):
     """Ticket history envelope."""
 

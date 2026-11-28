@@ -19,8 +19,9 @@ interface AuthContextValue {
   status: AuthStatus;
   user: UserData | null;
   isAuthenticated: boolean;
-  login: (input: LoginInput) => Promise<void>;
+  login: (input: LoginInput) => Promise<UserData>;
   register: (input: RegisterInput) => Promise<RegisterData>;
+  updateUser: (nextUser: UserData) => void;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 }
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const response = await authApi.login(input);
         applySession(response.data.access_token, response.data.user);
+        return response.data.user;
       } catch (error) {
         clearSession();
         throw new Error(getApiErrorMessage(error, "Unable to sign in."));
@@ -101,6 +103,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       throw new Error(getApiErrorMessage(error, "Unable to create the account."));
     }
+  }, []);
+
+  const updateUser = useCallback((nextUser: UserData) => {
+    setUser((currentUser) =>
+      currentUser ? { ...currentUser, ...nextUser } : currentUser,
+    );
   }, []);
 
   const logout = useCallback(async () => {
@@ -120,10 +128,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: status === "authenticated" && user !== null,
       login,
       register,
+      updateUser,
       logout,
       refreshSession,
     }),
-    [status, user, login, register, logout, refreshSession],
+    [status, user, login, register, updateUser, logout, refreshSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

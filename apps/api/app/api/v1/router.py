@@ -6,9 +6,11 @@ from app.api.v1.endpoints import (
     admin_users,
     attachments,
     auth,
+    categories,
     faq,
     health,
     knowledge,
+    notifications,
     tickets,
     users,
 )
@@ -22,3 +24,5 @@ api_router.include_router(tickets.router)
 api_router.include_router(attachments.router)
 api_router.include_router(knowledge.router)
 api_router.include_router(faq.router)
+api_router.include_router(categories.router)
+api_router.include_router(notifications.router)

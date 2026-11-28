@@ -1,3 +1,5 @@
+import type { UserData } from "@/types/api";
+
 export function mockFetchResponse(body: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
@@ -5,6 +7,19 @@ export function mockFetchResponse(body: unknown, status = 200): Response {
     headers: new Headers(),
     text: async () => JSON.stringify(body),
     json: async () => body,
+  } as unknown as Response;
+}
+
+export function mockBinaryResponse(blob: Blob, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: new Headers(),
+    blob: async () => blob,
+    text: async () => "",
+    json: async () => {
+      throw new Error("Binary responses do not contain JSON");
+    },
   } as unknown as Response;
 }
 
@@ -24,4 +39,31 @@ export function errorBody(
   status: number,
 ): Response {
   return mockFetchResponse({ error: { code, message, details: [] } }, status);
+}
+
+export const customerUser: UserData = {
+  id: "11111111-1111-4111-8111-111111111111",
+  first_name: "Ada",
+  last_name: "Lovelace",
+  email: "ada@example.com",
+  role: "CUSTOMER",
+};
+
+export function installAuthenticatedFetchMock(
+  handler: (url: string, init: RequestInit) => Response | Promise<Response>,
+  user: UserData = customerUser,
+) {
+  return installFetchMock((url, init) => {
+    if (url.includes("/auth/refresh")) {
+      return mockFetchResponse({
+        data: {
+          access_token: "test-access-token",
+          token_type: "bearer",
+          expires_in: 900,
+          user,
+        },
+      });
+    }
+    return handler(url, init);
+  });
 }

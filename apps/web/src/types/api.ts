@@ -138,3 +138,177 @@ export interface FaqListResponse {
   data: FaqItem[];
   pagination: Pagination;
 }
+
+export type TicketStatus =
+  | "OPEN"
+  | "IN_PROGRESS"
+  | "WAITING_FOR_CUSTOMER"
+  | "RESOLVED"
+  | "CLOSED";
+
+export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+
+export interface TicketCategoryBrief {
+  id: string;
+  name: string;
+}
+
+export interface TicketCategoryListResponse {
+  data: TicketCategoryBrief[];
+  message: string;
+}
+
+export interface TicketCustomerBrief extends UserData {}
+
+export interface TicketAssignmentSummary {
+  id: string;
+  assigned_to: string | null;
+  assigned_to_name: string | null;
+  assigned_by: string;
+  assigned_by_name: string | null;
+  assigned_at: string;
+  unassigned_at: string | null;
+  assignment_note: string | null;
+}
+
+export interface TicketData {
+  id: string;
+  ticket_number: number;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  category: TicketCategoryBrief | null;
+  customer: TicketCustomerBrief;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  closed_at: string | null;
+}
+
+export interface PublicMessageData {
+  id: string;
+  sender_id: string;
+  sender_name: string;
+  message: string;
+  created_at: string;
+}
+
+export interface AttachmentData {
+  id: string;
+  original_filename: string;
+  content_type: string;
+  file_size: number;
+  uploaded_by: string;
+  created_at: string;
+}
+
+export interface TicketDetailData extends TicketData {
+  messages: PublicMessageData[];
+  attachments: AttachmentData[];
+}
+
+export interface TicketCreatedData {
+  id: string;
+  ticket_number: number;
+  subject: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  created_at: string;
+}
+
+export interface TicketListResponse {
+  data: TicketData[];
+  pagination: Pagination;
+}
+
+export interface TicketResponse {
+  data: TicketDetailData;
+  message: string;
+}
+
+export interface TicketCreatedResponse {
+  data: TicketCreatedData;
+  message: string;
+}
+
+export interface PublicMessageListResponse {
+  data: PublicMessageData[];
+  message: string;
+}
+
+export interface PublicMessageResponse {
+  data: PublicMessageData;
+  message: string;
+}
+
+export interface AttachmentListResponse {
+  data: AttachmentData[];
+  message: string;
+}
+
+export interface AttachmentResponse {
+  data: AttachmentData;
+  message: string;
+}
+
+export interface AttachmentDeleteResponse {
+  data: { id: string; deleted: boolean };
+  message: string;
+}
+
+export interface UserDetailData extends UserData {
+  is_active: boolean;
+  created_at: string;
+  is_verified: boolean;
+  updated_at: string;
+  last_login_at: string | null;
+  deleted_at: string | null;
+  phone: string | null;
+  avatar_url: string | null;
+  timezone: string | null;
+}
+
+export interface UserDetailResponse {
+  data: UserDetailData;
+  message: string;
+}
+
+export interface UpdateProfileInput {
+  first_name?: string;
+  last_name?: string | null;
+  phone?: string | null;
+  avatar_url?: string | null;
+  timezone?: string | null;
+}
+
+export interface NotificationData {
+  id: string;
+  title: string;
+  message: string;
+  notification_type: string;
+  related_ticket_id: string | null;
+  is_read: boolean;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface NotificationListResponse {
+  data: NotificationData[];
+  pagination: Pagination;
+}
+
+export interface NotificationResponse {
+  data: NotificationData;
+  message: string;
+}
+
+export interface MarkAllReadResponse {
+  data: { updated_count: number };
+  message: string;
+}
+
+export interface NotificationDeleteResponse {
+  data: { id: string; deleted: boolean };
+  message: string;
+}

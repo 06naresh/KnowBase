@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 8 complete — public website and authentication implemented and verified (uncommitted)
-**Development status:** Backend Phases 3–7 and frontend Phase 8 completed; later phases require explicit approval
+**Status:** Phase 9 complete — customer portal implemented and verified (uncommitted)
+**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, and frontend Phases 8–9 completed; later phases require explicit approval
 **Last updated:** 2026-11-29
 
 ---
@@ -55,9 +55,10 @@ This tracker records progress. It does not independently authorize implementatio
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified; Phase 7 reused existing KB/FAQ tables |
-| Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; later API work pending |
-| Frontend implementation | In progress | Phase 8 public website, authentication, theme system, and shared UI implemented; role portals pending |
-| Automated testing | In progress | Backend suite: 76 passed; frontend suite: 14 passed; E2E and later-phase tests pending |
+| Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; approved minimal Phase 9 category and customer-notification endpoints added; later API work pending |
+| Frontend implementation | In progress | Phase 8 public website, authentication, theme system, and shared UI committed as `0ec4069`; Phase 9 customer portal implemented and verified, awaiting commit authorization |
+| Customer portal workflow | Completed | Approved Phase 9 customer layout, dashboard, ticket list/create/detail, public replies/reopen, attachments, profile, notifications, role guard, and tests implemented and verified |
+| Automated testing | In progress | Backend suite: 80 passed; frontend suite: 28 passed across 12 files; customer E2E suite: 5 passed; later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -225,11 +226,11 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 9 | Knowledge base and FAQ | Completed |
 | 10 | Admin dashboard and administration features | Not started |
 | 11 | Frontend public website and authentication (authoritative Phase 8) | Completed |
-| 12 | Notifications and supporting functionality | Not started |
+| 12 | Notifications and supporting functionality | Partial — minimal customer notification APIs and UI implemented under authoritative Phase 9; broader supporting functionality pending |
 | 13 | Testing, security, and quality assurance | Not started |
 | 14 | Deployment and release verification | Not started |
 
-**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
+**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, and recorded in section 28. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
 
 ### Phase completion rules
 
@@ -385,7 +386,7 @@ Use this section to monitor individual features.
 | Registration form and API integration | Completed |
 | Forgot-password and reset-password screens | Completed |
 | In-memory access-token session handling | Completed |
-| Customer dashboard | Not started |
+| Customer dashboard | Completed |
 | Agent dashboard | Not started |
 | Admin dashboard | Not started |
 | Responsive layout | Completed |
@@ -398,6 +399,22 @@ Use this section to monitor individual features.
 | Empty states | Completed |
 | Accessibility review | Partial — component labels, ARIA state, and focus-visible styles verified; full audit pending |
 
+### 6.9 Customer portal
+
+| Feature | Status |
+|---|---|
+| Customer-only layout and route guard | Completed |
+| Customer dashboard with derived ticket counts and recent requests | Completed |
+| Customer ticket list with search, filters, sorting, and pagination | Completed |
+| Customer ticket creation with validated form and backend-derived ownership | Completed |
+| Customer ticket detail with safe request/conversation display | Completed |
+| Customer public replies | Completed |
+| Customer reopen of eligible resolved tickets | Completed |
+| Customer attachment upload, listing, download, and deletion UI | Completed |
+| Customer self-profile read and update | Completed |
+| Customer notification listing, filtering, read, read-all, and delete UI | Completed |
+| Internal-note absence from customer UI and tests | Completed |
+
 ---
 
 ## 7. Testing Progress Tracker
@@ -406,24 +423,25 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Phase 7 full backend suite: 76 passed on 2026-11-29 |
-| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, Phase 6 attachment endpoints, and Phase 7 knowledge/FAQ endpoints tested with Pytest/HTTPX |
+| Backend unit tests | Completed | Phase 9 full backend suite: 80 passed on 2026-11-29 |
+| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, Phase 6 attachment endpoints, Phase 7 knowledge/FAQ endpoints, and Phase 9 category/notification endpoints tested with Pytest/HTTPX |
+| Category and notification API tests | Completed | Phase 9 backend tests cover active-category filtering, authentication, user-scoped notification access, owner-concealing 404 responses, read/read-all/delete, filters, pagination bounds, validation errors, and route registration |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
-| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, Phase 6 attachment ownership/queue, and Phase 7 content-management denial tests passed |
-| Ticket ownership tests | Completed | Phase 5 customer-ownership and cross-customer denial tests passed |
+| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, Phase 6 attachment ownership/queue, Phase 7 content-management denial, and Phase 9 customer route-guard/notification-ownership denial tests passed |
+| Ticket ownership tests | Completed | Phase 5 customer-ownership and cross-customer denial tests passed; Phase 9 Playwright denial test covers another customer's ticket without exposing internal notes |
 | Ticket lifecycle tests | Completed | Phase 5 status transition, reopen-policy, priority, and history tests passed |
 | Assignment history tests | Completed | Phase 5 accept, assign, reassign, unassign, and preserved-history tests passed |
-| Internal-note confidentiality tests | Completed | Phase 5 tests prove notes are absent from customer details and public messages |
+| Internal-note confidentiality tests | Completed | Phase 5 backend tests prove notes are absent from customer details and public messages; Phase 9 frontend and Playwright tests prove secret note content is never rendered in the customer portal |
 | Attachment security tests | Completed | Phase 6 tests cover cross-customer denial, agent queue/assignment access, safe headers, and metadata-only responses |
-| Attachment validation tests | Completed | Phase 6 tests cover size, extension, declared MIME, signature, unsafe filename, conflicting extensions, and all approved formats |
+| Attachment validation tests | Completed | Phase 6 backend tests cover size, extension, declared MIME, signature, unsafe filename, conflicting extensions, and all approved formats; Phase 9 frontend tests cover unsupported files and the 2 MB limit before API calls |
 | Attachment concurrency tests | Completed | Phase 6 four-worker test confirmed only three attachments are stored and the fourth upload is rejected |
 | Account lifecycle tests | Completed | Phase 4 activation, deactivation, soft delete, restore, revocation, and audit tests passed |
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
 | KB/FAQ visibility and sanitization tests | Completed | Phase 7 tests cover published-only public reads, administrative authorization, allowlist HTML sanitization, duplicate slugs, search/filtering/pagination, related articles, publication changes, and audit records |
 | Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, and Phase 7 content-management events verified |
-| Frontend component tests | Completed | Phase 8 Vitest/RTL suite: 14 passed on 2026-11-29 |
-| Customer E2E tests | Not started | Pending |
+| Frontend component tests | Completed | Phase 9 Vitest/RTL suite: 28 passed across 12 files on 2026-11-29 |
+| Customer E2E tests | Completed | Phase 9 Playwright customer workflow suite: 5 passed on 2026-11-29 |
 | Agent E2E tests | Not started | Pending |
 | Admin E2E tests | Not started | Pending |
 | Accessibility tests | Not started | Pending |
@@ -456,17 +474,18 @@ Security is a release requirement, not an optional enhancement.
 | Refresh-token rotation | Completed |
 | Session revocation | Completed |
 | Backend RBAC | Completed |
-| Resource-level authorization | Completed |
-| Customer ticket ownership | Completed |
-| Internal-note confidentiality | Completed |
-| Attachment validation | Completed |
-| Authorized attachment downloads | Completed |
+| Resource-level authorization | Completed — Phase 9 notification endpoints derive ownership from the authenticated session and conceal foreign records with 404 responses |
+| Customer ticket ownership | Completed — Phase 5 backend tests plus Phase 9 customer route and Playwright cross-ticket denial tests passed |
+| Internal-note confidentiality | Completed — Phase 5 backend separation plus Phase 9 frontend/E2E tests prove secret note content is absent from customer responses and UI |
+| Attachment validation | Completed — Phase 6 backend and Phase 9 frontend validation cover approved formats, size, and count limits |
+| Authorized attachment downloads | Completed — Phase 6 backend endpoint plus Phase 9 customer UI requests authorized binary downloads |
 | Attachment metadata isolation | Completed |
+| Customer portal role guard | Completed — unauthenticated visitors are redirected to login with `next`; non-CUSTOMER sessions are redirected away from customer routes |
 | CORS restrictions | Completed |
 | CSRF protection | Completed |
 | Frontend access-token storage | Completed — Phase 8 keeps access tokens in memory and verifies no access token is persisted to `localStorage` |
 | Frontend safe HTML rendering | Completed — Phase 8 sanitizes article/FAQ HTML with an allowlist and tests removal of scripts and unsafe links |
-| Input validation | Completed |
+| Input validation | Completed — Phase 9 ticket, reply, attachment, and profile forms validate client input while backend schemas remain authoritative |
 | SQL injection protection | Partial — SQLAlchemy parameterized queries are used by implemented backend query paths; dedicated negative security review remains pending |
 | XSS protection | Partial — Phase 7 sanitizes KB/FAQ rich HTML with a backend allowlist; Phase 8 adds a frontend allowlist sanitizer with passing safe-rendering tests; global output-encoding review remains pending |
 | Published-content enforcement | Completed | Phase 7 public KB/FAQ endpoints apply published/active visibility in backend queries and detail checks |
@@ -502,6 +521,7 @@ Critical security requirements must be verified with negative tests and direct A
 | Verify attachment BYTEA storage | Completed |
 | Run database integration tests | Completed |
 | Verify KB/FAQ schema usage | Completed | Phase 7 reused the existing Phase 2 category, article, tag, and FAQ tables; no migration was required |
+| Verify Phase 9 category/notification data access | Completed | Phase 9 reused existing ticket-category and notification tables; no migration was required |
 | Configure Neon production database | Not started |
 | Validate production migrations | Not started |
 
@@ -569,7 +589,7 @@ Maintain a record of unresolved technical questions.
 | KB-005 | Public registration | Customer accounts only | Approved |
 | KB-006 | Last administrator protection | Must preserve at least one active administrator | Approved |
 | KB-007 | Account deletion | Follow documented retention policy; preserve required history | Approved |
-| KB-008 | Phase-label alignment | Tracker phase breakdown is more granular than `docs/development-phases.md`; the phase document is authoritative and labels must be reconciled before implementation | Open — non-blocking |
+| KB-008 | Phase-label alignment | Tracker phase breakdown is more granular than `docs/development-phases.md`; the phase document is authoritative and labels must be reconciled. Authoritative Phases 8 and 9 were implemented by following the phase document while this label reconciliation remains outstanding. | Open — non-blocking; reconciliation deferred |
 
 When new issues arise:
 
@@ -719,7 +739,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 7 is committed as `aafed13`. Phase 8 — public website and authentication — is implemented and verified but remains uncommitted pending project-owner authorization. The next approved phase would be Phase 9, the customer portal.
+Phase 7 is committed as `aafed13` and Phase 8 is committed as `0ec4069`. Authoritative Phase 9 — the customer portal — was explicitly approved, implemented, and verified; its changes remain uncommitted pending authorization.
 
 | Order | Task | Status |
 |---:|---|---|
@@ -744,10 +764,13 @@ Phase 7 is committed as `aafed13`. Phase 8 — public website and authentication
 | 19 | Commit verified Phase 7 changes, if authorized | Completed as `aafed13` |
 | 20 | Obtain explicit Phase 8 implementation approval | Completed |
 | 21 | Implement approved Phase 8 scope | Completed |
-| 22 | Commit verified Phase 8 changes, if authorized | Pending |
-| 23 | Obtain explicit Phase 9 implementation approval | Pending |
+| 22 | Commit verified Phase 8 changes, if authorized | Completed as `0ec4069` |
+| 23 | Obtain explicit Phase 9 implementation approval | Completed |
+| 24 | Implement approved Phase 9 customer portal scope | Completed |
+| 25 | Commit verified Phase 9 changes, if authorized | Pending |
+| 26 | Obtain explicit approval for the next development phase | Pending |
 
-Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval and is verified but uncommitted. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
+Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval, verified, and committed as `0ec4069`. Phase 9 was explicitly approved on 2026-11-29, implemented, verified, and recorded in section 28; its changes remain uncommitted pending authorization. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
 
 ---
 
@@ -1266,7 +1289,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 7: Explicitly approved by the project owner, implemented, verified, committed as `aafed13`, and recorded here.
-- Phase 8: Explicitly approved by the project owner, implemented, verified, and recorded in section 27; changes remain uncommitted pending authorization.
+- Phase 8: Explicitly approved by the project owner, implemented, verified, committed as `0ec4069`, and recorded in section 27.
 
 ---
 
@@ -1300,8 +1323,8 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### In Progress
 - [ ] None. Approved Phase 8 deliverables are implemented and verified.
-- [ ] Phase 8 changes remain uncommitted pending project-owner authorization.
-- [ ] Customer, agent, and admin portals remain pending later phases.
+- [x] Phase 8 changes were committed as `0ec4069` after explicit project-owner authorization.
+- [ ] Customer portal is in progress under approved Phase 9; agent and admin portals remain pending later phases.
 
 ### Files Created or Modified
 - Modified: `apps/web/index.html`, `apps/web/.env.example`, `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`, `apps/web/src/app/providers.tsx`, `apps/web/src/services/api-client.ts`, `apps/web/src/test/setup.ts`, `apps/web/src/vite-env.d.ts`.
@@ -1330,7 +1353,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Playwright E2E specs were not part of the approved Phase 8 scope; no E2E test was executed.
 - Issue: Full accessibility audit and global secure-response-header/rate-limiting work remain outside the verified Phase 8 frontend scope.
 - Issue: KB-008 phase-label alignment remains open; implementation followed the authoritative `docs/development-phases.md` Phase 8 scope.
-- Issue: Phase 8 changes remain uncommitted pending project-owner authorization.
+- Issue: Phase 8 changes were uncommitted when originally recorded; they were later committed as `0ec4069` after authorization.
 
 ### Decisions Required
 - Decision: Authorization to commit the verified Phase 8 changes, if desired.
@@ -1350,6 +1373,109 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 7: Explicitly approved by the project owner, implemented, verified, committed as `aafed13`, and recorded in section 26.
-- Phase 8: Explicitly approved by the project owner, implemented, verified, and recorded here; changes remain uncommitted pending authorization.
-- Phase 9: Pending explicit approval.
+- Phase 8: Explicitly approved by the project owner, implemented, verified, committed as `0ec4069`, and recorded here.
+- Phase 9: Explicitly approved by the project owner, implemented, verified, and recorded in section 28; changes remain uncommitted pending authorization.
+
+---
+
+## 28. Phase 9 Completion Record — 2026-11-29
+
+### Completed
+- [x] Implemented the approved Phase 9 customer portal scope defined in `docs/development-phases.md` section 13, including customer layout, dashboard, ticket list, ticket creation, ticket detail, public replies, reopen, attachments, profile, notifications, and route protection.
+- [x] Added the approved minimal backend support needed to unblock the portal: `GET /api/v1/categories`, `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{notification_id}/read`, `PATCH /api/v1/notifications/read-all`, and `DELETE /api/v1/notifications/{notification_id}`.
+- [x] Registered the new category and notification routers under the versioned API router.
+- [x] Derived notification ownership from the authenticated session; foreign and missing notification IDs are concealed as `404` responses.
+- [x] Built the customer-only layout with desktop and mobile navigation, theme toggle, sign-out, and links to the public knowledge base and FAQs.
+- [x] Added `RequireCustomer` so unauthenticated visitors are redirected to login with a `next` parameter and non-CUSTOMER sessions are redirected away from customer routes.
+- [x] Built the customer dashboard with derived ticket counts, recent tickets, and featured help articles.
+- [x] Built the customer ticket list with search, status/priority/category filters, sorting, pagination, loading/error/empty states, and customer-scoped ticket cards.
+- [x] Built the validated ticket creation form using backend-derived ownership, active categories, and approved priorities only.
+- [x] Built the ticket detail page with request details, public conversation, attachment list/upload, public reply editor, and customer reopen for eligible resolved tickets.
+- [x] Added client-side attachment validation for approved extensions, declared MIME types, non-empty content, the 2 MB size limit, and the three-file maximum while keeping backend validation authoritative.
+- [x] Added authorized attachment download through a blob response with no client-supplied user ID or direct storage access.
+- [x] Added a customer profile form that updates only allowlisted fields and never submits role, email, account status, or privileged fields.
+- [x] Added notification listing, read/unread filtering, mark-read, mark-all-read, delete, pagination, and ticket deep links.
+- [x] Kept access tokens in memory and continued using credentialed refresh/logout requests with CSRF headers.
+- [x] Ensured the customer UI never requests or renders internal notes, and added frontend/E2E tests proving secret note content is absent.
+- [x] Added Playwright customer workflow specs covering login redirect, ticket creation, ticket list/detail, public replies, reopen, profile updates, notifications, and cross-customer/internal-note denial.
+
+### Implementation Decisions
+- Decision: Dashboard counts are derived from filtered `GET /api/v1/tickets` calls because no dedicated dashboard API exists in the approved contract.
+- Reason: This avoids inventing an undocumented endpoint while still showing accurate customer-facing counts.
+- Decision: The project owner's approved minimal backend option was used for category and notification endpoints.
+- Reason: The frontend could not complete the customer portal without active category lookup and user-scoped notifications; no broader notifications phase was implemented.
+- Decision: Customer ticket creation and replies derive ownership and sender identity from the authenticated backend session.
+- Reason: Frontend values are not a security boundary, and client-supplied ownership or role escalation must be ignored.
+- Decision: Customer reopen is offered only for `RESOLVED` tickets.
+- Reason: The approved lifecycle permits customer reopening only from `RESOLVED`; staff-only broader reopen behavior remains outside the customer portal.
+- Decision: Ticket detail/history assignment data is not surfaced in the customer UI.
+- Reason: The API detail response may contain staff-facing assignment information; customer-facing presentation must remain limited to the customer's own request and public conversation.
+- Decision: Client-side attachment checks are treated as immediate UX feedback only.
+- Reason: Phase 6 backend validation remains the authoritative security control for file signature, MIME mismatch, count, and authorization.
+- Decision: Notification ownership and 404 concealment are enforced in the backend service/repository layer.
+- Reason: Hiding another user's notification existence is a resource-level authorization requirement and cannot be left to the UI.
+- Decision: Playwright uses a dedicated dev-server port and relative `/api/v1` base URL with mocked API routes.
+- Reason: This keeps E2E customer workflows deterministic without requiring production credentials or live backend state.
+
+### In Progress
+- [ ] None. Approved Phase 9 deliverables are implemented and verified.
+- [ ] Phase 9 changes remain uncommitted pending explicit project-owner authorization.
+
+### Files Created or Modified
+- Backend created: `apps/api/app/schemas/notification.py`, `apps/api/app/repositories/notifications.py`, `apps/api/app/services/notifications.py`, `apps/api/app/api/v1/endpoints/categories.py`, `apps/api/app/api/v1/endpoints/notifications.py`, `apps/api/tests/test_customer_portal_api.py`.
+- Backend modified: `apps/api/app/api/v1/router.py`, `apps/api/app/repositories/tickets.py`, `apps/api/app/schemas/ticket.py`, `apps/api/app/services/tickets.py`.
+- Frontend created: `apps/web/src/layouts/CustomerLayout.tsx`, `apps/web/src/routes/require-customer.tsx`, `apps/web/src/lib/format.ts`, `apps/web/src/components/ui/select.tsx`, `apps/web/src/components/ui/textarea.tsx`, `apps/web/src/pages/customer/`, `apps/web/src/features/tickets/`, `apps/web/src/features/attachments/`, `apps/web/src/features/notifications/`, `apps/web/src/features/profile/`.
+- Frontend modified: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`, `apps/web/src/features/auth/auth-provider.tsx`, `apps/web/src/features/auth/auth.test.tsx`, `apps/web/src/layouts/PublicLayout.tsx`, `apps/web/src/pages/LoginPage.tsx`, `apps/web/src/services/api-client.ts`, `apps/web/src/test/fetch.ts`, `apps/web/src/types/api.ts`.
+- E2E created: `tests/e2e/customer/customer.spec.ts`.
+- E2E modified: `tests/e2e/playwright.config.ts`.
+- Documentation modified incrementally: `progress-tracker.md`.
+- No planning document was rewritten. No new dependency was added. Playwright browsers were already installed locally.
+
+### Database and API Changes
+- Database changes: None. Phase 9 reused the existing ticket-category and notification tables; no Alembic migration was required.
+- API additions: authenticated active-category listing and authenticated, user-scoped notification list/read/read-all/delete endpoints.
+- API behavior preserved: existing ticket, attachment, user, knowledge, FAQ, and authentication contracts were not changed.
+- Frontend service wrappers consume the existing ticket/message/reopen/attachment/profile APIs plus the approved minimal category/notification endpoints.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 80 passed, 0 failed, 0 skipped, 1 warning in 70.24s on the final verification run.
+- `npm run typecheck` from `apps/web` — succeeded.
+- `npm test -- --run` from `apps/web` — 12 test files passed, 28 tests passed, 0 failed, 0 skipped.
+- `npx playwright test` from `tests/e2e` — 5 passed in 9.7s.
+- `npm run build` from `apps/web` — succeeded; Vite reported non-blocking Zod annotation warnings.
+- `git diff --check` from the repository root — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Backend coverage included active-category filtering and authentication, notification owner isolation, concealed 404 responses, exact response fields, read/read-all/delete behavior, filters, pagination bounds, validation errors, anonymous denial, and route registration.
+- Frontend coverage included customer route guards, dashboard rendering, ticket list filters/pagination, ticket form validation and ownership-field absence, public message posting, reopen action, internal-note absence, attachment rejection and FormData upload, binary download authorization, notification filters/actions, profile allowlisted fields, and API error/header handling.
+- E2E coverage included customer login redirect, ticket creation/detail navigation, ticket listing, public replies, resolved-ticket reopen, profile update, notification management, and cross-customer/internal-note denial.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; implementation followed the authoritative `docs/development-phases.md` Phase 9 scope.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings in this environment.
+- Issue: The Vite build emitted non-blocking Rollup warnings about comments inside Zod v4 dependency files; no source error was reported.
+- Issue: `git diff --check` reported only existing LF-to-CRLF working-copy warnings and no whitespace errors.
+- Issue: No configured API lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added in Phase 9.
+- Issue: Playwright customer workflows use mocked API responses and do not exercise a live backend or production credentials.
+- Issue: Full accessibility audit, agent/admin portals, global secure-response headers, rate limiting, and deployment remain outside the verified Phase 9 scope.
+- Issue: Phase 9 changes are verified but uncommitted pending authorization.
+
+### Decisions Required
+- Decision: Authorization to commit the verified Phase 9 changes, if desired.
+- Decision: Explicit approval before beginning the next development phase.
+- Reason: No push, merge, or deployment has been authorized.
+
+### Next Steps
+1. Commit the Phase 9 changes only if authorized by the project owner.
+2. Obtain explicit approval before beginning the next development phase.
+3. Continue recording verified progress in this tracker after each approved task.
+4. Reconcile the KB-008 phase labels only when explicitly approved.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 9 status updates across project, phase, feature, testing, security, database, known-issue, and next-step sections, plus this completion record.
+- No planning document was rewritten and no database migration was added.
+
+### Approval Status
+- Phase 9: Explicitly approved by the project owner on 2026-11-29, implemented, verified, and recorded here; changes remain uncommitted pending authorization.
+- Next phase: Awaiting explicit project-owner approval.
 

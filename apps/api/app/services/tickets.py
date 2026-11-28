@@ -312,6 +312,14 @@ def create_ticket(
     return ticket
 
 
+def list_active_categories(db: Session) -> list[TicketCategoryData]:
+    """Return safe ticket-category options for authenticated ticket creation."""
+    return [
+        TicketCategoryData(id=category.id, name=category.name)
+        for category in ticket_repository.list_active_categories(db)
+    ]
+
+
 def list_tickets(
     db: Session,
     *,

@@ -32,6 +32,7 @@ export interface RequestOptions {
   authenticated?: boolean;
   withCredentials?: boolean;
   csrf?: boolean;
+  responseType?: "json" | "blob";
 }
 
 export function readCsrfToken(): string | null {
@@ -77,7 +78,9 @@ export class ApiClient {
     const headers = new Headers(init.headers);
     const hasBody = init.body !== undefined && init.body !== null;
 
-    if (hasBody && !headers.has("Content-Type")) {
+    const isFormData =
+      typeof FormData !== "undefined" && init.body instanceof FormData;
+    if (hasBody && !headers.has("Content-Type") && !isFormData) {
       headers.set("Content-Type", "application/json");
     }
 
@@ -120,6 +123,10 @@ export class ApiClient {
 
     if (response.status === 204) {
       return undefined as T;
+    }
+
+    if (options.responseType === "blob") {
+      return (await response.blob()) as T;
     }
 
     const body = await response.text();
