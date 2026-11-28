@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 7 complete — knowledge base and FAQ backend verified (uncommitted)
-**Development status:** Phases 0–7 completed on the backend; later phases require explicit approval
+**Status:** Phase 8 complete — public website and authentication implemented and verified (uncommitted)
+**Development status:** Backend Phases 3–7 and frontend Phase 8 completed; later phases require explicit approval
 **Last updated:** 2026-11-29
 
 ---
@@ -56,8 +56,8 @@ This tracker records progress. It does not independently authorize implementatio
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified; Phase 7 reused existing KB/FAQ tables |
 | Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; later API work pending |
-| Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | In progress | Backend suite: 76 passed; E2E and later-phase tests pending |
+| Frontend implementation | In progress | Phase 8 public website, authentication, theme system, and shared UI implemented; role portals pending |
+| Automated testing | In progress | Backend suite: 76 passed; frontend suite: 14 passed; E2E and later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -224,12 +224,12 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 8 | Attachment handling (approved Phase 6) | Completed |
 | 9 | Knowledge base and FAQ | Completed |
 | 10 | Admin dashboard and administration features | Not started |
-| 11 | Frontend integration and user workflows | Not started |
+| 11 | Frontend public website and authentication (authoritative Phase 8) | Completed |
 | 12 | Notifications and supporting functionality | Not started |
 | 13 | Testing, security, and quality assurance | Not started |
 | 14 | Deployment and release verification | Not started |
 
-**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Phase labels must be reconciled with the approved phase document before implementation begins; this note does not authorize any scope change.
+**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
 
 ### Phase completion rules
 
@@ -376,19 +376,27 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Public landing page | Not started |
+| Public landing page | Completed |
+| Public navigation and footer | Completed |
+| Knowledge-base article listing and filters | Completed |
+| Article detail page with safe HTML rendering | Completed |
+| FAQ listing, filters, and accordion | Completed |
+| Login form and API integration | Completed |
+| Registration form and API integration | Completed |
+| Forgot-password and reset-password screens | Completed |
+| In-memory access-token session handling | Completed |
 | Customer dashboard | Not started |
 | Agent dashboard | Not started |
 | Admin dashboard | Not started |
-| Responsive layout | Not started |
-| Light theme | Not started |
-| Dark theme | Not started |
-| Theme persistence | Not started |
-| Form validation | Not started |
-| Error handling | Not started |
-| Loading states | Not started |
-| Empty states | Not started |
-| Accessibility review | Not started |
+| Responsive layout | Completed |
+| Light theme | Completed |
+| Dark theme | Completed |
+| Theme persistence | Completed |
+| Form validation | Completed |
+| Error handling | Completed |
+| Loading states | Completed |
+| Empty states | Completed |
+| Accessibility review | Partial — component labels, ARIA state, and focus-visible styles verified; full audit pending |
 
 ---
 
@@ -414,7 +422,7 @@ Testing must be recorded based on actual execution.
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
 | KB/FAQ visibility and sanitization tests | Completed | Phase 7 tests cover published-only public reads, administrative authorization, allowlist HTML sanitization, duplicate slugs, search/filtering/pagination, related articles, publication changes, and audit records |
 | Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, and Phase 7 content-management events verified |
-| Frontend component tests | Not started | Pending |
+| Frontend component tests | Completed | Phase 8 Vitest/RTL suite: 14 passed on 2026-11-29 |
 | Customer E2E tests | Not started | Pending |
 | Agent E2E tests | Not started | Pending |
 | Admin E2E tests | Not started | Pending |
@@ -456,9 +464,11 @@ Security is a release requirement, not an optional enhancement.
 | Attachment metadata isolation | Completed |
 | CORS restrictions | Completed |
 | CSRF protection | Completed |
+| Frontend access-token storage | Completed — Phase 8 keeps access tokens in memory and verifies no access token is persisted to `localStorage` |
+| Frontend safe HTML rendering | Completed — Phase 8 sanitizes article/FAQ HTML with an allowlist and tests removal of scripts and unsafe links |
 | Input validation | Completed |
 | SQL injection protection | Partial — SQLAlchemy parameterized queries are used by implemented backend query paths; dedicated negative security review remains pending |
-| XSS protection | Partial — Phase 7 sanitizes KB/FAQ rich HTML with an allowlist; frontend safe-rendering verification and global output-encoding review remain pending |
+| XSS protection | Partial — Phase 7 sanitizes KB/FAQ rich HTML with a backend allowlist; Phase 8 adds a frontend allowlist sanitizer with passing safe-rendering tests; global output-encoding review remains pending |
 | Published-content enforcement | Completed | Phase 7 public KB/FAQ endpoints apply published/active visibility in backend queries and detail checks |
 | Content-management authorization | Completed | Phase 7 management endpoints require `knowledge.manage` or `faq.manage`; customer and agent denial tests pass |
 | Rate limiting | Not started |
@@ -709,7 +719,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 7 is complete on the backend. The next actions are authorization to commit Phase 7, if desired, and explicit project-owner approval to begin Phase 8 (frontend public website and authentication).
+Phase 7 is committed as `aafed13`. Phase 8 — public website and authentication — is implemented and verified but remains uncommitted pending project-owner authorization. The next approved phase would be Phase 9, the customer portal.
 
 | Order | Task | Status |
 |---:|---|---|
@@ -731,10 +741,13 @@ Phase 7 is complete on the backend. The next actions are authorization to commit
 | 16 | Implement approved Phase 6 scope | Completed |
 | 17 | Obtain explicit Phase 7 implementation approval | Completed |
 | 18 | Implement approved Phase 7 scope | Completed |
-| 19 | Commit verified Phase 7 changes, if authorized | Pending |
-| 20 | Obtain explicit Phase 8 implementation approval | Pending |
+| 19 | Commit verified Phase 7 changes, if authorized | Completed as `aafed13` |
+| 20 | Obtain explicit Phase 8 implementation approval | Completed |
+| 21 | Implement approved Phase 8 scope | Completed |
+| 22 | Commit verified Phase 8 changes, if authorized | Pending |
+| 23 | Obtain explicit Phase 9 implementation approval | Pending |
 
-Phase 7 source, test, and dependency changes were made only after explicit project-owner approval. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
+Phase 7 source, test, and dependency changes were made only after explicit project-owner approval and were committed as `aafed13`. Phase 8 was implemented under explicit approval and is verified but uncommitted. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
 
 ---
 
@@ -1172,7 +1185,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 6: Explicitly approved by the project owner, implemented, verified, committed as `dfd326f`, and recorded in section 25.
-- Phase 7: Explicitly approved by the project owner; implemented, verified, and recorded in section 26; changes remain uncommitted pending authorization.
+- Phase 7: Explicitly approved by the project owner, implemented, verified, committed as `aafed13`, and recorded in section 26.
 
 ---
 
@@ -1180,6 +1193,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Completed
 - [x] Committed the verified Phase 6 work as `dfd326f` (`Add Phase 6 attachment management`) without pushing or deploying.
+- [x] Committed the verified Phase 7 work as `aafed13` (`Add Phase 7 knowledge base and FAQ APIs`) without pushing or deploying.
 - [x] Added and pinned `bleach==6.4.0` and its `webencodings==0.6.1` dependency in `apps/api/pyproject.toml` and `apps/api/requirements.lock.txt`.
 - [x] Implemented allowlist HTML sanitization for article and FAQ rich text and plain-text cleanup for titles, summaries, questions, category names, descriptions, and tags.
 - [x] Implemented knowledge schemas, repositories, services, and endpoints for categories, tags, articles, publication, archiving, search, filtering, pagination, and related articles.
@@ -1209,8 +1223,8 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### In Progress
 - [ ] None. Approved Phase 7 backend deliverables are complete and verified.
-- [ ] Phase 7 changes remain uncommitted pending project-owner authorization.
-- [ ] Frontend rendering, component tests, and E2E content workflows remain outside the approved Phase 7 backend scope.
+- [ ] Phase 7 changes are committed as `aafed13`; no push, merge, or deployment has been performed.
+- [ ] Frontend rendering and component tests were completed in approved Phase 8; E2E content workflows remain outside the approved Phase 7 backend scope.
 
 ### Tests Executed
 - `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/test_faq_api.py apps/api/tests/test_knowledge_api.py` from the repository root after test-setup corrections — 8 passed, 0 failed, 0 skipped, 1 warning in 9.07s.
@@ -1231,18 +1245,17 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Global secure-response headers, rate limiting, dedicated SQL-injection negative review, and frontend safe-rendering verification remain pending outside the backend content scope.
 - Issue: No new migration was required because the approved Phase 2 schema already contains all KB/FAQ tables.
 - Issue: Ruff was not installed in the API virtual environment, so no configured lint command was run.
-- Issue: Phase 7 source, test, and dependency changes remain uncommitted pending project-owner authorization.
+- Issue: Phase 7 source, test, and dependency changes were uncommitted after verification and were subsequently committed as `aafed13` at the project owner's request.
 
 ### Decisions Required
-- Decision: Authorization to commit the verified Phase 7 changes, if desired.
-- Decision: Explicit approval to begin Phase 8 — frontend public website and authentication.
-- Reason: Phase 8 is outside the approved Phase 7 backend scope.
+- None. Phase 7 commit authorization and Phase 8 implementation approval were both granted.
+- Reason: The remaining decision is whether to commit the verified Phase 8 changes, recorded in section 27.
 
 ### Next Steps
-1. Commit the Phase 7 changes only if authorized by the project owner.
-2. Obtain explicit Phase 8 implementation approval.
-3. Implement only the frontend public website and authentication scope defined in `docs/development-phases.md`.
-4. Verify safe frontend rendering of sanitized KB/FAQ content during the frontend phase.
+1. Phase 7 was committed as `aafed13`.
+2. Phase 8 was implemented and verified after explicit approval.
+3. Commit the Phase 8 changes only if authorized by the project owner.
+4. Obtain explicit approval before beginning Phase 9 — customer portal.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -1252,6 +1265,91 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - No planning document was rewritten and no database migration was added.
 
 ### Approval Status
-- Phase 7: Explicitly approved by the project owner, implemented, verified, and recorded here; changes remain uncommitted pending authorization.
-- Phase 8: Pending explicit approval.
+- Phase 7: Explicitly approved by the project owner, implemented, verified, committed as `aafed13`, and recorded here.
+- Phase 8: Explicitly approved by the project owner, implemented, verified, and recorded in section 27; changes remain uncommitted pending authorization.
+
+---
+
+## 27. Phase 8 Completion Record — 2026-11-29
+
+### Completed
+- [x] Committed the verified Phase 7 work as `aafed13` (`Add Phase 7 knowledge base and FAQ APIs`) without pushing or deploying.
+- [x] Implemented the approved Phase 8 frontend scope defined in `docs/development-phases.md` section 12 and `docs/frontend-design.md`.
+- [x] Replaced the placeholder frontend shell with public routes for home, knowledge base, article details, FAQs, login, registration, forgot-password, reset-password, and not-found.
+- [x] Implemented public navigation, mobile menu, footer, page layouts, and responsive Tailwind layouts.
+- [x] Implemented light/dark themes with pre-render theme application and persisted theme preference.
+- [x] Implemented shared Button, Input, Label, Card, Badge, pagination, theme toggle, safe-HTML, loading, error, and empty-state components.
+- [x] Implemented knowledge listing with search, category filtering, pagination, article cards, article detail, related articles, and sanitized rich content rendering.
+- [x] Implemented FAQ listing with search, category filtering, pagination, accessible accordion interaction, and sanitized rich content rendering.
+- [x] Implemented login, registration, forgot-password, and reset-password forms with React Hook Form and Zod validation.
+- [x] Integrated existing authentication, knowledge, and FAQ APIs through a typed API client.
+- [x] Kept access tokens in memory, used credentialed refresh/logout requests with CSRF headers, and avoided token persistence in `localStorage`.
+- [x] Added 14 frontend component and integration tests covering home rendering, theme switching, safe HTML sanitization, FAQ accordion state, authentication forms and session handling, knowledge listing/details, FAQ filtering/pagination, and API error/header handling.
+
+### Implementation Decisions
+- Decision: Phase 8 consumed the existing backend authentication, knowledge, and FAQ APIs; no backend endpoint was changed.
+- Reason: The approved Phase 8 scope is frontend-only and the required Phase 3 and Phase 7 APIs already exist.
+- Decision: Access tokens are held only in `apiClient`/`AuthProvider` memory state.
+- Reason: This avoids persistent token exposure while refresh and logout use credentialed requests and CSRF headers.
+- Decision: Rich HTML from articles and FAQs receives a second allowlist sanitization pass in the frontend.
+- Reason: The backend already sanitizes managed content; the frontend pass is defense in depth against unexpected or legacy stored markup.
+- Decision: The tag filter UI was not added because the public API has no anonymous tag-listing endpoint; the tag query remains supported by the API client.
+- Reason: Calling an administrative tag endpoint from a public page would violate the approved authorization model.
+- Decision: Role-specific dashboards and protected ticket workflows were not implemented.
+- Reason: Those screens belong to later approved phases and were outside the Phase 8 scope.
+
+### In Progress
+- [ ] None. Approved Phase 8 deliverables are implemented and verified.
+- [ ] Phase 8 changes remain uncommitted pending project-owner authorization.
+- [ ] Customer, agent, and admin portals remain pending later phases.
+
+### Files Created or Modified
+- Modified: `apps/web/index.html`, `apps/web/.env.example`, `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`, `apps/web/src/app/providers.tsx`, `apps/web/src/services/api-client.ts`, `apps/web/src/test/setup.ts`, `apps/web/src/vite-env.d.ts`.
+- Created frontend infrastructure: `apps/web/src/types/api.ts`, `apps/web/src/services/api-client.test.ts`, `apps/web/src/test/fetch.ts`, `apps/web/src/test/render.tsx`, `apps/web/src/lib/sanitize-html.ts`.
+- Created providers: `apps/web/src/app/theme-provider.tsx`, `apps/web/src/features/auth/auth-provider.tsx`.
+- Created shared components: `apps/web/src/components/common/`, `apps/web/src/components/feedback/`, `apps/web/src/components/ui/badge.tsx`, `apps/web/src/components/ui/card.tsx`, `apps/web/src/components/ui/input.tsx`, `apps/web/src/components/ui/label.tsx`.
+- Created layouts and pages: `apps/web/src/layouts/`, `apps/web/src/pages/`.
+- Created feature modules: `apps/web/src/features/auth/`, `apps/web/src/features/faqs/`, `apps/web/src/features/knowledge/`.
+- Updated: `progress-tracker.md` incrementally, including the Phase 7 commit-hash correction and this Phase 8 record.
+- No planning document was rewritten, no production configuration was changed, and no dependency was added.
+
+### Database and API Changes
+- Database changes: None. Phase 8 used existing backend APIs and introduced no migration.
+- Backend API changes: None. Frontend service wrappers consume existing `/api/v1/auth`, `/api/v1/knowledge`, and `/api/v1/faqs` endpoints.
+
+### Tests Executed
+- `npm run typecheck` from `apps/web` — succeeded.
+- `npm test -- --run` from `apps/web` — 8 test files passed, 14 tests passed, 0 failed, 0 skipped.
+- `npm run build` from `apps/web` — succeeded; Vite reported non-blocking Zod annotation warnings.
+- `git diff --check` from the repository root — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Coverage included public home rendering, navigation, theme toggle persistence, safe HTML sanitization, FAQ accordion accessibility, login validation and successful session handling, in-memory token behavior, no role submission from login, registration mismatch validation, forgot-password confirmation, reset-link token absence, knowledge listing and search forwarding, sanitized article details, FAQ filtering and pagination, bearer/CSRF headers, credentialed requests, and API error normalization.
+
+### Issues
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings in this environment; an in-memory `localStorage` fallback was added to the test setup.
+- Issue: The Vite build emitted non-blocking Rollup warnings about comments inside Zod v4 dependency files; no source error was reported.
+- Issue: Playwright E2E specs were not part of the approved Phase 8 scope; no E2E test was executed.
+- Issue: Full accessibility audit and global secure-response-header/rate-limiting work remain outside the verified Phase 8 frontend scope.
+- Issue: KB-008 phase-label alignment remains open; implementation followed the authoritative `docs/development-phases.md` Phase 8 scope.
+- Issue: Phase 8 changes remain uncommitted pending project-owner authorization.
+
+### Decisions Required
+- Decision: Authorization to commit the verified Phase 8 changes, if desired.
+- Decision: Explicit approval before beginning Phase 9 — customer portal.
+- Reason: No push, merge, or deployment has been authorized.
+
+### Next Steps
+1. Commit the Phase 8 changes only if authorized by the project owner.
+2. Obtain explicit approval before beginning Phase 9.
+3. Implement only the customer portal scope if Phase 9 is approved.
+4. Continue recording verified progress in this tracker after each approved task.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 7 commit-hash correction and Phase 8 status updates across project, phase, feature, testing, security, and next-step sections, plus this completion record.
+- No planning document was rewritten.
+
+### Approval Status
+- Phase 7: Explicitly approved by the project owner, implemented, verified, committed as `aafed13`, and recorded in section 26.
+- Phase 8: Explicitly approved by the project owner, implemented, verified, and recorded here; changes remain uncommitted pending authorization.
+- Phase 9: Pending explicit approval.
 
