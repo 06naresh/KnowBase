@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 2 complete — database foundation ready
-**Development status:** Phases 0–2 completed; later phases require explicit approval
+**Status:** Phase 3 complete — backend foundation and authentication ready
+**Development status:** Phases 0–3 completed; later phases require explicit approval
 **Last updated:** 2026-11-28
 
 ---
@@ -46,15 +46,15 @@ This tracker records progress. It does not independently authorize implementatio
 | Database strategy | Approved | Local PostgreSQL; Neon for production |
 | Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP |
 | Deployment strategy | Approved | Separate Vercel frontend and backend projects |
-| Authentication design | Approved | JWT-based authentication; design approved in Phase 0, implementation not started |
-| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; design approved in Phase 0, implementation not started |
+| Authentication design | Approved | JWT-based authentication; Phase 3 registration, login, tokens, sessions, logout, and password reset implemented |
+| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; design approved in Phase 0; reusable RBAC implementation remains in Phase 4 |
 | Administrator account management | Approved | Admins can create accounts, assign roles, and manage account lifecycle |
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
-| Database implementation | Completed | Phase 2 schema, migration, validation, and seed process verified |
-| Backend implementation | In progress | Phase 2 ORM models complete; API/service implementation pending |
+| Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified |
+| Backend implementation | In progress | Phase 3 foundation and authentication complete; ticket, RBAC, and admin API work pending |
 | Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | In progress | Backend and database tests executed in Phase 2; other categories pending |
+| Automated testing | In progress | Phase 3 backend suite: 41 passed; E2E and later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -213,7 +213,7 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 0 | Documentation and planning approval | Completed |
 | 1 | Repository and development environment setup | Completed |
 | 2 | Database schema and migrations | Completed |
-| 3 | Backend foundation and configuration | Not started |
+| 3 | Backend foundation and configuration | Completed |
 | 4 | Authentication and user management | Not started |
 | 5 | Role-based authorization | Not started |
 | 6 | Ticket management | Not started |
@@ -253,15 +253,15 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Customer registration | Not started |
-| Login | Not started |
-| Logout | Not started |
-| JWT access-token handling | Not started |
-| Refresh-token handling | Not started |
-| Session management | Not started |
-| Password hashing | Not started |
-| Password reset | Not started |
-| Inactive-account restrictions | Not started |
+| Customer registration | Completed |
+| Login | Completed |
+| Logout | Completed |
+| JWT access-token handling | Completed |
+| Refresh-token handling | Completed |
+| Session management | Completed |
+| Password hashing | Completed |
+| Password reset | Completed |
+| Inactive-account restrictions | Completed |
 
 ### 6.2 User and role management
 
@@ -380,15 +380,15 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | In progress | Phase 2 backend suite: 20 passed on 2026-11-28 |
-| Backend API integration tests | In progress | Health endpoint test passed; feature API tests pending |
-| Database integrity tests | Completed | Phase 2 schema, constraints, indexes, BYTEA, session, audit, and seed tests passed |
-| Authentication tests | Not started | Pending |
-| Authorization tests | Not started | Pending |
+| Backend unit tests | Completed | Phase 3 backend suite: 41 passed on 2026-11-28 |
+| Backend API integration tests | Completed | Phase 3 health, readiness, and auth endpoints tested with Pytest/HTTPX |
+| Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
+| Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
+| Authorization tests | Not started | Pending Phase 4 RBAC work |
 | Ticket ownership tests | Not started | Pending |
 | Internal-note confidentiality tests | Not started | Pending |
 | Attachment security tests | Not started | Pending |
-| Account lifecycle tests | Not started | Pending |
+| Account lifecycle tests | In progress | Phase 3 inactive-account and session-revocation paths tested; admin lifecycle pending |
 | Last-active-admin concurrency tests | Not started | Pending |
 | Audit logging tests | Not started | Pending |
 | Frontend component tests | Not started | Pending |
@@ -420,25 +420,25 @@ Security is a release requirement, not an optional enhancement.
 
 | Security requirement | Status |
 |---|---|
-| Password hashing | Not started |
-| JWT validation | Not started |
-| Refresh-token rotation | Not started |
-| Session revocation | Not started |
+| Password hashing | Completed |
+| JWT validation | Completed |
+| Refresh-token rotation | Completed |
+| Session revocation | Completed |
 | Backend RBAC | Not started |
 | Resource-level authorization | Not started |
 | Customer ticket ownership | Not started |
 | Internal-note confidentiality | Not started |
 | Attachment validation | Not started |
 | Authorized attachment downloads | Not started |
-| CORS restrictions | Not started |
-| CSRF protection | Not started |
-| Input validation | Not started |
+| CORS restrictions | Completed |
+| CSRF protection | Completed |
+| Input validation | Completed |
 | SQL injection protection | Not started |
 | XSS protection | Not started |
 | Rate limiting | Not started |
 | Secure response headers | Not started |
-| Secret management | Not started |
-| Audit logging | Not started |
+| Secret management | Completed |
+| Audit logging | Completed |
 | Last-active-admin protection | Not started |
 | Account lifecycle session revocation | Not started |
 | Production HTTPS and cookie configuration | Not started |
@@ -458,6 +458,7 @@ Critical security requirements must be verified with negative tests and direct A
 | Configure Alembic | Completed |
 | Create initial migration | Completed |
 | Apply migration locally | Completed |
+| Add password-reset-token migration | Completed |
 | Verify constraints and indexes | Completed |
 | Verify session persistence | Completed |
 | Verify audit-log persistence | Completed |
@@ -558,7 +559,7 @@ Record significant defects and risks here.
 | KB-R003 | Attachment authorization bypass | Critical | Backend / Security | Open until tested |
 | KB-R004 | Administrator privilege escalation | Critical | Backend / Security | Open until tested |
 | KB-R005 | Last active administrator can be removed | Critical | Backend / Database | Open until tested |
-| KB-R006 | Session remains usable after account deactivation | High | Backend / Security | Open until tested |
+| KB-R006 | Session remains usable after account deactivation | High | Backend / Security | Mitigated for tested inactive-account paths in Phase 3; admin deactivation workflow remains pending |
 | KB-R007 | Attachment storage increases database usage | Medium | Architecture / Backend | Monitor |
 | KB-R008 | Serverless database connection limits | Medium | Backend / DevOps | Validate during deployment |
 
@@ -681,7 +682,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 2 is complete. The next action is explicit project-owner approval to begin Phase 3 (backend foundation and configuration).
+Phase 3 is complete. The next action is explicit project-owner approval to begin Phase 4 (RBAC and user management).
 
 | Order | Task | Status |
 |---:|---|---|
@@ -693,10 +694,12 @@ Phase 2 is complete. The next action is explicit project-owner approval to begin
 | 6 | Begin approved development phases | Completed for Phases 1–2 |
 | 7 | Obtain explicit Phase 2 implementation approval | Completed |
 | 8 | Implement approved Phase 2 scope | Completed |
-| 9 | Obtain explicit Phase 3 implementation approval | Pending |
-| 10 | Implement approved Phase 3 scope | Pending |
+| 9 | Obtain explicit Phase 3 implementation approval | Completed |
+| 10 | Implement approved Phase 3 scope | Completed |
+| 11 | Obtain explicit Phase 4 implementation approval | Pending |
+| 12 | Implement approved Phase 4 scope | Pending |
 
-No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker.
+No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker without explicit project-owner approval.
 
 ---
 
@@ -841,6 +844,76 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Changes: Phase 2 status updates, project/database/testing tracker updates, current-next-step updates, Phase 2 approval status, and this completion record.
 
 ### Approval Status
-- Phase 2: Approved by the project owner and completed.
-- Phase 3: Pending explicit approval.
+- Phase 2: Approved by the project owner, completed, and committed as `c596e43`.
+- Phase 3: Approved by the project owner and completed; recorded in section 22.
+- Phase 4: Pending explicit approval.
+
+---
+
+## 22. Phase 3 Completion Record — 2026-11-28
+
+### Completed
+- [x] Committed the verified Phase 2 work as `c596e43` (`Add Phase 2 database schema and migrations`) without pushing or deploying.
+- [x] Implemented the FastAPI foundation: versioned router under `/api/v1`, standardized error envelopes, CORS restrictions, logging integration, health endpoint, readiness endpoint, and reusable database/authentication/email dependencies.
+- [x] Centralized configuration for database, JWT, cookie, CORS, password-reset, and SMTP settings; updated root `.env.example` with placeholders and no real secrets.
+- [x] Implemented public registration that always assigns `CUSTOMER` and rejects client-supplied role fields.
+- [x] Implemented login, logout, current-user, forgot-password, and reset-password endpoints.
+- [x] Implemented RS256 access tokens with issuer, audience, expiry, issued-at, JTI, session ID, and minimal role context.
+- [x] Implemented Argon2id password hashing with a unique salt and the approved memory/iteration baseline.
+- [x] Implemented cryptographically random opaque refresh tokens, stored only as SHA-256 hashes in server-side sessions.
+- [x] Implemented refresh-token rotation, revoked-token-family detection, expiry checks, transaction-safe rotation, and session revocation after logout or password reset.
+- [x] Implemented signed, session-bound CSRF tokens and strict trusted-origin validation for cookie-authenticated refresh/logout requests.
+- [x] Added Alembic revision `1fff41bb81a7` for the `password_reset_tokens` table and applied it locally.
+- [x] Added audit records for public registration and successful password resets without logging secrets.
+- [x] Added 18 authentication/security endpoint tests and three additional configuration tests.
+
+### Implementation Decisions
+- Decision: Access tokens are short-lived RS256 JWTs; refresh tokens are opaque high-entropy values stored only as hashes.
+- Reason: This satisfies `docs/security-design.md` while keeping refresh credentials revocable and out of browser JavaScript.
+- Decision: The backend validates current user status and the active session for every authenticated request rather than trusting token role/status claims alone.
+- Reason: Role and lifecycle changes must take effect without waiting for token expiry.
+- Decision: Password-reset tokens are opaque single-use values whose hashes are stored in a dedicated table.
+- Reason: `docs/security-design.md` requires high entropy, short expiry, hash-only storage, and invalidation after use.
+
+### In Progress
+- [ ] None. Approved Phase 3 deliverables are complete and verified.
+- [ ] Phase 4 RBAC and user-management implementation remains unapproved.
+
+### Tests Executed
+- `git add -A` then `git commit -m "Add Phase 2 database schema and migrations"` — succeeded; commit `c596e43`; staged diff was checked for database credentials before commit.
+- `& ./apps/api/.venv/Scripts/python.exe -m pip install "PyJWT[crypto]==2.15.1" "cryptography==50.0.2" "argon2-cffi==25.1.0"` — succeeded.
+- `& ./.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from `apps/api` — succeeded; reported `routes= 13`.
+- `& ./.venv/Scripts/python.exe -m alembic revision --autogenerate -m "Add password reset tokens"` from `apps/api` — generated `1fff41bb81a7_add_password_reset_tokens.py`.
+- `& ./.venv/Scripts/python.exe -m alembic upgrade head` from `apps/api` — applied `65f42c016069 -> 1fff41bb81a7`.
+- `& ./.venv/Scripts/python.exe -m alembic current` from `apps/api` — reported `1fff41bb81a7 (head)`.
+- `& ./.venv/Scripts/python.exe -m alembic check` from `apps/api` — `No new upgrade operations detected.`
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 41 passed, 0 failed, 0 skipped in 30.96s.
+- `& ./apps/api/.venv/Scripts/python.exe -m compileall -q apps/api/app apps/api/tests` — succeeded.
+- `git diff --check` — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Test coverage included successful registration/login, duplicate registration, privileged-role injection rejection, invalid login, unauthenticated `/me`, expired access token, missing/invalid CSRF, untrusted origin, refresh rotation, refresh reuse family revocation, expired refresh token, logout cookie clearing and session revocation, password-reset delivery/single-use/session revocation, unknown-email non-disclosure, inactive-account restrictions, and database readiness.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; it did not block Phase 3.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Playwright browser binaries and E2E specs were not part of Phase 3; no E2E test was executed.
+- Issue: Phase 3 source, migration, and tracker changes were uncommitted before this commit; Phase 3 is now being committed at the project owner's request.
+
+### Decisions Required
+- Decision: Explicit approval to begin Phase 4 — RBAC and user management.
+- Reason: Phase 4 is outside the approved Phase 3 scope.
+
+### Next Steps
+1. Commit the Phase 3 changes at the project owner's request.
+2. Implement the explicitly approved Phase 4 scope defined in `docs/development-phases.md`.
+3. Update this tracker with verified Phase 4 results.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 3 status updates, project/security/testing/database tracker updates, current-next-step updates, Phase 2 commit record, and this completion record.
+- File: `.env.example`
+- Changes: Added placeholder environment configuration for local database, JWT, cookie, CSRF, CORS, password-reset, and SMTP settings.
+
+### Approval Status
+- Phase 3: Explicitly approved by the project owner, completed, and committed at the project owner's request.
+- Phase 4: Explicitly approved by the project owner; implementation recorded in section 23.
 

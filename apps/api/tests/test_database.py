@@ -47,6 +47,7 @@ EXPECTED_TABLES = {
     "faq_categories",
     "faqs",
     "notifications",
+    "password_reset_tokens",
     "audit_logs",
 }
 

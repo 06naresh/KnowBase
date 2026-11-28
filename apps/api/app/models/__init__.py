@@ -5,6 +5,7 @@ from app.models.base import Base
 from app.models.faq import Faq, FaqCategory
 from app.models.knowledge import ArticleTag, KnowledgeArticle, KnowledgeCategory, KnowledgeTag
 from app.models.notification import Notification
+from app.models.password_reset_token import PasswordResetToken
 from app.models.permission import Permission, RolePermission
 from app.models.role import Role
 from app.models.ticket import (
@@ -28,6 +29,7 @@ __all__ = [
     "KnowledgeCategory",
     "KnowledgeTag",
     "Notification",
+    "PasswordResetToken",
     "Permission",
     "Role",
     "RolePermission",

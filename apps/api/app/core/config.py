@@ -1,8 +1,9 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,7 +11,7 @@ class Settings(BaseSettings):
     """Environment-driven settings for the backend."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(Path(__file__).resolve().parents[4] / ".env"),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -22,6 +23,37 @@ class Settings(BaseSettings):
     test_database_url: str | None = Field(default=None, alias="TEST_DATABASE_URL")
     cors_origins: str = Field(default="http://localhost:5173", alias="CORS_ORIGINS")
 
+    jwt_private_key: str = Field(..., alias="JWT_PRIVATE_KEY")
+    jwt_algorithm: str = Field(default="RS256", alias="JWT_ALGORITHM")
+    jwt_issuer: str = Field(default="knowbase-api", alias="JWT_ISSUER")
+    jwt_audience: str = Field(default="knowbase-web", alias="JWT_AUDIENCE")
+    access_token_expire_minutes: int = Field(
+        default=15, alias="ACCESS_TOKEN_EXPIRE_MINUTES"
+    )
+    refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+    password_reset_expire_minutes: int = Field(
+        default=30, alias="PASSWORD_RESET_EXPIRE_MINUTES"
+    )
+    password_reset_base_url: str = Field(
+        default="http://localhost:5173/reset-password", alias="PASSWORD_RESET_BASE_URL"
+    )
+
+    refresh_cookie_name: str = Field(
+        default="knowbase_refresh", alias="REFRESH_COOKIE_NAME"
+    )
+    csrf_cookie_name: str = Field(default="knowbase_csrf", alias="CSRF_COOKIE_NAME")
+    refresh_cookie_secure: bool = Field(default=False, alias="REFRESH_COOKIE_SECURE")
+    refresh_cookie_samesite: str = Field(default="lax", alias="REFRESH_COOKIE_SAMESITE")
+
+    smtp_host: str | None = Field(default=None, alias="SMTP_HOST")
+    smtp_port: int = Field(default=587, alias="SMTP_PORT")
+    smtp_username: str | None = Field(default=None, alias="SMTP_USERNAME")
+    smtp_password: SecretStr | None = Field(default=None, alias="SMTP_PASSWORD")
+    smtp_from_email: str = Field(
+        default="no-reply@knowbase.local", alias="SMTP_FROM_EMAIL"
+    )
+    smtp_use_tls: bool = Field(default=True, alias="SMTP_USE_TLS")
+
     @field_validator("test_database_url")
     @classmethod
     def reject_production_database_for_tests(cls, value: str | None) -> str | None:
@@ -30,10 +62,53 @@ class Settings(BaseSettings):
             raise ValueError("TEST_DATABASE_URL must not point to a production database")
         return value
 
+    @field_validator("jwt_private_key")
+    @classmethod
+    def normalize_private_key(cls, value: str) -> str:
+        """Allow PEM keys stored with escaped newlines in environment files."""
+        normalized = value.replace("\\n", "\n").strip()
+        if "PRIVATE KEY" not in normalized:
+            raise ValueError("JWT_PRIVATE_KEY must be a PEM-encoded private key")
+        return normalized
+
+    @field_validator("jwt_algorithm")
+    @classmethod
+    def require_approved_algorithm(cls, value: str) -> str:
+        """Only the approved asymmetric signing algorithm is accepted."""
+        if value != "RS256":
+            raise ValueError("JWT_ALGORITHM must be RS256")
+        return value
+
+    @field_validator("refresh_cookie_samesite")
+    @classmethod
+    def validate_samesite(cls, value: str) -> str:
+        """Restrict SameSite to values supported by the cookie policy."""
+        normalized = value.lower()
+        if normalized not in {"lax", "strict", "none"}:
+            raise ValueError("REFRESH_COOKIE_SAMESITE must be lax, strict, or none")
+        return normalized
+
+    @field_validator(
+        "access_token_expire_minutes",
+        "refresh_token_expire_days",
+        "password_reset_expire_minutes",
+    )
+    @classmethod
+    def require_positive_duration(cls, value: int) -> int:
+        """Authentication lifetimes must always be positive."""
+        if value <= 0:
+            raise ValueError("Token lifetimes must be positive")
+        return value
+
     @property
     def allowed_cors_origins(self) -> list[str]:
         """Parse the comma-separated CORS origin list."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    def model_post_init(self, __context) -> None:
+        """Apply production-specific security requirements."""
+        if self.environment == "production" and not self.refresh_cookie_secure:
+            raise ValueError("REFRESH_COOKIE_SECURE must be enabled in production")
 
 
 @lru_cache
