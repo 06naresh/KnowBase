@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Planning and documentation phase  
-**Development status:** Not yet authorized  
+**Status:** Phase 1 complete — development environment ready  
+**Development status:** Phase 1 completed; later phases require explicit approval  
 **Last updated:** 2026-11-28
 
 ---
@@ -46,10 +46,11 @@ This tracker records progress. It does not independently authorize implementatio
 | Database strategy | Approved | Local PostgreSQL; Neon for production |
 | Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP |
 | Deployment strategy | Approved | Separate Vercel frontend and backend projects |
-| Authentication design | Planned | JWT-based authentication |
-| Authorization design | Planned | CUSTOMER, AGENT, ADMIN roles |
+| Authentication design | Approved | JWT-based authentication; design approved in Phase 0, implementation not started |
+| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; design approved in Phase 0, implementation not started |
 | Administrator account management | Approved | Admins can create accounts, assign roles, and manage account lifecycle |
-| Planning documentation | In progress | Documents are being prepared |
+| Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
+| Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
 | Database implementation | Not started | Requires implementation approval |
 | Backend implementation | Not started | Requires implementation approval |
 | Frontend implementation | Not started | Requires implementation approval |
@@ -68,22 +69,22 @@ All planning documents, except the two root-level files, must be located directl
 
 | Document | Location | Status |
 |---|---|---|
-| Agent instructions | `AGENTS.md` | Pending |
-| Progress tracker | `progress-tracker.md` | Created |
+| Agent instructions | `AGENTS.md` | Approved (reviewed in Phase 0; no content changes required) |
+| Progress tracker | `progress-tracker.md` | Created and finalized for Phase 0 |
 
 ### 3.2 Planning documents
 
 | # | Document | Location | Status |
 |---:|---|---|---|
-| 1 | Product Requirements Document | `docs/PRD.md` | Prepared |
-| 2 | System Architecture | `docs/architecture.md` | Prepared |
-| 3 | Database Design | `docs/database-design.md` | Prepared |
-| 4 | API Contracts | `docs/api-contracts.md` | Prepared |
-| 5 | File Storage Design | `docs/file-storage-design.md` | Prepared |
-| 6 | Security Design | `docs/security-design.md` | Revised with approved admin requirements |
-| 7 | Frontend Design | `docs/frontend-design.md` | Revised with approved admin requirements |
-| 8 | Development Phases | `docs/development-phases.md` | Revised with approved admin requirements |
-| 9 | Testing Strategy | `docs/testing-strategy.md` | Revised with approved admin requirements |
+| 1 | Product Requirements Document | `docs/PRD.md` | Approved (reviewed in Phase 0) |
+| 2 | System Architecture | `docs/architecture.md` | Approved (reviewed in Phase 0) |
+| 3 | Database Design | `docs/database-design.md` | Approved (reviewed in Phase 0) |
+| 4 | API Contracts | `docs/api-contracts.md` | Approved (reviewed in Phase 0) |
+| 5 | File Storage Design | `docs/file-storage-design.md` | Approved (reviewed in Phase 0) |
+| 6 | Security Design | `docs/security-design.md` | Approved (revised with approved admin requirements; reviewed in Phase 0) |
+| 7 | Frontend Design | `docs/frontend-design.md` | Approved (revised with approved admin requirements; reviewed in Phase 0) |
+| 8 | Development Phases | `docs/development-phases.md` | Approved (revised with approved admin requirements; reviewed in Phase 0) |
+| 9 | Testing Strategy | `docs/testing-strategy.md` | Approved (revised with approved admin requirements; reviewed in Phase 0) |
 
 **Documentation preservation rule:** When revising an existing document, preserve its existing requirements, sections, decisions, and technical details. Add approved changes without silently shortening or removing existing content.
 
@@ -209,8 +210,8 @@ A phase must not be marked complete until its deliverables and acceptance criter
 
 | Phase | Description | Status |
 |---:|---|---|
-| 0 | Documentation review and project setup | Not started |
-| 1 | Repository and development environment setup | Not started |
+| 0 | Documentation and planning approval | Completed |
+| 1 | Repository and development environment setup | Completed |
 | 2 | Database schema and migrations | Not started |
 | 3 | Backend foundation and configuration | Not started |
 | 4 | Authentication and user management | Not started |
@@ -224,6 +225,8 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 12 | Notifications and supporting functionality | Not started |
 | 13 | Testing, security, and quality assurance | Not started |
 | 14 | Deployment and release verification | Not started |
+
+**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Phase labels must be reconciled with the approved phase document before implementation begins; this note does not authorize any scope change.
 
 ### Phase completion rules
 
@@ -451,7 +454,7 @@ Critical security requirements must be verified with negative tests and direct A
 | Review database design | Not started |
 | Confirm entity relationships | Not started |
 | Create SQLAlchemy models | Not started |
-| Configure database connection | Not started |
+| Configure database connection | Completed |
 | Configure Alembic | Not started |
 | Create initial migration | Not started |
 | Apply migration locally | Not started |
@@ -528,6 +531,7 @@ Maintain a record of unresolved technical questions.
 | KB-005 | Public registration | Customer accounts only | Approved |
 | KB-006 | Last administrator protection | Must preserve at least one active administrator | Approved |
 | KB-007 | Account deletion | Follow documented retention policy; preserve required history | Approved |
+| KB-008 | Phase-label alignment | Tracker phase breakdown is more granular than `docs/development-phases.md`; the phase document is authoritative and labels must be reconciled before implementation | Open — non-blocking |
 
 When new issues arise:
 
@@ -677,15 +681,18 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-The immediate work is documentation completion and consistency review.
+Phase 1 is complete. The next action is explicit project-owner approval to begin Phase 2 (database schema and migrations).
 
 | Order | Task | Status |
 |---:|---|---|
-| 1 | Complete `AGENTS.md` | Pending |
-| 2 | Review all planning documents for consistency | Pending |
-| 3 | Confirm planning-document approval | Pending |
-| 4 | Obtain explicit implementation approval | Pending |
-| 5 | Begin approved development phases | Pending |
+| 1 | Complete `AGENTS.md` | Completed |
+| 2 | Review all planning documents for consistency | Completed |
+| 3 | Confirm planning-document approval | Completed |
+| 4 | Obtain explicit Phase 0 approval | Completed |
+| 5 | Obtain explicit Phase 1 implementation approval | Completed |
+| 6 | Begin approved development phases | Completed for Phase 1 |
+| 7 | Obtain explicit Phase 2 implementation approval | Pending |
+| 8 | Implement approved Phase 2 scope | Pending |
 
 No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker.
 
@@ -698,4 +705,89 @@ This tracker is the central record of KnowBase project progress.
 Every contributor and AI coding agent must keep it accurate, distinguish planned work from completed work, record actual test results, and respect approved decisions.
 
 **No implementation phase may begin merely because its planning document exists. Explicit project-owner approval is required before implementation begins.**
+
+---
+
+## 19. Phase 0 Completion Record — 2026-11-28
+
+### Completed
+- [x] Reviewed root `AGENTS.md` and all nine planning documents in `docs/` in the required order.
+- [x] Confirmed the approved technology stack, roles, ticket statuses and priorities, attachment limits and BYTEA storage, Vercel deployment split, JWT/RBAC model, and administrator account-management rules are consistent across the planning documents; no blocking contradiction was found.
+- [x] Reviewed root `AGENTS.md`; it is complete and required no content changes.
+- [x] Finalized this progress tracker to reflect Phase 0 approval and recorded the non-blocking phase-label discrepancy as KB-008.
+
+### In Progress
+- [ ] None. Phase 0 deliverables are complete.
+
+### Tests Executed
+- Command: Not applicable — Phase 0 is documentation review only; no automated tests were run.
+- Passed: N/A
+- Failed: N/A
+- Skipped: N/A
+
+### Issues
+- Issue: Tracker phase labels are more granular than the phase definitions in `docs/development-phases.md` (KB-008).
+- Severity: Low — documentation alignment.
+- Impact: Phase labels must be reconciled with the authoritative phase document before implementation begins; no approved requirement is in conflict.
+
+### Decisions Required
+- Decision: Explicit approval to begin Phase 1 — repository and development environment setup.
+- Reason: Phase 0 completion criteria require explicit project-owner approval before source-code implementation.
+
+### Next Steps
+1. Obtain Phase 1 implementation approval from the project owner.
+2. After approval, implement only the Phase 1 scope defined in `docs/development-phases.md`.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 0 status updates, approved-document records, KB-008, and this completion record.
+
+### Approval Status
+- Phase 0: Approved by the project owner on 2026-11-28.
+- Phase 1: Approved by the project owner on 2026-11-28; completion recorded in section 20.
+
+---
+
+## 20. Phase 1 Completion Record — 2026-11-28
+
+### Completed
+- [x] Created the approved monorepo structure: root `README.md`, `.gitignore`, `.env.example`, `apps/api/`, `apps/web/`, `tests/e2e/`, and `scripts/`.
+- [x] Backend: FastAPI app with environment settings, logging, SQLAlchemy 2.x engine/session, Alembic configuration, versioned health endpoint, and Pytest/HTTPX tests.
+- [x] Frontend: React + TypeScript + Vite shell with Tailwind theme tokens, shadcn/ui configuration, React Router, TanStack Query, React Hook Form, Zod, Lucide, and a Vitest/RTL test.
+- [x] Playwright test structure and configuration created; browser binaries were not installed.
+- [x] Dependency versions pinned in package files and lock files; npm audit reports zero vulnerabilities in both npm projects.
+- [x] Verified both development servers respond and local PostgreSQL connectivity works for `knowbase` and `knowbase_test`.
+
+### In Progress
+- [ ] None. Phase 1 deliverables are complete.
+
+### Tests Executed
+- `python -m venv apps/api/.venv` then `pip install -e "./apps/api[test]"` — succeeded.
+- `python -m pytest apps/api/tests` — 3 passed, 0 failed, 0 skipped (1 upstream deprecation warning from Starlette/AnyIO).
+- `npm install --prefix apps/web` and `npm install --prefix tests/e2e` — succeeded.
+- `npm test -- --run` in `apps/web` — 1 passed, 0 failed, 0 skipped.
+- `npm run build` in `apps/web` (includes `tsc --noEmit`) — succeeded.
+- `npm audit` in `apps/web` and `tests/e2e` — 0 vulnerabilities.
+- Live servers: `GET http://127.0.0.1:8000/api/v1/health` returned 200 with `status: ok`; `GET http://127.0.0.1:5173/` returned 200 with the KnowBase title. Servers were stopped after verification.
+- Database check: SQLAlchemy connected to local `knowbase` and `knowbase_test` databases and a SessionLocal query returned `1`.
+
+### Issues
+- Issue: Phase-label alignment remains open (KB-008); no blocking defect was found in Phase 1.
+- Issue: Starlette emits a non-blocking AnyIO deprecation warning during backend tests.
+
+### Decisions Required
+- Decision: Explicit approval to begin Phase 2 — database schema and migrations.
+- Reason: Phase 2 is outside the approved Phase 1 scope.
+
+### Next Steps
+1. Obtain Phase 2 implementation approval from the project owner.
+2. After approval, implement only the Phase 2 scope defined in `docs/development-phases.md`.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Phase 1 status updates, development-environment row, database-connection status, next-step updates, and this completion record.
+
+### Approval Status
+- Phase 1: Approved and completed.
+- Phase 2: Pending explicit approval.
 
