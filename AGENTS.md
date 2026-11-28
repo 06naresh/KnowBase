@@ -1033,6 +1033,71 @@ Do not mark work complete merely because:
 
 Completion requires the appropriate verification.
 
+## Progress Tracker Preservation and Incremental Updates (MANDATORY)
+
+The root `progress-tracker.md` is the project's central, persistent progress record. It contains project decisions, completed work, pending tasks, implementation status, testing results, known issues, and context that other AI agents rely on.
+
+**Agents MUST preserve the existing contents of this file.**
+
+### 1. Never replace the entire file
+
+- NEVER recreate or rewrite the entire `progress-tracker.md` when recording progress.
+- NEVER delete existing sections, completed task records, decisions, historical notes, known issues, or context simply to make the file shorter or cleaner.
+- NEVER truncate the file and write only the latest agent's progress.
+- NEVER replace existing project context with a summary of the current task.
+- NEVER assume that information is outdated or unnecessary without explicit approval.
+
+### 2. Update incrementally
+
+When updating `progress-tracker.md`:
+
+1. Read the entire existing file before making changes.
+2. Identify the exact section relevant to the current task.
+3. Update only the relevant status, details, or progress entries.
+4. Add newly discovered information to the appropriate existing section.
+5. If no suitable section exists, append a new clearly named section without disturbing existing content.
+6. Preserve all unrelated content exactly as it is.
+7. Verify the final file contains all previously existing sections and information, along with the new updates.
+
+### 3. Preserve context for other agents
+
+The progress tracker is shared context across multiple agents and development sessions.
+
+Every agent must ensure that its updates help the next agent understand:
+
+- What has already been completed.
+- What is currently being implemented.
+- What remains pending.
+- Which technical decisions have been approved.
+- Which files have been modified.
+- Which tests have been executed and their results.
+- What errors, blockers, or unresolved issues remain.
+- What the next agent should work on.
+
+Do not remove useful context merely because it was created by another agent.
+
+### 4. Handle outdated or incorrect information carefully
+
+If an existing entry becomes outdated:
+
+- Update the specific entry instead of deleting its entire section.
+- Preserve important historical decisions when they explain why the architecture or implementation changed.
+- Clearly distinguish current decisions from superseded decisions.
+- Do not silently change approved project requirements.
+
+If an entry appears incorrect or contradictory, investigate it and document the correction. Seek approval before removing important project history.
+
+### 5. Verify before finishing
+
+After every progress-tracker update:
+
+- Confirm that the file was not unintentionally overwritten.
+- Confirm that all unrelated sections remain intact.
+- Confirm that new progress is recorded in the correct location.
+- Confirm that another agent can understand the current project state without relying on the previous agent's conversation.
+
+**STRICT RULE: Treat `progress-tracker.md` as a shared project record that must be maintained incrementally, not as a temporary report that can be regenerated. If an update cannot be performed safely without risking existing content, stop and request approval instead of overwriting the file.**
+
 ---
 
 ## 23. Error and Blocker Handling
