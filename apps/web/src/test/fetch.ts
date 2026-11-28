@@ -49,6 +49,14 @@ export const customerUser: UserData = {
   role: "CUSTOMER",
 };
 
+export const agentUser: UserData = {
+  id: "22222222-2222-4222-8222-222222222222",
+  first_name: "Grace",
+  last_name: "Hopper",
+  email: "grace@example.com",
+  role: "AGENT",
+};
+
 export function installAuthenticatedFetchMock(
   handler: (url: string, init: RequestInit) => Response | Promise<Response>,
   user: UserData = customerUser,

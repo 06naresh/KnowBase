@@ -1,10 +1,15 @@
 import { apiClient } from "@/services/api-client";
 import type {
+  AssignmentListResponse,
+  AssignmentResponse,
+  InternalNoteListResponse,
+  InternalNoteResponse,
   PublicMessageListResponse,
   PublicMessageResponse,
   TicketCategoryListResponse,
   TicketCreatedResponse,
   TicketDetailData,
+  TicketHistoryResponse,
   TicketListResponse,
   TicketPriority,
   TicketResponse,
@@ -18,6 +23,7 @@ export interface TicketQuery {
   status?: TicketStatus | "";
   priority?: TicketPriority | "";
   categoryId?: string;
+  assignedTo?: string;
   sortBy?: "created_at" | "updated_at" | "ticket_number" | "status" | "priority";
   sortOrder?: "asc" | "desc";
 }
@@ -31,6 +37,16 @@ export interface CreateTicketInput {
 
 export interface ReopenTicketInput {
   reason?: string;
+}
+
+export interface ChangeTicketStatusInput {
+  status: TicketStatus;
+  reason?: string;
+}
+
+export interface AssignTicketInput {
+  assigned_to: string;
+  assignment_note?: string;
 }
 
 function buildTicketQuery(query: TicketQuery): string {
@@ -49,6 +65,9 @@ function buildTicketQuery(query: TicketQuery): string {
   }
   if (query.categoryId) {
     params.set("category_id", query.categoryId);
+  }
+  if (query.assignedTo) {
+    params.set("assigned_to", query.assignedTo);
   }
   if (query.sortBy) {
     params.set("sort_by", query.sortBy);
@@ -94,6 +113,28 @@ export const ticketsApi = {
     );
   },
 
+  changeStatus(
+    ticketId: string,
+    input: ChangeTicketStatusInput,
+  ): Promise<TicketResponse> {
+    return apiClient.request<TicketResponse>(
+      `/tickets/${ticketId}/status`,
+      { method: "PATCH", body: JSON.stringify(input) },
+      { authenticated: true },
+    );
+  },
+
+  changePriority(
+    ticketId: string,
+    priority: TicketPriority,
+  ): Promise<TicketResponse> {
+    return apiClient.request<TicketResponse>(
+      `/tickets/${ticketId}/priority`,
+      { method: "PATCH", body: JSON.stringify({ priority }) },
+      { authenticated: true },
+    );
+  },
+
   listMessages(ticketId: string): Promise<PublicMessageListResponse> {
     return apiClient.request<PublicMessageListResponse>(
       `/tickets/${ticketId}/messages`,
@@ -106,6 +147,68 @@ export const ticketsApi = {
     return apiClient.request<PublicMessageResponse>(
       `/tickets/${ticketId}/messages`,
       { method: "POST", body: JSON.stringify({ message }) },
+      { authenticated: true },
+    );
+  },
+
+  listInternalNotes(ticketId: string): Promise<InternalNoteListResponse> {
+    return apiClient.request<InternalNoteListResponse>(
+      `/tickets/${ticketId}/internal-notes`,
+      {},
+      { authenticated: true },
+    );
+  },
+
+  addInternalNote(
+    ticketId: string,
+    note: string,
+  ): Promise<InternalNoteResponse> {
+    return apiClient.request<InternalNoteResponse>(
+      `/tickets/${ticketId}/internal-notes`,
+      { method: "POST", body: JSON.stringify({ note }) },
+      { authenticated: true },
+    );
+  },
+
+  listAssignments(ticketId: string): Promise<AssignmentListResponse> {
+    return apiClient.request<AssignmentListResponse>(
+      `/tickets/${ticketId}/assignments`,
+      {},
+      { authenticated: true },
+    );
+  },
+
+  assignTicket(
+    ticketId: string,
+    input: AssignTicketInput,
+  ): Promise<AssignmentResponse> {
+    return apiClient.request<AssignmentResponse>(
+      `/tickets/${ticketId}/assignments`,
+      { method: "POST", body: JSON.stringify(input) },
+      { authenticated: true },
+    );
+  },
+
+  unassignTicket(ticketId: string): Promise<AssignmentResponse> {
+    return apiClient.request<AssignmentResponse>(
+      `/tickets/${ticketId}/assignments/current`,
+      { method: "DELETE" },
+      { authenticated: true },
+    );
+  },
+
+  acceptTicket(ticketId: string): Promise<AssignmentResponse> {
+    return apiClient.request<AssignmentResponse>(
+      `/tickets/${ticketId}/assignments/accept`,
+      { method: "POST", body: JSON.stringify({}) },
+      { authenticated: true },
+    );
+  },
+
+  getHistory(ticketId: string): Promise<TicketHistoryResponse> {
+    return apiClient.request<TicketHistoryResponse>(
+      `/tickets/${ticketId}/history`,
+      {},
       { authenticated: true },
     );
   },

@@ -180,6 +180,7 @@ export interface TicketData {
   priority: TicketPriority;
   category: TicketCategoryBrief | null;
   customer: TicketCustomerBrief;
+  current_assignment?: TicketAssignmentSummary | null;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
@@ -239,6 +240,64 @@ export interface PublicMessageListResponse {
 
 export interface PublicMessageResponse {
   data: PublicMessageData;
+  message: string;
+}
+
+export interface InternalNoteData {
+  id: string;
+  author_id: string;
+  author_name: string;
+  note: string;
+  created_at: string;
+}
+
+export interface InternalNoteListResponse {
+  data: InternalNoteData[];
+  message: string;
+}
+
+export interface InternalNoteResponse {
+  data: InternalNoteData;
+  message: string;
+}
+
+export interface TicketStatusHistoryData {
+  id: string;
+  old_status: TicketStatus | null;
+  new_status: TicketStatus;
+  changed_by: string;
+  change_reason: string | null;
+  created_at: string;
+}
+
+export interface TicketFieldChangeData {
+  id: string;
+  field: string;
+  old_value: string | null;
+  new_value: string;
+  changed_by: string;
+  change_reason: string | null;
+  created_at: string;
+}
+
+export interface TicketHistoryData {
+  status_changes: TicketStatusHistoryData[];
+  assignment_changes: TicketAssignmentSummary[];
+  priority_changes: TicketFieldChangeData[];
+}
+
+export interface TicketHistoryResponse {
+  data: TicketHistoryData;
+  message: string;
+}
+
+export interface AssignmentListResponse {
+  data: TicketAssignmentSummary[];
+  message: string;
+}
+
+export interface AssignmentResponse {
+  data: TicketAssignmentSummary;
   message: string;
 }
 

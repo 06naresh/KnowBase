@@ -1,8 +1,13 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
+import { AgentLayout } from "@/layouts/AgentLayout";
 import { CustomerLayout } from "@/layouts/CustomerLayout";
 import { PublicLayout } from "@/layouts/PublicLayout";
 import { ArticlePage } from "@/pages/ArticlePage";
+import { AgentDashboardPage } from "@/pages/agent/AgentDashboardPage";
+import { AgentNotificationsPage } from "@/pages/agent/AgentNotificationsPage";
+import { AgentTicketListPage } from "@/pages/agent/AgentTicketListPage";
+import { AgentTicketWorkspacePage } from "@/pages/agent/AgentTicketWorkspacePage";
 import { CustomerDashboardPage } from "@/pages/customer/CustomerDashboardPage";
 import { FaqPage } from "@/pages/FaqPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
@@ -17,6 +22,7 @@ import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { TicketCreatePage } from "@/pages/customer/TicketCreatePage";
 import { TicketDetailPage } from "@/pages/customer/TicketDetailPage";
 import { TicketListPage } from "@/pages/customer/TicketListPage";
+import { RequireAgent } from "@/routes/require-agent";
 import { RequireCustomer } from "@/routes/require-customer";
 
 export default function App() {
@@ -43,6 +49,15 @@ export default function App() {
             <Route path="tickets/:ticketId" element={<TicketDetailPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+          </Route>
+        </Route>
+
+        <Route path="/agent" element={<RequireAgent />}>
+          <Route element={<AgentLayout />}>
+            <Route path="dashboard" element={<AgentDashboardPage />} />
+            <Route path="tickets" element={<AgentTicketListPage />} />
+            <Route path="tickets/:ticketId" element={<AgentTicketWorkspacePage />} />
+            <Route path="notifications" element={<AgentNotificationsPage />} />
           </Route>
         </Route>
       </Routes>

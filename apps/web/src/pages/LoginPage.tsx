@@ -33,10 +33,13 @@ export function LoginPage() {
       const currentUser = await login(values);
       const next = searchParams.get("next");
       const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : null;
-      navigate(
-        safeNext ??
-          (currentUser.role === "CUSTOMER" ? "/customer/dashboard" : "/"),
-      );
+      const defaultDestination =
+        currentUser.role === "CUSTOMER"
+          ? "/customer/dashboard"
+          : currentUser.role === "AGENT"
+            ? "/agent/dashboard"
+            : "/";
+      navigate(safeNext ?? defaultDestination);
     } catch (error) {
       setError("root", {
         message: getApiErrorMessage(error, "Unable to sign in."),

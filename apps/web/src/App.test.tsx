@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
 import App from "@/App";
 import {
+  agentUser,
   customerUser,
   errorBody,
   installAuthenticatedFetchMock,
@@ -147,5 +148,56 @@ describe("public application", () => {
         name: /Find answers and get back to what matters/i,
       }),
     ).toBeInTheDocument();
+  });
+
+  it("renders the agent dashboard for an authenticated agent", async () => {
+    window.history.pushState({}, "", "/agent/dashboard");
+    installAuthenticatedFetchMock(
+      (url) => {
+        if (url.includes("/tickets")) {
+          return mockFetchResponse({
+            data: [],
+            pagination: { page: 1, page_size: 100, total_items: 0, total_pages: 0 },
+          });
+        }
+        return mockFetchResponse({ data: [] });
+      },
+      agentUser,
+    );
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(
+      await screen.findByRole("heading", { name: "Agent dashboard" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Agent navigation" }),
+    ).toBeInTheDocument();
+  });
+
+  it("redirects non-agent users away from the agent portal", async () => {
+    window.history.pushState({}, "", "/agent/tickets");
+    installAuthenticatedFetchMock(() => mockFetchResponse({ data: [] }));
+
+    await act(async () => {
+      render(
+        <Providers>
+          <App />
+        </Providers>,
+      );
+    });
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /Find answers and get back to what matters/i,
+      }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
   });
 });
