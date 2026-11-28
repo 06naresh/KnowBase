@@ -4,9 +4,9 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phase 6 complete — attachment management ready (uncommitted)
-**Development status:** Phases 0–6 completed; later phases require explicit approval
-**Last updated:** 2026-11-28
+**Status:** Phase 7 complete — knowledge base and FAQ backend verified (uncommitted)
+**Development status:** Phases 0–7 completed on the backend; later phases require explicit approval
+**Last updated:** 2026-11-29
 
 ---
 
@@ -47,16 +47,17 @@ This tracker records progress. It does not independently authorize implementatio
 | Attachment storage | Approved | Neon PostgreSQL BYTEA for MVP; Phase 6 adapter, validation, and authorized upload/download implemented |
 | Deployment strategy | Approved | Separate Vercel frontend and backend projects |
 | Authentication design | Approved | JWT-based authentication; Phase 3 registration, login, tokens, sessions, logout, and password reset implemented |
-| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 RBAC and self/administrator checks, Phase 5 ticket ownership/queue/assignment checks, and Phase 6 attachment ownership/queue checks implemented |
+| Authorization design | Approved | CUSTOMER, AGENT, ADMIN roles; Phase 4 RBAC and self/administrator checks, Phase 5 ticket ownership/queue/assignment checks, Phase 6 attachment ownership/queue checks, and Phase 7 content-management permission checks implemented |
 | Administrator account management | Approved | Phase 4 admin-only creation, listing, updates, lifecycle, role changes, and audit logging implemented |
 | Ticket workflow | Approved | Phase 5 ticket creation, retrieval, lifecycle, public messages, internal notes, assignments, and history implemented |
 | Attachment workflow | Approved | Phase 6 upload, metadata listing, authorized download, deletion, validation, auditing, and storage abstraction implemented |
+| Knowledge base and FAQ workflow | Approved | Phase 7 public published-content APIs, administrative content management, sanitization, visibility enforcement, related articles, and audit records implemented |
 | Planning documentation | Completed | All nine documents reviewed for consistency in Phase 0 |
 | Development environment | Completed | Phase 1 repository, servers, and automated tests verified |
-| Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified |
-| Backend implementation | In progress | Phases 3–6 complete: foundation/auth, RBAC/user management, ticket workflow, and attachments; later API work pending |
+| Database implementation | Completed | Phase 2 schema plus Phase 3 password-reset-token migration verified; Phase 7 reused existing KB/FAQ tables |
+| Backend implementation | In progress | Phases 3–7 complete: foundation/auth, RBAC/user management, ticket workflow, attachments, and knowledge base/FAQ; later API work pending |
 | Frontend implementation | Not started | Requires implementation approval |
-| Automated testing | In progress | Backend suite: 68 passed; E2E and later-phase tests pending |
+| Automated testing | In progress | Backend suite: 76 passed; E2E and later-phase tests pending |
 | Deployment | Not started | Requires implementation approval |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
@@ -221,7 +222,7 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 6 | Ticket management (approved Phase 5) | Completed |
 | 7 | Ticket messages and internal notes (included in approved Phase 5 scope) | Completed |
 | 8 | Attachment handling (approved Phase 6) | Completed |
-| 9 | Knowledge base and FAQ | Not started |
+| 9 | Knowledge base and FAQ | Completed |
 | 10 | Admin dashboard and administration features | Not started |
 | 11 | Frontend integration and user workflows | Not started |
 | 12 | Notifications and supporting functionality | Not started |
@@ -337,17 +338,27 @@ Use this section to monitor individual features.
 
 | Feature | Status |
 |---|---|
-| Knowledge categories | Not started |
-| Article creation | Not started |
-| Article editing | Not started |
-| Article publication | Not started |
-| Article unpublishing | Not started |
-| Article search | Not started |
-| Article visibility rules | Not started |
-| FAQ creation | Not started |
-| FAQ editing | Not started |
-| FAQ publication | Not started |
-| FAQ search and filtering | Not started |
+| Knowledge categories | Completed |
+| Knowledge category activation and deactivation | Completed |
+| Article creation | Completed |
+| Article editing | Completed |
+| Article publication | Completed |
+| Article unpublishing | Completed |
+| Article archiving | Completed |
+| Article search, filtering, and pagination | Completed |
+| Related articles | Completed |
+| Article visibility rules | Completed |
+| Tag management | Completed |
+| FAQ categories | Completed |
+| FAQ creation | Completed |
+| FAQ editing | Completed |
+| FAQ ordering | Completed |
+| FAQ publication | Completed |
+| FAQ unpublishing | Completed |
+| FAQ search and filtering | Completed |
+| FAQ visibility rules | Completed |
+| Sanitized rich HTML | Completed |
+| Content-management audit logging | Completed |
 
 ### 6.7 Admin dashboard
 
@@ -387,11 +398,11 @@ Testing must be recorded based on actual execution.
 
 | Testing category | Status | Evidence |
 |---|---|---|
-| Backend unit tests | Completed | Phase 6 full backend suite: 68 passed on 2026-11-28 |
-| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, and Phase 6 attachment endpoints tested with Pytest/HTTPX |
+| Backend unit tests | Completed | Phase 7 full backend suite: 76 passed on 2026-11-29 |
+| Backend API integration tests | Completed | Phase 3 auth, Phase 4 user/RBAC, Phase 5 ticket endpoints, Phase 6 attachment endpoints, and Phase 7 knowledge/FAQ endpoints tested with Pytest/HTTPX |
 | Database integrity tests | Completed | Phase 2 schema/constraints plus Phase 3 password-reset-token migration verified |
 | Authentication tests | Completed | Phase 3 auth suite: 18 endpoint/security tests passed |
-| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, and Phase 6 attachment ownership/queue tests passed |
+| Authorization tests | Completed | Phase 4 RBAC, Phase 5 ticket ownership/queue/assignment, Phase 6 attachment ownership/queue, and Phase 7 content-management denial tests passed |
 | Ticket ownership tests | Completed | Phase 5 customer-ownership and cross-customer denial tests passed |
 | Ticket lifecycle tests | Completed | Phase 5 status transition, reopen-policy, priority, and history tests passed |
 | Assignment history tests | Completed | Phase 5 accept, assign, reassign, unassign, and preserved-history tests passed |
@@ -401,7 +412,8 @@ Testing must be recorded based on actual execution.
 | Attachment concurrency tests | Completed | Phase 6 four-worker test confirmed only three attachments are stored and the fourth upload is rejected |
 | Account lifecycle tests | Completed | Phase 4 activation, deactivation, soft delete, restore, revocation, and audit tests passed |
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
-| Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, and Phase 6 attachment upload/delete events verified |
+| KB/FAQ visibility and sanitization tests | Completed | Phase 7 tests cover published-only public reads, administrative authorization, allowlist HTML sanitization, duplicate slugs, search/filtering/pagination, related articles, publication changes, and audit records |
+| Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, and Phase 7 content-management events verified |
 | Frontend component tests | Not started | Pending |
 | Customer E2E tests | Not started | Pending |
 | Agent E2E tests | Not started | Pending |
@@ -445,12 +457,14 @@ Security is a release requirement, not an optional enhancement.
 | CORS restrictions | Completed |
 | CSRF protection | Completed |
 | Input validation | Completed |
-| SQL injection protection | Not started |
-| XSS protection | Not started |
+| SQL injection protection | Partial — SQLAlchemy parameterized queries are used by implemented backend query paths; dedicated negative security review remains pending |
+| XSS protection | Partial — Phase 7 sanitizes KB/FAQ rich HTML with an allowlist; frontend safe-rendering verification and global output-encoding review remain pending |
+| Published-content enforcement | Completed | Phase 7 public KB/FAQ endpoints apply published/active visibility in backend queries and detail checks |
+| Content-management authorization | Completed | Phase 7 management endpoints require `knowledge.manage` or `faq.manage`; customer and agent denial tests pass |
 | Rate limiting | Not started |
 | Secure response headers | Partial — Phase 6 attachment downloads set `X-Content-Type-Options: nosniff` and safe `Content-Disposition`; global headers remain pending |
 | Secret management | Completed |
-| Audit logging | Completed |
+| Audit logging | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, and Phase 7 content-management events verified |
 | Last-active-admin protection | Completed |
 | Account lifecycle session revocation | Completed |
 | Production HTTPS and cookie configuration | Not started |
@@ -477,6 +491,7 @@ Critical security requirements must be verified with negative tests and direct A
 | Verify account lifecycle constraints | Completed |
 | Verify attachment BYTEA storage | Completed |
 | Run database integration tests | Completed |
+| Verify KB/FAQ schema usage | Completed | Phase 7 reused the existing Phase 2 category, article, tag, and FAQ tables; no migration was required |
 | Configure Neon production database | Not started |
 | Validate production migrations | Not started |
 
@@ -694,7 +709,7 @@ Do not resolve contradictions by silently ignoring one of the documents.
 
 ## 17. Current Next Steps
 
-Phase 6 is complete. The next action is explicit project-owner approval to begin Phase 7 (knowledge base and FAQ).
+Phase 7 is complete on the backend. The next actions are authorization to commit Phase 7, if desired, and explicit project-owner approval to begin Phase 8 (frontend public website and authentication).
 
 | Order | Task | Status |
 |---:|---|---|
@@ -703,7 +718,7 @@ Phase 6 is complete. The next action is explicit project-owner approval to begin
 | 3 | Confirm planning-document approval | Completed |
 | 4 | Obtain explicit Phase 0 approval | Completed |
 | 5 | Obtain explicit Phase 1 implementation approval | Completed |
-| 6 | Begin approved development phases | Completed for Phases 1–6 |
+| 6 | Begin approved development phases | Completed for Phases 1–7 |
 | 7 | Obtain explicit Phase 2 implementation approval | Completed |
 | 8 | Implement approved Phase 2 scope | Completed |
 | 9 | Obtain explicit Phase 3 implementation approval | Completed |
@@ -714,10 +729,12 @@ Phase 6 is complete. The next action is explicit project-owner approval to begin
 | 14 | Implement approved Phase 5 scope | Completed |
 | 15 | Obtain explicit Phase 6 implementation approval | Completed |
 | 16 | Implement approved Phase 6 scope | Completed |
-| 17 | Obtain explicit Phase 7 implementation approval | Pending |
-| 18 | Implement approved Phase 7 scope | Pending |
+| 17 | Obtain explicit Phase 7 implementation approval | Completed |
+| 18 | Implement approved Phase 7 scope | Completed |
+| 19 | Commit verified Phase 7 changes, if authorized | Pending |
+| 20 | Obtain explicit Phase 8 implementation approval | Pending |
 
-No application source-code changes, database migrations, dependency installations, or deployments are authorized by this tracker without explicit project-owner approval.
+Phase 7 source, test, and dependency changes were made only after explicit project-owner approval. Any later phase still requires explicit approval; no push, merge, or deployment has been authorized or performed.
 
 ---
 
@@ -1070,7 +1087,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 ### Next Steps
 1. Record only the Phase 5 scope and results in this section.
 2. Implement approved Phase 6 attachment management in section 25.
-3. Obtain explicit approval before beginning Phase 7.
+3. Phase 7 was explicitly approved and is recorded in section 26.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -1079,7 +1096,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Phase 5: Explicitly approved by the project owner, implemented, verified, and committed as `20dcaaf`.
-- Phase 6: Explicitly approved by the project owner, implemented, verified, and recorded in section 25; Phase 6 changes remain uncommitted pending authorization.
+- Phase 6: Explicitly approved by the project owner, implemented, verified, committed as `dfd326f`, and recorded in section 25.
 
 ---
 
@@ -1116,7 +1133,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### In Progress
 - [ ] None. Approved Phase 6 deliverables are complete and verified.
-- [ ] Phase 6 changes remain uncommitted pending project-owner authorization.
+- [x] Phase 6 changes were committed as `dfd326f` (`Add Phase 6 attachment management`) at the project owner's request.
 - [ ] Frontend attachment UI, E2E workflows, global secure-response headers, and rate limiting remain outside the approved backend scope.
 
 ### Tests Executed
@@ -1140,14 +1157,13 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: No new migration was required because the approved Phase 2 schema already contains `ticket_attachments`.
 
 ### Decisions Required
-- Decision: Explicit approval to commit the Phase 6 changes, if the project owner wants them committed.
-- Decision: Explicit approval to begin Phase 7 — knowledge base and FAQ.
-- Reason: Phase 7 is outside the approved Phase 6 scope.
+- Decision: None for Phase 6; the project owner authorized and requested the commit.
+- Reason: Phase 7 was outside the approved Phase 6 scope but was explicitly approved after the Phase 6 commit.
 
 ### Next Steps
-1. Commit the Phase 6 changes only if authorized by the project owner.
-2. Obtain explicit Phase 7 implementation approval.
-3. After approval, implement only the knowledge base and FAQ scope defined in `docs/development-phases.md`.
+1. Record the verified Phase 6 commit hash.
+2. Implement only the knowledge base and FAQ scope defined in `docs/development-phases.md` after explicit approval.
+3. Update this tracker with verified Phase 7 results.
 
 ### Documentation Updated
 - File: `progress-tracker.md`
@@ -1155,6 +1171,87 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - No planning document was rewritten. No new migration was added because Phase 6 used the `ticket_attachments` table already present in the approved Phase 2 schema.
 
 ### Approval Status
-- Phase 6: Explicitly approved by the project owner, implemented, verified, and recorded in section 25; changes remain uncommitted pending authorization.
-- Phase 7: Pending explicit approval.
+- Phase 6: Explicitly approved by the project owner, implemented, verified, committed as `dfd326f`, and recorded in section 25.
+- Phase 7: Explicitly approved by the project owner; implemented, verified, and recorded in section 26; changes remain uncommitted pending authorization.
+
+---
+
+## 26. Phase 7 Completion Record — 2026-11-29
+
+### Completed
+- [x] Committed the verified Phase 6 work as `dfd326f` (`Add Phase 6 attachment management`) without pushing or deploying.
+- [x] Added and pinned `bleach==6.4.0` and its `webencodings==0.6.1` dependency in `apps/api/pyproject.toml` and `apps/api/requirements.lock.txt`.
+- [x] Implemented allowlist HTML sanitization for article and FAQ rich text and plain-text cleanup for titles, summaries, questions, category names, descriptions, and tags.
+- [x] Implemented knowledge schemas, repositories, services, and endpoints for categories, tags, articles, publication, archiving, search, filtering, pagination, and related articles.
+- [x] Implemented FAQ schemas, repositories, services, and endpoints for categories, FAQs, ordering, publication, search, filtering, and pagination.
+- [x] Registered `/api/v1/knowledge` and `/api/v1/faqs` routers in the versioned API router; app import reports 67 routes.
+- [x] Enforced anonymous public access to published articles, active categories, and published FAQs only; drafts, archived articles, unpublished FAQs, and inactive categories are hidden by backend queries and detail checks.
+- [x] Required `knowledge.manage` and `faq.manage` permissions for administrative content operations and denied customer/agent management attempts in tests.
+- [x] Derived article authors from the authenticated user, generated collision-safe slugs, validated category references, and protected assigned tags from deletion.
+- [x] Recorded safe administrative audit events for category, tag, article, and FAQ creation, update, publication, unpublication, archiving, deactivation, and deletion without logging content bodies or secrets.
+- [x] Added 8 Phase 7 integration tests covering public visibility, search/filtering/pagination, related articles, publication changes, unpublishing, archiving, sanitization, duplicate slugs, strict request validation, category/tag management, FAQ ordering, authorization denials, deletion, and audit records.
+
+### Implementation Decisions
+- Decision: Phase 7 reused the existing `knowledge_categories`, `knowledge_articles`, `knowledge_tags`, `article_tags`, `faq_categories`, and `faqs` tables.
+- Reason: The approved Phase 2 schema already contains all required tables and indexes, so no new migration was justified.
+- Decision: Public reads are anonymous and administrative writes use the already-seeded `knowledge.manage` and `faq.manage` permissions.
+- Reason: `knowledge.view` and `faq.view` are documented but not seeded; adding or remapping permissions would expand the approved RBAC scope.
+- Decision: Article unpublishing uses `PATCH /articles/{article_id}` with `status: DRAFT`, and FAQ unpublishing uses `PATCH /faqs/{faq_id}` with `is_published: false`.
+- Reason: The approved API contract does not define separate unpublish endpoints.
+- Decision: Related articles are derived from shared category or tag matches and included in public article detail responses.
+- Reason: The approved schema has no dedicated related-article relation table.
+- Decision: Knowledge and FAQ categories are deactivated through their DELETE endpoints rather than hard-deleted; tags can be deleted only when unassigned.
+- Reason: Existing content references and historical continuity remain valid while management can still remove obsolete navigation options.
+- Decision: Article and FAQ deletion hard-deletes the content row but retains a safe audit record.
+- Reason: The approved contract permits deletion under the retention policy, and the schema has no archive/soft-delete field for these content records.
+- Decision: Rich HTML is sanitized with a backend allowlist and dangerous `<script>`/`<style>` blocks are removed before sanitization.
+- Reason: `docs/security-design.md` requires XSS protection and safe handling of managed content; frontend rendering remains a later phase.
+
+### In Progress
+- [ ] None. Approved Phase 7 backend deliverables are complete and verified.
+- [ ] Phase 7 changes remain uncommitted pending project-owner authorization.
+- [ ] Frontend rendering, component tests, and E2E content workflows remain outside the approved Phase 7 backend scope.
+
+### Tests Executed
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/test_faq_api.py apps/api/tests/test_knowledge_api.py` from the repository root after test-setup corrections — 8 passed, 0 failed, 0 skipped, 1 warning in 9.07s.
+- `& ./apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests` from the repository root — 76 passed, 0 failed, 0 skipped, 1 warning in 63.89s on the final verification run.
+- `& ./apps/api/.venv/Scripts/python.exe -m compileall -q apps/api/app apps/api/tests` from the repository root — succeeded.
+- `& ./.venv/Scripts/python.exe -c "from app.main import app; print('routes=', len(app.routes))"` from `apps/api` — succeeded; reported `routes= 67` after Phase 7 routers were included.
+- `& ./.venv/Scripts/python.exe -m alembic check` from `apps/api` — `No new upgrade operations detected.`
+- `& ./apps/api/.venv/Scripts/python.exe -m pip freeze | Select-String -Pattern '^(bleach|webencodings)==' — confirmed `bleach==6.4.0` and `webencodings==0.6.1`.
+- `git diff --check` — no whitespace errors; Git reported only existing LF-to-CRLF working-copy warnings.
+- Credential-pattern scan over `apps/api/app`, `apps/api/tests`, and `apps/api/pyproject.toml` — no private keys, database passwords, tokens, or production secrets found.
+- Test coverage included published-only article/FAQ listing and detail retrieval, draft/archived/unpublished hiding, active-category filtering, search by title/summary/content/question/answer, tag and featured filters, pagination, related articles, publication and archive actions, unpublishing, duplicate slugs, script/style/unsafe-link sanitization, strict extra-field rejection, invalid status/ordering validation, category and tag management, FAQ ordering, customer/agent denial, administrator deletion, and audit events.
+
+### Issues
+- Issue: KB-008 phase-label alignment remains open; implementation followed the authoritative `docs/development-phases.md` Phase 7 scope.
+- Issue: Pytest reports one non-blocking upstream Starlette/AnyIO deprecation warning.
+- Issue: Playwright browser binaries and E2E specs were not part of Phase 7; no E2E test was executed.
+- Issue: No frontend changes were made in Phase 7.
+- Issue: Global secure-response headers, rate limiting, dedicated SQL-injection negative review, and frontend safe-rendering verification remain pending outside the backend content scope.
+- Issue: No new migration was required because the approved Phase 2 schema already contains all KB/FAQ tables.
+- Issue: Ruff was not installed in the API virtual environment, so no configured lint command was run.
+- Issue: Phase 7 source, test, and dependency changes remain uncommitted pending project-owner authorization.
+
+### Decisions Required
+- Decision: Authorization to commit the verified Phase 7 changes, if desired.
+- Decision: Explicit approval to begin Phase 8 — frontend public website and authentication.
+- Reason: Phase 8 is outside the approved Phase 7 backend scope.
+
+### Next Steps
+1. Commit the Phase 7 changes only if authorized by the project owner.
+2. Obtain explicit Phase 8 implementation approval.
+3. Implement only the frontend public website and authentication scope defined in `docs/development-phases.md`.
+4. Verify safe frontend rendering of sanitized KB/FAQ content during the frontend phase.
+
+### Documentation Updated
+- File: `progress-tracker.md`
+- Changes: Incremental Phase 7 status updates across project, phase, feature, testing, security, database, and next-step sections; Phase 6 commit-hash correction; and this completion record.
+- Files: `apps/api/pyproject.toml`, `apps/api/requirements.lock.txt`
+- Changes: Pinned `bleach==6.4.0` and `webencodings==0.6.1`.
+- No planning document was rewritten and no database migration was added.
+
+### Approval Status
+- Phase 7: Explicitly approved by the project owner, implemented, verified, and recorded here; changes remain uncommitted pending authorization.
+- Phase 8: Pending explicit approval.
 
