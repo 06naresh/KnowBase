@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI workflow added locally and awaiting commit/push
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
@@ -2221,4 +2221,63 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Phase 14 local deployment preparation: Implemented, fully verified, committed as `243a0d8`, and pushed on 2026-11-29.
 - Commit/push: Completed under explicit owner authorization; `b4868b9` and `243a0d8` reached `origin/main`.
 - Live deployment: Not performed; remains with the project owner.
+
+---
+
+## 38. GitHub Actions CI Pipeline — 2026-11-29
+
+### Feature Scope
+- Added `.github/workflows/ci.yml` to run automated checks on every push, pull request, and manual dispatch.
+- The workflow contains three independent jobs: backend, frontend, and end-to-end checks.
+- No production credentials, Neon URLs, or deployment actions were added. CI uses a disposable PostgreSQL service and a generated ephemeral RSA key.
+- Source code, API contracts, database schema, and approved deployment configuration were not changed.
+
+### Files Created
+- `.github/workflows/ci.yml`.
+
+### Files Modified
+- `README.md`: Added a concise continuous-integration section describing triggers, checks, and the absence of production credentials.
+- `progress-tracker.md`: Added this incremental CI record.
+
+### Pipeline Details
+- Backend job: Python 3.12 from `apps/api/.python-version`, dependencies from `apps/api/pyproject.toml`, PostgreSQL 16 service, separate `knowbase` and `knowbase_test` databases, Alembic upgrade, and `python -m pytest`.
+- Frontend job: Node.js 22, `npm ci` from `apps/web/package-lock.json`, TypeScript check, Vitest suite, and production Vite build.
+- E2E job: Node.js 22, locked frontend and Playwright dependencies, Chromium with system dependencies, `npm run test:e2e`, and failure-only trace artifact upload.
+- Concurrency control cancels superseded runs for the same workflow and ref.
+- Job permissions are limited to `contents: read`.
+
+### Security Considerations
+- All database and JWT values used by CI are local, disposable, and generated at runtime.
+- CI never targets Neon or any production database.
+- No real secret is stored in the repository or workflow file.
+- The workflow does not deploy, create releases, or push changes.
+
+### Tests Executed
+- `python -c "import yaml, pathlib; ... yaml.safe_load(...)"` from `apps/api` — workflow YAML parsed successfully with three jobs: backend, frontend, and e2e.
+- GitHub-hosted execution has not yet run because the workflow and this tracker record are not committed or pushed.
+
+### Issues
+- Issue: The actual GitHub Actions run cannot be verified until the workflow is committed and pushed.
+- Issue: The E2E job downloads Chromium system dependencies on every run; this is intentional for reliability but increases setup time.
+- Issue: No production deployment or smoke test is performed by this pipeline.
+
+### Decisions Required
+- None for implementation. Explicit authorization is still required before committing or pushing this CI workflow.
+
+### Next Steps
+1. Review the workflow and documentation changes.
+2. Commit and push `.github/workflows/ci.yml`, `README.md`, and `progress-tracker.md` when authorized.
+3. Confirm the first GitHub Actions run on the pushed branch or pull request.
+4. Address any runner-specific failures from the first live CI execution.
+
+### Documentation Updated
+- File: `README.md`.
+- Changes: Added the continuous-integration workflow description and safety notes.
+- File: `progress-tracker.md`.
+- Changes: Added this CI record without removing existing project history.
+
+### Approval Status
+- CI workflow: Implemented and locally YAML-validated on 2026-11-29.
+- Commit/push: Not performed for this CI change; awaiting explicit authorization.
+- GitHub execution: Pending push and first live run.
 

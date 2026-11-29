@@ -1,0 +1,202 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VITE_API_BASE_URL: /api/v1
+  VITE_CSRF_COOKIE_NAME: knowbase_csrf
+
+jobs:
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: knowbase
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d knowbase"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ENVIRONMENT: local
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/knowbase
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/knowbase_test
+      CORS_ORIGINS: http://localhost:5173
+      JWT_ALGORITHM: RS256
+      JWT_ISSUER: knowbase-api
+      JWT_AUDIENCE: knowbase-web
+      ACCESS_TOKEN_EXPIRE_MINUTES: 15
+      REFRESH_TOKEN_EXPIRE_DAYS: 7
+      PASSWORD_RESET_EXPIRE_MINUTES: 30
+      PASSWORD_RESET_BASE_URL: http://localhost:5173/reset-password
+      REFRESH_COOKIE_NAME: knowbase_refresh
+      CSRF_COOKIE_NAME: knowbase_csrf
+      REFRESH_COOKIE_SECURE: false
+      REFRESH_COOKIE_SAMESITE: lax
+      RATE_LIMIT_ENABLED: true
+      RATE_LIMIT_LOGIN_ACCOUNT_PER_15M: 5
+      RATE_LIMIT_LOGIN_IP_PER_MINUTE: 60
+      RATE_LIMIT_PASSWORD_RESET_ACCOUNT_PER_HOUR: 3
+      RATE_LIMIT_PASSWORD_RESET_IP_PER_HOUR: 20
+      RATE_LIMIT_REFRESH_SESSION_PER_MINUTE: 10
+      RATE_LIMIT_TICKET_CREATE_USER_PER_HOUR: 5
+      RATE_LIMIT_SEARCH_IP_PER_MINUTE: 60
+      RATE_LIMIT_UPLOAD_USER_PER_HOUR: 10
+      SMTP_HOST: ""
+      SMTP_PORT: 587
+      SMTP_USERNAME: ""
+      SMTP_PASSWORD: ""
+      SMTP_FROM_EMAIL: no-reply@knowbase.local
+      SMTP_USE_TLS: true
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: apps/api/.python-version
+          cache: pip
+          cache-dependency-path: apps/api/pyproject.toml
+
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+
+      - name: Generate ephemeral JWT signing key
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/knowbase-jwt.pem"
+          {
+            echo "JWT_PRIVATE_KEY<<__KNOWBASE_JWT_PRIVATE_KEY__"
+            cat "$RUNNER_TEMP/knowbase-jwt.pem"
+            echo "__KNOWBASE_JWT_PRIVATE_KEY__"
+          } >> "$GITHUB_ENV"
+
+      - name: Create dedicated test database
+        working-directory: apps/api
+        run: |
+          python - <<'PY'
+          import psycopg
+
+          connection = psycopg.connect(
+              host="127.0.0.1",
+              port=5432,
+              dbname="knowbase",
+              user="postgres",
+              password="postgres",
+              autocommit=True,
+          )
+          with connection.cursor() as cursor:
+              cursor.execute(
+                  "SELECT 1 FROM pg_database WHERE datname = 'knowbase_test'"
+              )
+              if cursor.fetchone() is None:
+                  cursor.execute("CREATE DATABASE knowbase_test")
+          connection.close()
+          PY
+
+      - name: Apply database migrations
+        working-directory: apps/api
+        run: python -m alembic upgrade head
+
+      - name: Run backend tests
+        working-directory: apps/api
+        run: python -m pytest
+
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Type-check frontend
+        working-directory: apps/web
+        run: npm run typecheck
+
+      - name: Run frontend tests
+        working-directory: apps/web
+        run: npm test -- --run
+
+      - name: Build frontend
+        working-directory: apps/web
+        run: npm run build
+
+  e2e:
+    name: End-to-end checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tests/e2e/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Install E2E dependencies
+        working-directory: tests/e2e
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        working-directory: tests/e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: tests/e2e
+        run: npm run test:e2e
+
+      - name: Upload Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: tests/e2e/test-results
+          if-no-files-found: ignore

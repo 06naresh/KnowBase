@@ -58,6 +58,16 @@ npm test --prefix apps/web -- --run
 npm run typecheck --prefix apps/web
 ```
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push, pull request, and manual dispatch. It performs three independent checks:
+
+- Backend: disposable PostgreSQL service, Alembic migration check, and the full Pytest suite.
+- Frontend: TypeScript check, Vitest suite, and production Vite build.
+- E2E: Playwright Chromium workflow suite with mocked API responses.
+
+CI generates a temporary RSA key and uses only local test databases. No production credentials or Neon connection strings are used.
+
 ## Helper scripts
 
 - `scripts/setup-dev.ps1` — install backend and frontend dependencies.
