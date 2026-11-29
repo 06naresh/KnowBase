@@ -119,7 +119,7 @@ test("customer can sign in and reach the dashboard", async ({ page }) => {
 
   await page.goto("/login");
   await page.getByLabel("Email address").fill("ada@example.com");
-  await page.getByLabel("Password").fill("ExamplePassword123!");
+  await page.getByLabel("Password", { exact: true }).fill("ExamplePassword123!");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/customer\/dashboard$/);

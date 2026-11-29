@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { useAuth } from "@/features/auth/auth-provider";
 import { FormField } from "@/features/auth/form-field";
@@ -74,9 +75,8 @@ export function LoginPage() {
           htmlFor="login-password"
           error={errors.password?.message}
         >
-          <Input
+          <PasswordInput
             id="login-password"
-            type="password"
             autoComplete="current-password"
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? "login-password-error" : undefined}

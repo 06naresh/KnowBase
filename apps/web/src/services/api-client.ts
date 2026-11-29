@@ -1,8 +1,19 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+function requireEnvironmentValue(name: string, value: string | undefined): string {
+  if (!value) {
+    throw new Error(`${name} must be configured in the frontend environment`);
+  }
+  return value;
+}
 
-export const CSRF_COOKIE_NAME =
-  import.meta.env.VITE_CSRF_COOKIE_NAME ?? "knowbase_csrf";
+export const API_BASE_URL = requireEnvironmentValue(
+  "VITE_API_BASE_URL",
+  import.meta.env.VITE_API_BASE_URL,
+);
+
+export const CSRF_COOKIE_NAME = requireEnvironmentValue(
+  "VITE_CSRF_COOKIE_NAME",
+  import.meta.env.VITE_CSRF_COOKIE_NAME,
+);
 
 export interface ApiErrorDetail {
   field?: string;

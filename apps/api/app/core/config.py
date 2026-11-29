@@ -17,42 +17,34 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    environment: str = Field(default="local", alias="ENVIRONMENT")
-    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    environment: str = Field(..., alias="ENVIRONMENT")
+    log_level: str = Field(..., alias="LOG_LEVEL")
     database_url: str = Field(..., alias="DATABASE_URL")
-    test_database_url: str | None = Field(default=None, alias="TEST_DATABASE_URL")
-    cors_origins: str = Field(default="http://localhost:5173", alias="CORS_ORIGINS")
+    test_database_url: str | None = Field(..., alias="TEST_DATABASE_URL")
+    cors_origins: str = Field(..., alias="CORS_ORIGINS")
 
     jwt_private_key: str = Field(..., alias="JWT_PRIVATE_KEY")
-    jwt_algorithm: str = Field(default="RS256", alias="JWT_ALGORITHM")
-    jwt_issuer: str = Field(default="knowbase-api", alias="JWT_ISSUER")
-    jwt_audience: str = Field(default="knowbase-web", alias="JWT_AUDIENCE")
-    access_token_expire_minutes: int = Field(
-        default=15, alias="ACCESS_TOKEN_EXPIRE_MINUTES"
-    )
-    refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+    jwt_algorithm: str = Field(..., alias="JWT_ALGORITHM")
+    jwt_issuer: str = Field(..., alias="JWT_ISSUER")
+    jwt_audience: str = Field(..., alias="JWT_AUDIENCE")
+    access_token_expire_minutes: int = Field(..., alias="ACCESS_TOKEN_EXPIRE_MINUTES")
+    refresh_token_expire_days: int = Field(..., alias="REFRESH_TOKEN_EXPIRE_DAYS")
     password_reset_expire_minutes: int = Field(
-        default=30, alias="PASSWORD_RESET_EXPIRE_MINUTES"
+        ..., alias="PASSWORD_RESET_EXPIRE_MINUTES"
     )
-    password_reset_base_url: str = Field(
-        default="http://localhost:5173/reset-password", alias="PASSWORD_RESET_BASE_URL"
-    )
+    password_reset_base_url: str = Field(..., alias="PASSWORD_RESET_BASE_URL")
 
-    refresh_cookie_name: str = Field(
-        default="knowbase_refresh", alias="REFRESH_COOKIE_NAME"
-    )
-    csrf_cookie_name: str = Field(default="knowbase_csrf", alias="CSRF_COOKIE_NAME")
-    refresh_cookie_secure: bool = Field(default=False, alias="REFRESH_COOKIE_SECURE")
-    refresh_cookie_samesite: str = Field(default="lax", alias="REFRESH_COOKIE_SAMESITE")
+    refresh_cookie_name: str = Field(..., alias="REFRESH_COOKIE_NAME")
+    csrf_cookie_name: str = Field(..., alias="CSRF_COOKIE_NAME")
+    refresh_cookie_secure: bool = Field(..., alias="REFRESH_COOKIE_SECURE")
+    refresh_cookie_samesite: str = Field(..., alias="REFRESH_COOKIE_SAMESITE")
 
-    smtp_host: str | None = Field(default=None, alias="SMTP_HOST")
-    smtp_port: int = Field(default=587, alias="SMTP_PORT")
-    smtp_username: str | None = Field(default=None, alias="SMTP_USERNAME")
-    smtp_password: SecretStr | None = Field(default=None, alias="SMTP_PASSWORD")
-    smtp_from_email: str = Field(
-        default="no-reply@knowbase.local", alias="SMTP_FROM_EMAIL"
-    )
-    smtp_use_tls: bool = Field(default=True, alias="SMTP_USE_TLS")
+    smtp_host: str | None = Field(..., alias="SMTP_HOST")
+    smtp_port: int = Field(..., alias="SMTP_PORT")
+    smtp_username: str | None = Field(..., alias="SMTP_USERNAME")
+    smtp_password: SecretStr | None = Field(..., alias="SMTP_PASSWORD")
+    smtp_from_email: str = Field(..., alias="SMTP_FROM_EMAIL")
+    smtp_use_tls: bool = Field(..., alias="SMTP_USE_TLS")
 
     @field_validator("test_database_url")
     @classmethod
@@ -61,6 +53,21 @@ class Settings(BaseSettings):
         if value and "neon.tech" in value.lower():
             raise ValueError("TEST_DATABASE_URL must not point to a production database")
         return value
+
+    @field_validator("cors_origins")
+    @classmethod
+    def validate_cors_origins(cls, value: str) -> str:
+        """Require explicit, well-formed HTTP(S) origins."""
+        origins = [origin.strip() for origin in value.split(",") if origin.strip()]
+        if not origins:
+            raise ValueError("CORS_ORIGINS must contain at least one origin")
+        if any(
+            not origin.startswith(("http://", "https://"))
+            or any(character.isspace() for character in origin)
+            for origin in origins
+        ):
+            raise ValueError("CORS_ORIGINS must contain valid HTTP(S) origins")
+        return ",".join(origins)
 
     @field_validator("jwt_private_key")
     @classmethod

@@ -256,7 +256,7 @@ test("agent can work a ticket from a filtered queue", async ({ page }) => {
 
   await page.goto("/login");
   await page.getByLabel("Email address").fill("grace@example.com");
-  await page.getByLabel("Password").fill("ExamplePassword123!");
+  await page.getByLabel("Password", { exact: true }).fill("ExamplePassword123!");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/agent\/dashboard$/);

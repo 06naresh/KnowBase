@@ -3,26 +3,43 @@
 import os
 from pathlib import Path
 
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
 from dotenv import load_dotenv
 
 # Load the local development environment before settings are imported.
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 
-# Fallback only applies when no local environment file is present.
-os.environ.setdefault(
+required_environment_variables = (
+    "ENVIRONMENT",
+    "LOG_LEVEL",
     "DATABASE_URL",
-    "postgresql+psycopg://test_user:test_password@localhost:5432/knowbase_test",
+    "TEST_DATABASE_URL",
+    "CORS_ORIGINS",
+    "JWT_PRIVATE_KEY",
+    "JWT_ALGORITHM",
+    "JWT_ISSUER",
+    "JWT_AUDIENCE",
+    "ACCESS_TOKEN_EXPIRE_MINUTES",
+    "REFRESH_TOKEN_EXPIRE_DAYS",
+    "PASSWORD_RESET_EXPIRE_MINUTES",
+    "PASSWORD_RESET_BASE_URL",
+    "REFRESH_COOKIE_NAME",
+    "CSRF_COOKIE_NAME",
+    "REFRESH_COOKIE_SECURE",
+    "REFRESH_COOKIE_SAMESITE",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USERNAME",
+    "SMTP_PASSWORD",
+    "SMTP_FROM_EMAIL",
+    "SMTP_USE_TLS",
 )
-
-if not os.environ.get("JWT_PRIVATE_KEY"):
-    generated_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    os.environ["JWT_PRIVATE_KEY"] = generated_key.private_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PrivateFormat.PKCS8,
-        encryption_algorithm=serialization.NoEncryption(),
-    ).decode("utf-8").replace("\n", "\\n")
+missing = [
+    name for name in required_environment_variables if name not in os.environ
+]
+if missing:
+    raise RuntimeError(
+        "Missing required environment variables: " + ", ".join(missing)
+    )
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

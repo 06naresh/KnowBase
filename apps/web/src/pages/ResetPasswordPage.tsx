@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { authApi } from "@/features/auth/api";
 import { FormField } from "@/features/auth/form-field";
@@ -72,9 +72,8 @@ export function ResetPasswordPage() {
             error={errors.password?.message}
             hint="Use at least 12 characters."
           >
-            <Input
+            <PasswordInput
               id="reset-password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "reset-password-error" : undefined}
@@ -86,9 +85,8 @@ export function ResetPasswordPage() {
             htmlFor="reset-confirm-password"
             error={errors.confirm_password?.message}
           >
-            <Input
+            <PasswordInput
               id="reset-confirm-password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={Boolean(errors.confirm_password)}
               aria-describedby={

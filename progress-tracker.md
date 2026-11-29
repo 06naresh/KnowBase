@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed
-**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes implemented and verified, uncommitted pending explicit authorization
+**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls
 **Last updated:** 2026-11-29
 
 ---
@@ -1949,4 +1949,87 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 ### Approval Status
 - Phase 12: Explicitly approved by the project owner on 2026-11-29; implementation and verification completed and recorded here.
 - Commit: Explicitly authorized by the project owner on 2026-11-29 and completed as `a205ae7`; no push, merge, or deployment was performed.
+
+---
+
+## 35. Configuration and Password Visibility Fixes — 2026-11-29
+
+### Feature Scope
+- Fix the reported backend CORS configuration source problem that produced an invalid CORS value during account creation.
+- Remove code-level defaults for backend and frontend configuration so values come only from environment files.
+- Add an accessible show/hide password icon button to every password field: login, registration, reset password, and administrator account creation.
+- Preserve all approved API contracts, backend authorization, account-management behavior, ticket workflows, and notification behavior.
+
+### Files Created
+- `apps/web/src/components/ui/password-input.tsx`.
+- `apps/web/src/components/ui/password-input.test.tsx`.
+
+### Files Modified
+- Backend configuration: `apps/api/app/core/config.py` and `apps/api/app/core/logging.py`.
+- Backend tests: `apps/api/tests/conftest.py` and `apps/api/tests/test_config.py`.
+- Frontend configuration: `apps/web/src/services/api-client.ts` and `apps/web/src/vite-env.d.ts`.
+- Frontend password fields: `apps/web/src/pages/LoginPage.tsx`, `apps/web/src/pages/RegisterPage.tsx`, `apps/web/src/pages/ResetPasswordPage.tsx`, and `apps/web/src/pages/admin/AdminUsersPage.tsx`.
+- Frontend tests: `apps/web/src/features/auth/auth.test.tsx`.
+- E2E locators: `tests/e2e/admin/admin.spec.ts`, `tests/e2e/agent/agent.spec.ts`, and `tests/e2e/customer/customer.spec.ts`.
+- Environment examples: `.env.example` and `apps/web/.env.example`.
+- Local ignored environment files: `.env` and `apps/web/.env` were supplemented with the required non-secret values without removing or exposing the existing JWT private key.
+- Progress record: `progress-tracker.md`.
+
+### Database and API Changes
+- None. No model, migration, endpoint path, HTTP method, request schema, or response schema was changed.
+- The existing CORS middleware and trusted-origin behavior were preserved; only configuration sourcing and validation changed.
+
+### Configuration Security Outcomes
+- All `Settings` fields are now explicitly required through environment variables; no configuration defaults remain in `apps/api/app/core/config.py`.
+- `CORS_ORIGINS` is validated as a non-empty comma-separated list of HTTP(S) origins with no embedded whitespace or adjacent key text; malformed values such as a merged `JWT_PRIVATE_KEY` line are rejected with a clear validation error.
+- `configure_logging` no longer has a code-level default; the application always passes `settings.log_level`.
+- Frontend `VITE_API_BASE_URL` and `VITE_CSRF_COOKIE_NAME` no longer have code fallbacks; missing values raise an explicit error instead of silently using an unintended environment.
+- Backend test setup no longer generates fallback credentials or database URLs; it requires all documented environment keys after loading the local `.env`.
+- Real secrets remain only in ignored local environment files. `.env.example` contains placeholders only.
+
+### Frontend Security and Accessibility Outcomes
+- `PasswordInput` is a focusable, keyboard-operable, non-submitting button with `aria-label`, `aria-pressed`, and `aria-controls`, revealing the value only while toggled.
+- The button is disabled with the input and uses an icon-only accessible label.
+- Form registration refs, validation state, autocomplete behavior, and existing error/hint descriptions were preserved.
+- The show/hide control has no backend effect and does not weaken password validation, hashing, or authentication.
+
+### Tests Executed
+- `& ./.venv/Scripts/python.exe -m pytest -q tests/test_config.py` from `apps/api` — 7 passed, 0 failed, 0 skipped; one non-blocking Starlette/AnyIO deprecation warning.
+- Settings verification command from `apps/api` — reported `origins_count 1`, `origins ['http://localhost:5173']`, `environment local`, and `log_level INFO`.
+- `& ./.venv/Scripts/python.exe -m pytest -q` from `apps/api` — 92 passed, 0 failed, 0 skipped; one non-blocking Starlette/AnyIO deprecation warning.
+- `npm run typecheck` from `apps/web` — passed.
+- `npm test -- --run` from `apps/web` — 29 test files passed, 64 tests passed, 0 failed, 0 skipped; non-blocking Node `--localstorage-file` warnings only.
+- `npm run build` from `apps/web` — passed; non-blocking Zod/Rollup annotation and chunk-size warnings only.
+- Initial `npm run test:e2e` from `tests/e2e` — 7 passed and 3 failed because Playwright's non-exact `getByLabel("Password")` matched the new accessible show-password button as well as the input.
+- E2E password locators were changed to `getByLabel("Password", { exact: true })`, and `npm run test:e2e` from `tests/e2e` was rerun — 10 passed, 0 failed, 0 skipped.
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+
+### Issues
+- Issue: No separate feature implementation Markdown was supplied for these fixes; implementation followed the approved core planning documents, `AGENTS.md`, and the project owner's direct requirements.
+- Issue: `.env` and `apps/web/.env` are intentionally ignored; a fresh clone must copy the example files and provide real local values before backend/frontend commands are run.
+- Issue: Docker-style or deployment environment variables must now be configured explicitly because code fallbacks were removed.
+- Issue: Pytest reports one non-blocking Starlette/AnyIO deprecation warning.
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings.
+- Issue: Vite build emitted non-blocking Zod/Rollup annotation and chunk-size warnings.
+- Issue: No configured backend lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added.
+- Issue: Playwright workflows use mocked API responses and do not exercise a live backend or production credentials.
+- Issue: These changes are verified but uncommitted. No push, merge, or deployment has been authorized or performed.
+
+### Decisions Required
+- Decision: Explicit authorization to commit the verified configuration and password-visibility fixes, if desired.
+- Reason: All requested work is complete and verified, but the project rules require explicit authorization before committing.
+
+### Next Steps
+1. Commit the verified changes only if explicitly authorized by the project owner.
+2. Confirm deployment environment variables include every required backend and frontend key before any deployment.
+3. Do not push, merge, or deploy without explicit authorization.
+
+### Documentation Updated
+- File: `progress-tracker.md`.
+- Changes: Incremental status update and this configuration/password-visibility completion record.
+- No planning document was rewritten and no database migration was added.
+
+### Approval Status
+- Configuration and password visibility fixes: Implemented and fully verified on 2026-11-29; awaiting explicit commit authorization.
+- Commit, push, merge, and deployment: Not authorized or performed for these fixes.
 

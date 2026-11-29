@@ -115,7 +115,7 @@ test("admin sign-in opens the admin dashboard", async ({ page }) => {
 
   await page.goto("/login");
   await page.getByLabel("Email address").fill("admin@example.com");
-  await page.getByLabel("Password").fill("ExamplePassword123!");
+  await page.getByLabel("Password", { exact: true }).fill("ExamplePassword123!");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/admin\/dashboard$/);

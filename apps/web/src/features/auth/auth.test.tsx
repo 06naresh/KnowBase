@@ -67,6 +67,18 @@ describe("authentication forms and session handling", () => {
     expect(screen.getByText("Password is required")).toBeInTheDocument();
   });
 
+  it("toggles password visibility on the login form", async () => {
+    const user = userEvent.setup();
+    renderWithAuth(<LoginPage />);
+    const password = screen.getByLabelText("Password");
+
+    expect(password).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
+  });
+
   it("keeps the access token in memory and sends no role from the login form", async () => {
     const user = userEvent.setup();
     const fetchMock = installFetchMock((url) => {

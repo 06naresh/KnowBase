@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { useAuth } from "@/features/auth/auth-provider";
 import { FormField } from "@/features/auth/form-field";
@@ -119,9 +120,8 @@ export function RegisterPage() {
           error={errors.password?.message}
           hint="Use at least 12 characters."
         >
-          <Input
+          <PasswordInput
             id="register-password"
-            type="password"
             autoComplete="new-password"
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? "register-password-error" : undefined}
@@ -133,9 +133,8 @@ export function RegisterPage() {
           htmlFor="register-confirm-password"
           error={errors.confirm_password?.message}
         >
-          <Input
+          <PasswordInput
             id="register-confirm-password"
-            type="password"
             autoComplete="new-password"
             aria-invalid={Boolean(errors.confirm_password)}
             aria-describedby={

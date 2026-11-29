@@ -14,6 +14,7 @@ import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Select } from "@/components/ui/select";
 import { adminApi } from "@/features/admin/api";
 import { invalidateNotificationQueries } from "@/features/notifications/query-keys";
@@ -229,15 +230,19 @@ function CreateUserForm() {
 
         <div className="space-y-2">
           <Label htmlFor="admin-create-password">Password</Label>
-          <Input
+          <PasswordInput
             id="admin-create-password"
-            type="password"
             autoComplete="new-password"
             aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? "admin-create-password-error" : undefined}
             {...register("password")}
           />
           {errors.password?.message ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              id="admin-create-password-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
               {errors.password.message}
             </p>
           ) : null}
