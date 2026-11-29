@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration added locally and awaiting commit/push
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
@@ -2291,7 +2291,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
   - Reproduced the exact 4 failed tests with `VITE_API_BASE_URL=/api/v1`.
   - `$env:VITE_API_BASE_URL = "http://localhost:8000/api/v1"; npm test -- --run` from `apps/web` — 29 test files passed, 67 tests passed, 0 failed, 0 skipped.
   - `npm run test:e2e` from `tests/e2e` — 20 passed, 0 failed, 0 skipped in 26.3s with the relative URL.
-- Commit/push: Completed under explicit owner authorization as `32ac81e`; included `.github/workflows/ci.yml` and `README.md`. Push to `origin/main` is pending until the current Vercel Services changes are committed.
+- Commit/push: Completed under explicit owner authorization as `32ac81e`; included `.github/workflows/ci.yml` and `README.md`. Pushed to `origin/main` together with the Vercel Services commit `919ff4d`.
 
 ---
 
@@ -2334,17 +2334,18 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Issues
 - Issue: Vercel Services is Beta; hosted build/deployment has not been executed by the agent and remains with the owner.
-- Issue: Service names, public paths, and the absence of bindings are inferred from the owner-supplied Vercel snippet and codebase inspection; explicit confirmation is requested before treating them as final.
+- Issue resolved: Service names, public paths, the no-bindings decision, and public FastAPI docs routes were confirmed by the owner on 2026-11-29.
 - Issue: The single project's `CORS_ORIGINS`, `PASSWORD_RESET_BASE_URL`, and Neon variables still require owner-entered values; no secrets were added.
 - Issue: Preview/production database isolation remains an owner decision; this change does not provision Neon resources.
 
 ### Decisions Required
-- Pending owner confirmation: service names (`api`, `web`).
-- Pending owner confirmation: public services and paths (`api` on `/api/v1`, `/docs`, `/redoc`, `/openapi.json`; `web` on the SPA catch-all; no service kept fully internal).
-- Pending owner confirmation: no bindings, because no server-side service calls exist in the current code.
+- Resolved: Owner confirmed service names `api` and `web`.
+- Resolved: Owner confirmed both services are public as configured (`api` on `/api/v1`, `/docs`, `/docs/(.*)`, `/redoc`, `/openapi.json`; `web` on the SPA catch-all; no service kept fully internal).
+- Resolved: Owner confirmed no bindings, because no server-side service calls exist in the current code.
+- Resolved: Owner confirmed the FastAPI docs routes should remain publicly reachable.
 
 ### Next Steps
-1. Owner confirms the service names, public paths, and binding decision.
+1. Owner confirms the service names, public paths, and binding decision — completed on 2026-11-29.
 2. Owner creates/configures the Vercel Services project from the repository root and enters backend/frontend environment values, including `VITE_API_BASE_URL=/api/v1`.
 3. Owner applies Neon migrations, bootstraps the first administrator, deploys, and runs the production smoke checks.
 4. Record final deployment URLs and, after approval, create a release tag or release record.
@@ -2359,6 +2360,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Approval Status
 - Implementation and local verification: Complete.
-- Commit/push: Explicitly authorized by the owner; performed in the same authorized change set as commit `32ac81e`.
+- Commit/push: Explicitly authorized by the owner; CI fix committed as `32ac81e` and Vercel Services configuration committed as `919ff4d`; both pushed to `origin/main`.
+- Owner confirmation: Received on 2026-11-29 for service names, public paths, public FastAPI docs routes, and the absence of service bindings.
 - Hosted deployment: Not performed by the agent; remains with the project owner.
 
