@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes implemented and verified, uncommitted pending explicit authorization
-**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and uncommitted pending explicit authorization
+**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore
 **Last updated:** 2026-11-29
 
 ---
@@ -2013,23 +2013,117 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Vite build emitted non-blocking Zod/Rollup annotation and chunk-size warnings.
 - Issue: No configured backend lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added.
 - Issue: Playwright workflows use mocked API responses and do not exercise a live backend or production credentials.
-- Issue: These changes are verified but uncommitted. No push, merge, or deployment has been authorized or performed.
+- Issue: These changes were verified and committed as `5d9f1a4`. No push, merge, or deployment has been authorized or performed.
 
 ### Decisions Required
-- Decision: Explicit authorization to commit the verified configuration and password-visibility fixes, if desired.
-- Reason: All requested work is complete and verified, but the project rules require explicit authorization before committing.
+- Decision: None. The project owner explicitly authorized the commit, and the verified fixes were committed as `5d9f1a4`.
+- Reason: All requested work is complete, verified, and recorded; no further approval is needed for these fixes.
 
 ### Next Steps
-1. Commit the verified changes only if explicitly authorized by the project owner.
+1. Treat the configuration and password-visibility fixes as committed under `5d9f1a4`.
 2. Confirm deployment environment variables include every required backend and frontend key before any deployment.
 3. Do not push, merge, or deploy without explicit authorization.
 
 ### Documentation Updated
 - File: `progress-tracker.md`.
-- Changes: Incremental status update and this configuration/password-visibility completion record.
+- Changes: Incremental status update, correction of the stale uncommitted status after commit `5d9f1a4`, and this configuration/password-visibility completion record.
 - No planning document was rewritten and no database migration was added.
 
 ### Approval Status
-- Configuration and password visibility fixes: Implemented and fully verified on 2026-11-29; awaiting explicit commit authorization.
-- Commit, push, merge, and deployment: Not authorized or performed for these fixes.
+- Configuration and password visibility fixes: Implemented, fully verified, and committed as `5d9f1a4` on 2026-11-29.
+- Commit: Explicitly authorized by the project owner and completed as `5d9f1a4`.
+- Push, merge, and deployment: Not authorized or performed for these fixes.
+
+---
+
+## 36. Phase 13 QA, Security, and Release Readiness — 2026-11-29
+
+### Feature Scope
+- Implemented the approved Phase 13 scope from `docs/development-phases.md` section 17 (sections 17.1–17.6): review test gaps, review security and performance gaps, fix safe defects, add missing coverage, and report release-readiness findings.
+- No separate Phase 13 feature implementation Markdown was supplied; the authoritative development-phase document and explicit owner approval defined the scope.
+- Preserved all approved API paths, request/response schemas, role definitions, ticket lifecycle rules, attachment rules, and frontend visual direction.
+- Phase 13 changes remain uncommitted. No push, merge, or deployment was performed.
+
+### Files Created
+- Backend migration: `apps/api/alembic/versions/9c1d2e3f4a5b_add_rate_limit_counters.py`.
+- Backend rate limiting: `apps/api/app/core/rate_limiting.py`.
+- Backend model: `apps/api/app/models/rate_limit_counter.py`.
+- Backend tests: `apps/api/tests/test_rate_limiting.py` and `apps/api/tests/test_security_review.py`.
+- E2E tests: `tests/e2e/public/content.spec.ts`, `tests/e2e/admin/user-management.spec.ts`, and `tests/e2e/admin/content-management.spec.ts`.
+
+### Files Modified
+- Backend configuration and application: `.env.example`, `apps/api/app/core/config.py`, `apps/api/app/main.py`, and `apps/api/app/models/__init__.py`.
+- Backend tests: `apps/api/tests/conftest.py`, `apps/api/tests/test_auth.py`, and `apps/api/tests/test_users.py`.
+- Frontend session handling: `apps/web/src/features/auth/auth-provider.tsx`.
+- Frontend tests: `apps/web/src/features/auth/auth.test.tsx` and `apps/web/src/features/tickets/tickets.test.tsx`.
+- E2E tests: `tests/e2e/customer/customer.spec.ts`.
+- Ignored local `.env` was supplemented with required rate-limit keys using test-safe high values; `.env.example` documents the required keys with placeholders only.
+- Progress record: `progress-tracker.md`.
+
+### Database Changes
+- Added migration `9c1d2e3f4a5b` and model `RateLimitCounter` for a new `rate_limit_counters` table.
+- The table stores a hashed identifier, scope, fixed-window start, count, and timestamps, with a unique constraint on `(scope, identifier_hash, window_start)` and an index on `window_start`.
+- Migration was applied to the local development database with `& .\.venv\Scripts\python.exe -m alembic upgrade head` from `apps/api`.
+- No existing table or column was dropped, renamed, or rewritten; no production migration was executed.
+
+### API Changes
+- No documented endpoint path, HTTP method, request schema, or response schema was changed.
+- Abuse-prone routes now return the standard error envelope with HTTP `429` and a `Retry-After` header when a shared rate limit is exceeded.
+- Global API responses now include baseline security headers: `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy`, `X-Content-Type-Options`, and `X-Frame-Options`.
+- `Strict-Transport-Security` is added only when `ENVIRONMENT=production`; production HTTPS itself remains deployment work.
+
+### Security and Performance Outcomes
+- Rate limits are shared through PostgreSQL fixed-window counters with atomic upserts, so multiple backend instances enforce the same limits without a new dependency.
+- Identifiers are SHA-256 digests; raw client IPs, refresh tokens, and account emails are not persisted in the counter table.
+- Client-supplied forwarding headers are ignored; rate-limit identity uses the transport peer address or a validated JWT subject.
+- Covered scopes: login by IP and account, password reset by IP and account, refresh session, ticket creation, attachment upload, and public knowledge/FAQ search.
+- Security-header middleware applies to every API response and uses `setdefault` so route-specific values are not overwritten.
+- Expanded backend tests cover privileged-role registration rejection, absence of a public administrator-registration route, invalid claims, tampered signatures, `USER_ACTIVATED` audit events, CUSTOMER/AGENT administrative RBAC denial, and soft-delete retention of ticket history.
+- Public-content E2E coverage revealed that a failed initial anonymous refresh called `queryClient.clear()` and cancelled already-running public queries, leaving pages permanently loading. The fix separates anonymous-state restoration from cache clearing, while explicit logout/login failures still clear the cache. A frontend regression test now proves public queries survive anonymous restore failure.
+- Last-active-administrator protection, internal-note isolation, attachment authorization, backend RBAC, session revocation, and audit logging were not weakened.
+
+### Tests Executed
+- `& .\.venv\Scripts\python.exe -m alembic upgrade head` from `apps/api` — local migration applied successfully.
+- `& .\.venv\Scripts\python.exe -m pytest -q tests/test_rate_limiting.py tests/test_security_review.py` from `apps/api` — 5 passed, 0 failed, 0 skipped; one non-blocking Starlette/AnyIO deprecation warning.
+- `& .\.venv\Scripts\python.exe -m pytest -q` from `apps/api` — 106 passed, 0 failed, 0 skipped; one non-blocking Starlette/AnyIO deprecation warning.
+- `npm run typecheck` from `apps/web` — passed.
+- `npm test -- --run src/features/auth/auth.test.tsx` from `apps/web` — 10 passed, 0 failed, 0 skipped.
+- `npm test -- --run` from `apps/web` — 29 test files passed, 67 tests passed, 0 failed, 0 skipped; non-blocking Node `--localstorage-file` warnings only.
+- `npm run build` from `apps/web` — passed; 1829 modules transformed; non-blocking Zod/Rollup annotation and chunk-size warnings only.
+- Targeted E2E runs from `tests/e2e`: `npm run test:e2e -- content.spec.ts` — 4 passed; `npm run test:e2e -- customer.spec.ts` — 8 passed; `npm run test:e2e -- user-management.spec.ts` — 1 passed; `npm run test:e2e -- content-management.spec.ts` — 2 passed.
+- Full E2E suite `npm run test:e2e` from `tests/e2e` — final clean runs: 20 passed, 0 failed, 0 skipped in 24.8s each; stable across consecutive runs after the anonymous-restore fix.
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+- `git status --short` from the repository root — confirmed only the expected Phase 13 files are modified or untracked.
+
+### Issues
+- Issue: Production HTTPS, frontend hosting security headers, and production smoke tests remain Phase 14/deployment work and are not locally verifiable.
+- Issue: Final release approval has not been obtained.
+- Issue: A local administrator account was created for manual testing through a one-off controlled bootstrap script outside Git; no public administrator-registration endpoint was added. Credentials were provided directly to the project owner and are intentionally not stored in this tracker.
+- Issue: Local rate-limit values are intentionally high so automated tests are not throttled; deployment values must be set explicitly through environment configuration.
+- Issue: Pytest reports one non-blocking Starlette/AnyIO deprecation warning.
+- Issue: Vitest emitted non-blocking Node `--localstorage-file` warnings in this environment.
+- Issue: Vite build emitted non-blocking Zod/Rollup annotation and chunk-size warnings; no source error was reported.
+- Issue: No configured backend lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added in Phase 13.
+- Issue: Playwright workflows use mocked API responses and do not exercise production credentials.
+- Issue: Phase 13 changes are verified but uncommitted. No push, merge, or deployment has been authorized or performed.
+
+### Decisions Required
+- Decision: Explicit authorization to commit the verified Phase 13 changes, if desired.
+- Decision: Explicit release approval and Phase 14/deployment authorization for production HTTPS, hosting headers, and production smoke tests.
+- Reason: Implementation and verification are complete locally, but project rules require explicit authorization for commits and deployment work.
+
+### Next Steps
+1. Commit the Phase 13 changes only if explicitly authorized by the project owner.
+2. Configure production rate-limit and security environment values before any deployment.
+3. Complete Phase 14 deployment checks, including HTTPS, hosting security headers, and production smoke tests, only after explicit approval.
+4. Do not push, merge, or deploy without explicit authorization.
+
+### Documentation Updated
+- File: `progress-tracker.md`.
+- Changes: Incremental status update, correction of the stale configuration/password-visibility commit status after `5d9f1a4`, and this Phase 13 QA/security completion record.
+- No planning document was rewritten and no approved requirement was removed.
+
+### Approval Status
+- Phase 13: Implemented and fully verified on 2026-11-29; awaiting explicit commit authorization.
+- Commit, push, merge, and deployment: Not authorized or performed for Phase 13.
 

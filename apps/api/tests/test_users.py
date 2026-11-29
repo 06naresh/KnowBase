@@ -2,6 +2,7 @@
 
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from threading import Barrier
 
 import pytest
@@ -16,7 +17,16 @@ from app.core.errors import ApiError, ErrorCode
 from app.core.security import hash_password, verify_password
 from app.db.seed import seed_lookup_data
 from app.main import app
-from app.models import AuditLog, Base, Role, User
+from app.models import (
+    AuditLog,
+    Base,
+    Role,
+    Ticket,
+    TicketAssignment,
+    TicketInternalNote,
+    TicketMessage,
+    User,
+)
 from app.repositories import auth as auth_repository
 from app.repositories import users as user_repository
 from app.schemas.user import RoleUpdateRequest
@@ -309,6 +319,9 @@ def test_deactivation_revokes_sessions_and_protects_last_admin(
     )
     assert reactivated.status_code == 200
     assert token_for(client, customer.email)
+    assert {"USER_DEACTIVATED", "USER_ACTIVATED", "USER_SESSIONS_REVOKED"}.issubset(
+        audit_actions(db)
+    )
 
     deactivate_admin = client.patch(
         f"{USERS_PREFIX}/{admin_one.id}/status",
@@ -402,6 +415,123 @@ def test_soft_delete_and_restore_preserve_account_history(
         f"{ADMIN_USERS_PREFIX}/{admin.id}", headers=admin_headers
     )
     assert last_admin.status_code == 409
+
+
+@pytest.mark.parametrize("role_name", ["CUSTOMER", "AGENT"])
+def test_non_admin_users_cannot_access_account_management_operations(
+    client: TestClient, db: Session, role_name: str
+) -> None:
+    actor = make_user(db, role_name, f"{role_name.lower()}@example.com")
+    target = make_user(db, "CUSTOMER", "target@example.com")
+    admin = make_user(db, "ADMIN", "admin@example.com")
+    headers = bearer(token_for(client, actor.email))
+
+    denied = [
+        (client.get(USERS_PREFIX, headers=headers), 403),
+        # Profile detail hides other users with 404 to prevent enumeration.
+        (client.get(f"{USERS_PREFIX}/{target.id}", headers=headers), 404),
+        (
+            client.patch(
+                f"{USERS_PREFIX}/{target.id}",
+                json={"first_name": "Unauthorized"},
+                headers=headers,
+            ),
+            403,
+        ),
+        (
+            client.patch(
+                f"{USERS_PREFIX}/{target.id}/role",
+                json={"role": "AGENT"},
+                headers=headers,
+            ),
+            403,
+        ),
+        (
+            client.patch(
+                f"{USERS_PREFIX}/{target.id}/status",
+                json={"is_active": False},
+                headers=headers,
+            ),
+            403,
+        ),
+        (client.delete(f"{ADMIN_USERS_PREFIX}/{target.id}", headers=headers), 403),
+        (
+            client.post(f"{ADMIN_USERS_PREFIX}/{target.id}/restore", headers=headers),
+            403,
+        ),
+    ]
+
+    assert all(response.status_code == expected for response, expected in denied)
+    assert (
+        client.get(
+            USERS_PREFIX, headers=bearer(token_for(client, admin.email))
+        ).status_code
+        == 200
+    )
+    db.refresh(target)
+    assert target.is_active is True
+    assert target.deleted_at is None
+
+
+def test_soft_delete_retains_ticket_history(client: TestClient, db: Session) -> None:
+    admin = make_user(db, "ADMIN", "admin@example.com")
+    customer = make_user(db, "CUSTOMER", "customer@example.com")
+    agent = make_user(db, "AGENT", "agent@example.com")
+
+    ticket = Ticket(
+        customer_id=customer.id,
+        subject="History must survive deletion",
+        description="Retention policy check",
+    )
+    db.add(ticket)
+    db.flush()
+    db.add(
+        TicketMessage(
+            ticket_id=ticket.id, sender_id=customer.id, message="Public message"
+        )
+    )
+    db.add(
+        TicketInternalNote(
+            ticket_id=ticket.id, author_id=agent.id, note="SECRET_INTERNAL_NOTE"
+        )
+    )
+    db.add(
+        TicketAssignment(
+            ticket_id=ticket.id,
+            assigned_to=agent.id,
+            assigned_by=admin.id,
+            assigned_at=datetime.now(UTC),
+        )
+    )
+    db.commit()
+
+    deleted = client.delete(
+        f"{ADMIN_USERS_PREFIX}/{customer.id}",
+        headers=bearer(token_for(client, admin.email)),
+    )
+    assert deleted.status_code == 200, deleted.text
+
+    db.refresh(customer)
+    assert customer.deleted_at is not None
+    assert (
+        db.scalar(select(Ticket).where(Ticket.id == ticket.id)) is not None
+    )
+    assert (
+        db.scalar(select(TicketMessage).where(TicketMessage.ticket_id == ticket.id))
+        is not None
+    )
+    assert (
+        db.scalar(
+            select(TicketInternalNote).where(TicketInternalNote.ticket_id == ticket.id)
+        )
+        is not None
+    )
+    assert (
+        db.scalar(
+            select(TicketAssignment).where(TicketAssignment.ticket_id == ticket.id)
+        )
+        is not None
+    )
 
 
 def test_role_permission_lookup_covers_all_approved_roles(db: Session) -> None:

@@ -102,6 +102,44 @@ describe("customer ticket workflows", () => {
     });
   });
 
+  it("shows a loading state while tickets are being fetched", async () => {
+    let resolveTickets: ((response: Response) => void) | undefined;
+    installFetchMock((url) => {
+      if (url.includes("/categories")) {
+        return mockFetchResponse({ data: [] });
+      }
+      if (url.includes("/tickets")) {
+        return new Promise<Response>((resolve) => {
+          resolveTickets = resolve;
+        });
+      }
+      return mockFetchResponse({ data: [] });
+    });
+
+    renderWithRouter(
+      <Routes>
+        <Route path="/" element={<TicketListPage />} />
+      </Routes>,
+    );
+
+    expect(await screen.findByText("Loading tickets")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Tickets" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+
+    resolveTickets?.(
+      mockFetchResponse({
+        data: [],
+        pagination: { page: 1, page_size: 10, total_items: 0, total_pages: 0 },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText("Loading tickets")).not.toBeInTheDocument();
+    });
+  });
+
   it("validates and submits a new ticket without client-supplied ownership", async () => {
     const user = userEvent.setup();
     let createBody: Record<string, unknown> | null = null;

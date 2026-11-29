@@ -33,12 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [user, setUser] = useState<UserData | null>(null);
 
-  const clearSession = useCallback(() => {
+  const markUnauthenticated = useCallback(() => {
     apiClient.setAccessToken(null);
     setUser(null);
     setStatus("unauthenticated");
+  }, []);
+
+  const clearSession = useCallback(() => {
+    markUnauthenticated();
     queryClient.clear();
-  }, [queryClient]);
+  }, [markUnauthenticated, queryClient]);
 
   const applySession = useCallback(
     (accessToken: string, currentUser: UserData) => {
@@ -70,8 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         applySession(response.data.access_token, response.data.user);
       } catch {
+        // Initial restore failures are normal for anonymous visitors. Do not
+        // clear the query cache here: public queries may already be in flight
+        // and clearing them would leave those pages permanently loading.
         if (active) {
-          clearSession();
+          markUnauthenticated();
         }
       }
     };
@@ -80,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [applySession, clearSession]);
+  }, [applySession, markUnauthenticated]);
 
   const login = useCallback(
     async (input: LoginInput) => {

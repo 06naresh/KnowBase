@@ -4,6 +4,7 @@ const userId = "11111111-1111-4111-8111-111111111111";
 const ticketId = "22222222-2222-4222-8222-222222222222";
 const categoryId = "33333333-3333-4333-8333-333333333333";
 const notificationId = "88888888-8888-4888-8888-888888888888";
+const attachmentId = "77777777-7777-4777-8777-777777777777";
 
 const customer = {
   id: userId,
@@ -126,6 +127,57 @@ test("customer can sign in and reach the dashboard", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Welcome back, Ada" }),
   ).toBeVisible();
+});
+
+test("visitor can register a customer account without a role selector", async ({
+  page,
+}) => {
+  await page.route(/\/api\/v1\/auth\/refresh/, (route) =>
+    jsonResponse(
+      route,
+      {
+        error: {
+          code: "AUTHENTICATION_REQUIRED",
+          message: "No active session",
+          details: [],
+        },
+      },
+      401,
+    ),
+  );
+  let registrationBody: Record<string, unknown> | null = null;
+  await page.route(/\/api\/v1\/auth\/register/, (route) => {
+    registrationBody = route.request().postDataJSON() as Record<string, unknown>;
+    return jsonResponse(
+      route,
+      {
+        data: {
+          id: userId,
+          first_name: "Ada",
+          last_name: "Lovelace",
+          email: "ada@example.com",
+          role: "CUSTOMER",
+        },
+        message: "Account created successfully",
+      },
+      201,
+    );
+  });
+
+  await page.goto("/register");
+  await expect(page.getByLabel("Role")).toHaveCount(0);
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Lovelace");
+  await page.getByLabel("Email address").fill("ada@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("ExamplePassword123!");
+  await page.getByLabel("Confirm password").fill("ExamplePassword123!");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Account created" }),
+  ).toBeVisible();
+  expect(registrationBody).not.toHaveProperty("role");
+  expect(registrationBody?.email).toBe("ada@example.com");
 });
 
 test("customer can create a ticket and open its detail page", async ({
@@ -336,6 +388,108 @@ test("customer can update a profile and manage notifications", async ({
   await expect(page.getByText("Support replied to your ticket.")).toBeVisible();
   await page.getByRole("button", { name: "Mark all as read" }).click();
   await expect.poll(() => markAllReadCalled).toBe(true);
+});
+
+test("customer can upload and download a ticket attachment", async ({
+  page,
+}) => {
+  await mockAuthenticatedRefresh(page);
+  const attachments: Array<Record<string, unknown>> = [];
+
+  await page.route(/\/api\/v1\/tickets/, (route) =>
+    jsonResponse(route, {
+      data: ticketDetail({ attachments }),
+      message: "Ticket retrieved successfully",
+    }),
+  );
+
+  await page.route(/\/api\/v1\/tickets\/[^/]+\/attachments/, (route) => {
+    const url = route.request().url();
+    if (url.includes("/download")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/pdf",
+        body: Buffer.from("%PDF-1.4 e2e download"),
+      });
+    }
+    if (route.request().method() === "POST") {
+      attachments.push({
+        id: attachmentId,
+        original_filename: "report.pdf",
+        content_type: "application/pdf",
+        file_size: 18,
+        uploaded_by: userId,
+        created_at: "2026-11-22T10:00:00Z",
+      });
+      return jsonResponse(
+        route,
+        {
+          data: attachments[attachments.length - 1],
+          message: "Attachment uploaded successfully",
+        },
+        201,
+      );
+    }
+    return jsonResponse(route, { data: attachments });
+  });
+
+  await page.goto(`/customer/tickets/${ticketId}`);
+  await page
+    .getByLabel("Add files")
+    .setInputFiles({ name: "report.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await expect(page.getByText("report.pdf")).toBeVisible();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("report.pdf");
+});
+
+test("customer cannot download another customer's attachment", async ({
+  page,
+}) => {
+  await mockAuthenticatedRefresh(page);
+  const foreignAttachment = {
+    id: attachmentId,
+    original_filename: "foreign-report.pdf",
+    content_type: "application/pdf",
+    file_size: 18,
+    uploaded_by: "99999999-9999-4999-8999-999999999999",
+    created_at: "2026-11-22T10:00:00Z",
+  };
+
+  await page.route(/\/api\/v1\/tickets/, (route) =>
+    jsonResponse(route, {
+      data: ticketDetail({ attachments: [foreignAttachment] }),
+      message: "Ticket retrieved successfully",
+    }),
+  );
+
+  await page.route(/\/api\/v1\/tickets\/[^/]+\/attachments/, (route) =>
+    jsonResponse(
+      route,
+      {
+        error: {
+          code: "PERMISSION_DENIED",
+          message: "You do not have access to this attachment.",
+          details: [],
+        },
+      },
+      403,
+    ),
+  );
+
+  const downloads: string[] = [];
+  page.on("download", (download) => downloads.push(download.suggestedFilename()));
+
+  await page.goto(`/customer/tickets/${ticketId}`);
+  await expect(page.getByText("foreign-report.pdf")).toBeVisible();
+  await page.getByRole("button", { name: "Download" }).click();
+
+  await expect(
+    page.getByText("You do not have access to this attachment."),
+  ).toBeVisible();
+  expect(downloads).toEqual([]);
 });
 
 test("customer cannot view another customer's ticket or internal notes", async ({

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useQuery } from "@tanstack/react-query";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
@@ -55,6 +56,31 @@ describe("authentication forms and session handling", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     apiClient.setAccessToken(null);
+  });
+
+  it("keeps public queries intact when anonymous session restore fails", async () => {
+    installFetchMock((url) => {
+      if (url.includes("/auth/refresh")) {
+        return errorBody("AUTHENTICATION_REQUIRED", "No active session", 401);
+      }
+      return mockFetchResponse({ data: "Public content loaded" });
+    });
+
+    function PublicContent() {
+      const query = useQuery({
+        queryKey: ["public-content", "anonymous-restore"],
+        queryFn: () =>
+          apiClient.request<{ data: string }>("/public-content").then(
+            (response) => response.data,
+          ),
+      });
+
+      return <div>{query.isPending ? "Loading public content" : query.data}</div>;
+    }
+
+    renderWithAuth(<PublicContent />);
+
+    expect(await screen.findByText("Public content loaded")).toBeInTheDocument();
   });
 
   it("shows field validation before submitting login", async () => {
@@ -218,6 +244,53 @@ describe("authentication forms and session handling", () => {
     await user.click(screen.getByRole("button", { name: "Create account" }));
 
     expect(await screen.findByText("Passwords do not match")).toBeInTheDocument();
+  });
+
+  it("registers a customer without offering a privileged role", async () => {
+    const user = userEvent.setup();
+    let registrationBody: Record<string, unknown> | null = null;
+    installFetchMock((url, init) => {
+      if (url.includes("/auth/register")) {
+        registrationBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return mockFetchResponse(
+          {
+            data: {
+              id: "user-2",
+              first_name: "Alex",
+              last_name: "Morgan",
+              email: "alex@example.com",
+              role: "CUSTOMER",
+            },
+            message: "Account created successfully",
+          },
+          201,
+        );
+      }
+      return mockFetchResponse({ message: "OK" });
+    });
+    renderWithAuth(<RegisterPage />, "/register");
+
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("First name"), "Alex");
+    await user.type(screen.getByLabelText("Last name"), "Morgan");
+    await user.type(screen.getByLabelText("Email address"), "alex@example.com");
+    await user.type(screen.getByLabelText("Password"), "ExamplePassword123!");
+    await user.type(
+      screen.getByLabelText("Confirm password"),
+      "ExamplePassword123!",
+    );
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Account created" }),
+    ).toBeInTheDocument();
+    expect(registrationBody).toEqual({
+      first_name: "Alex",
+      last_name: "Morgan",
+      email: "alex@example.com",
+      password: "ExamplePassword123!",
+    });
+    expect(registrationBody).not.toHaveProperty("role");
   });
 
   it("confirms a forgot-password request without revealing account existence", async () => {

@@ -124,6 +124,24 @@ def expired_access_token(settings, user_id: uuid.UUID, session_id: uuid.UUID) ->
     return jwt.encode(payload, settings.jwt_private_key, algorithm=settings.jwt_algorithm)
 
 
+def signed_access_like_token(settings, **overrides) -> str:
+    now = datetime.now(UTC)
+    payload = {
+        "sub": str(uuid.uuid4()),
+        "typ": "access",
+        "iat": now,
+        "nbf": now,
+        "exp": now + timedelta(minutes=15),
+        "iss": settings.jwt_issuer,
+        "aud": settings.jwt_audience,
+        "jti": str(uuid.uuid4()),
+        "sid": str(uuid.uuid4()),
+        "role": "CUSTOMER",
+    }
+    payload.update(overrides)
+    return jwt.encode(payload, settings.jwt_private_key, algorithm=settings.jwt_algorithm)
+
+
 def test_registration_creates_customer(client: TestClient, db: Session) -> None:
     response = register(client)
 
@@ -140,11 +158,34 @@ def test_registration_creates_customer(client: TestClient, db: Session) -> None:
     assert user.password_hash.startswith("$argon2")
 
 
-def test_public_registration_rejects_privileged_fields(client: TestClient) -> None:
-    response = register(client, role="ADMIN")
+@pytest.mark.parametrize("privileged_role", ["ADMIN", "AGENT"])
+def test_public_registration_rejects_privileged_fields(
+    client: TestClient, db: Session, privileged_role: str
+) -> None:
+    email = f"privileged-{privileged_role.lower()}@example.com"
+
+    response = register(client, email=email, role=privileged_role)
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert db.scalar(select(User).where(User.email == email)) is None
+
+
+def test_no_public_administrator_registration_route(client: TestClient) -> None:
+    paths = [route.path.lower() for route in app.routes]
+
+    assert not any("register" in path and "admin" in path for path in paths)
+
+    response = client.post(
+        f"{AUTH_PREFIX}/register-admin",
+        json={
+            "first_name": "Root",
+            "email": "root@example.com",
+            "password": PASSWORD,
+        },
+    )
+
+    assert response.status_code == 404
 
 
 def test_duplicate_registration_is_rejected(client: TestClient) -> None:
@@ -213,6 +254,37 @@ def test_expired_access_token_is_rejected(
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "TOKEN_EXPIRED"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"aud": "wrong-audience"},
+        {"iss": "wrong-issuer"},
+        {"typ": "refresh"},
+    ],
+)
+def test_access_token_claim_validation_rejects_invalid_tokens(
+    client: TestClient, overrides: dict[str, str]
+) -> None:
+    token = signed_access_like_token(get_settings(), **overrides)
+
+    response = client.get(f"{AUTH_PREFIX}/me", headers=bearer(token))
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
+
+
+def test_tampered_access_token_signature_is_rejected(client: TestClient) -> None:
+    register(client)
+    token = login(client).json()["data"]["access_token"]
+    replacement = "A" if token[-1] != "A" else "B"
+    tampered = token[:-1] + replacement
+
+    response = client.get(f"{AUTH_PREFIX}/me", headers=bearer(tampered))
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
 
 
 def test_refresh_rotates_tokens_and_revokes_previous_session(

@@ -7,6 +7,7 @@ from app.models.knowledge import ArticleTag, KnowledgeArticle, KnowledgeCategory
 from app.models.notification import Notification
 from app.models.password_reset_token import PasswordResetToken
 from app.models.permission import Permission, RolePermission
+from app.models.rate_limit_counter import RateLimitCounter
 from app.models.role import Role
 from app.models.ticket import (
     Ticket,
@@ -33,6 +34,7 @@ __all__ = [
     "Permission",
     "Role",
     "RolePermission",
+    "RateLimitCounter",
     "Ticket",
     "TicketAssignment",
     "TicketAttachment",

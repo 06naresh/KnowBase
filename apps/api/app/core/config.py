@@ -39,6 +39,24 @@ class Settings(BaseSettings):
     refresh_cookie_secure: bool = Field(..., alias="REFRESH_COOKIE_SECURE")
     refresh_cookie_samesite: str = Field(..., alias="REFRESH_COOKIE_SAMESITE")
 
+    rate_limit_enabled: bool = Field(..., alias="RATE_LIMIT_ENABLED")
+    rate_limit_login_account_per_15m: int = Field(..., alias="RATE_LIMIT_LOGIN_ACCOUNT_PER_15M")
+    rate_limit_login_ip_per_minute: int = Field(..., alias="RATE_LIMIT_LOGIN_IP_PER_MINUTE")
+    rate_limit_password_reset_account_per_hour: int = Field(
+        ..., alias="RATE_LIMIT_PASSWORD_RESET_ACCOUNT_PER_HOUR"
+    )
+    rate_limit_password_reset_ip_per_hour: int = Field(
+        ..., alias="RATE_LIMIT_PASSWORD_RESET_IP_PER_HOUR"
+    )
+    rate_limit_refresh_session_per_minute: int = Field(
+        ..., alias="RATE_LIMIT_REFRESH_SESSION_PER_MINUTE"
+    )
+    rate_limit_ticket_create_user_per_hour: int = Field(
+        ..., alias="RATE_LIMIT_TICKET_CREATE_USER_PER_HOUR"
+    )
+    rate_limit_search_ip_per_minute: int = Field(..., alias="RATE_LIMIT_SEARCH_IP_PER_MINUTE")
+    rate_limit_upload_user_per_hour: int = Field(..., alias="RATE_LIMIT_UPLOAD_USER_PER_HOUR")
+
     smtp_host: str | None = Field(..., alias="SMTP_HOST")
     smtp_port: int = Field(..., alias="SMTP_PORT")
     smtp_username: str | None = Field(..., alias="SMTP_USERNAME")
@@ -99,6 +117,14 @@ class Settings(BaseSettings):
         "access_token_expire_minutes",
         "refresh_token_expire_days",
         "password_reset_expire_minutes",
+        "rate_limit_login_account_per_15m",
+        "rate_limit_login_ip_per_minute",
+        "rate_limit_password_reset_account_per_hour",
+        "rate_limit_password_reset_ip_per_hour",
+        "rate_limit_refresh_session_per_minute",
+        "rate_limit_ticket_create_user_per_hour",
+        "rate_limit_search_ip_per_minute",
+        "rate_limit_upload_user_per_hour",
     )
     @classmethod
     def require_positive_duration(cls, value: int) -> int:

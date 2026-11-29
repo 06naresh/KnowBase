@@ -12,6 +12,7 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.errors import ApiError, ErrorCode
 from app.core.logging import configure_logging
+from app.core.rate_limiting import enforce_rate_limits
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,31 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
     )
+
+    @app.middleware("http")
+    async def rate_limit_requests(request: Request, call_next):
+        """Apply shared PostgreSQL-backed limits to abuse-prone routes."""
+        return await enforce_rate_limits(request, call_next)
+
+    security_headers = {
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+    }
+    if settings.environment == "production":
+        security_headers["Strict-Transport-Security"] = (
+            "max-age=31536000; includeSubDomains; preload"
+        )
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        """Apply baseline API response headers to every response."""
+        response = await call_next(request)
+        for name, value in security_headers.items():
+            response.headers.setdefault(name, value)
+        return response
 
     @app.exception_handler(ApiError)
     async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
