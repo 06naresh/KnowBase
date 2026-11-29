@@ -2,6 +2,31 @@
 
 This runbook prepares KnowBase for separate Vercel deployments of the FastAPI backend and React frontend using Neon PostgreSQL. It contains placeholders only. Never commit real Neon credentials, JWT keys, SMTP passwords, or bootstrap passwords.
 
+## Vercel Services single-project deployment (current approach)
+
+The repository-root `vercel.json` configures one Vercel project with two services. Create the project from the repository root, not from `apps/api` or `apps/web`, and select the Services framework preset. The nested `apps/api/vercel.json` and `apps/web/vercel.json` remain available for standalone-project deployments; the root services configuration is authoritative for this approach.
+
+| Service | Root | Build/runtime settings |
+|---|---|---|
+| `api` | `apps/api` | FastAPI framework, entrypoint `app.main:app`, 60-second function duration, test/virtualenv/cache exclusions |
+| `web` | `apps/web` | Vite framework, `npm run build`, output `dist`, SPA fallback to `/index.html`, frontend security headers |
+
+Public routing is defined only at the top level of `vercel.json`, in this order:
+
+| Path | Destination | Notes |
+|---|---|---|
+| `/openapi.json`, `/docs`, `/docs/(.*)`, `/redoc` | `api` | Preserves the documented FastAPI docs endpoints on the shared domain |
+| `/api/(.*)` | `api` | The service receives the original path, so `/api/v1/...` matches the existing FastAPI router prefix |
+| `/(.*)` | `web` | Serves the React SPA and its client-side routes |
+
+No service binding is declared. The browser calls the API directly at the same-origin path `/api/v1`; that is public HTTP ingress, not a server-side service-to-service call. Vercel bindings inject a target URL into server-side functions at runtime only, so they are not usable by browser code or during the static frontend build. If a private backend with a server-side bridge is required later, that is a separate scope and must add a server function plus a caller-side binding.
+
+Set the backend variables from section 4 in the single project. Set the frontend variables to `VITE_API_BASE_URL=/api/v1` and `VITE_CSRF_COOKIE_NAME=knowbase_csrf`. Keep `CORS_ORIGINS` as an explicit list containing the deployed project origin, and use `REFRESH_COOKIE_SAMESITE=lax` for this same-site arrangement. The CI frontend job deliberately uses an absolute localhost API URL because its Vitest assertions parse captured URLs; that value is not the production value.
+
+Run `vercel dev` from the repository root to exercise both services locally. After deployment, verify `https://<PROJECT>.vercel.app/api/v1/health`, `https://<PROJECT>.vercel.app/openapi.json`, `https://<PROJECT>.vercel.app/docs`, and direct navigation to SPA routes.
+
+The remaining sections describe the earlier two-project arrangement and are retained as reference. Use either the single Services project or the two standalone projects, not both for the same production domain.
+
 ## 1. Deployment record
 
 Fill these values after the Vercel projects are created.
@@ -11,7 +36,9 @@ Fill these values after the Vercel projects are created.
 | Neon project | `<NEON_PROJECT_NAME>` |
 | Neon database | `<DATABASE>` |
 | Neon region | `<REGION>` |
-| Backend Vercel project | `<BACKEND_PROJECT>` |
+| Vercel Services project, if using the single-project approach | `<VERCEL_PROJECT>` |
+| Vercel Services deployment URL, if used | `https://<VERCEL_PROJECT>.vercel.app` |
+| Backend Vercel project, if using separate projects | `<BACKEND_PROJECT>` |
 | Backend deployment URL | `https://<BACKEND_PROJECT>.vercel.app` |
 | Frontend Vercel project | `<FRONTEND_PROJECT>` |
 | Frontend deployment URL | `https://<FRONTEND_PROJECT>.vercel.app` |
@@ -169,6 +196,8 @@ After deployment, verify the following on the deployed HTTPS domains:
 ## 7. Release checklist
 
 - [ ] Neon project, role, database, and pooled/direct URLs confirmed.
+- [ ] Vercel Services project created from the repository root with `api` and `web` services and verified top-level rewrites, or two standalone projects configured from section 4/5.
+- [ ] Single-project frontend set to `VITE_API_BASE_URL=/api/v1`; public API/docs routes and the absence of service bindings confirmed.
 - [ ] Migrations applied with the direct URL.
 - [ ] Lookup data seeded and first administrator created securely.
 - [ ] Backend and frontend Vercel projects created with the correct roots.
@@ -183,6 +212,7 @@ After deployment, verify the following on the deployed HTTPS domains:
 ## 8. Known limitations
 
 - Live Vercel and Neon verification cannot be performed until the environment values and deployment are supplied by the project owner.
+- Vercel Services is a Beta feature; confirm current plan availability and service limits before relying on the single-project approach.
 - Email delivery is disabled unless SMTP variables are configured; password-reset links require a working SMTP provider.
 - Attachments are stored in PostgreSQL `BYTEA` for the MVP. Monitor Neon storage and plan limits.
 - The frontend CSP currently allows HTTPS API connections broadly because Vercel configuration files do not interpolate environment variables into header values. Tighten `connect-src` to the exact backend origin after the final domains are known.

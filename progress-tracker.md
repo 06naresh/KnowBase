@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d`, pushed to `origin/main`, and awaiting first hosted-run review
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration added locally and awaiting commit/push
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
@@ -2280,5 +2280,85 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 ### Approval Status
 - CI workflow: Implemented, locally YAML-validated, committed as `3d5096d`, and pushed to `origin/main` on 2026-11-29.
 - Commit/push: Completed under explicit owner authorization.
-- GitHub execution: Triggered by the push; first hosted run remains to be reviewed.
+- GitHub execution: First hosted run was reviewed by the project owner and reported the frontend configuration failure recorded below.
+
+### Hosted-Run Failure and Fix — 2026-11-29
+- Reported failure: 4 frontend test files and 4 tests failed with `TypeError: Invalid URL` because the workflow supplied `VITE_API_BASE_URL=/api/v1` globally, and affected tests call `new URL(...)` on the captured request URL.
+- Root cause: CI configuration mismatch, not an application regression. The relative API path is correct for the Playwright dev server with mocked routes, but Vitest requires an absolute base URL for URL-parsing assertions.
+- Fix applied locally: Removed the global `VITE_API_BASE_URL`; the frontend job now uses `http://localhost:8000/api/v1`, while the E2E job retains `/api/v1`.
+- Files changed by the fix: `.github/workflows/ci.yml`, `README.md`, and `progress-tracker.md`.
+- Verification performed locally:
+  - Reproduced the exact 4 failed tests with `VITE_API_BASE_URL=/api/v1`.
+  - `$env:VITE_API_BASE_URL = "http://localhost:8000/api/v1"; npm test -- --run` from `apps/web` — 29 test files passed, 67 tests passed, 0 failed, 0 skipped.
+  - `npm run test:e2e` from `tests/e2e` — 20 passed, 0 failed, 0 skipped in 26.3s with the relative URL.
+- Commit/push: Completed under explicit owner authorization as `32ac81e`; included `.github/workflows/ci.yml` and `README.md`. Push to `origin/main` is pending until the current Vercel Services changes are committed.
+
+---
+
+## 39. Vercel Services single-project configuration — 2026-11-29
+
+### Feature Scope
+- Added a repository-root `vercel.json` implementing the Vercel Services configuration suggested by Vercel during the owner's manual deployment attempt.
+- Configured two services: `api` for the FastAPI backend and `web` for the React/Vite frontend.
+- Added top-level public rewrites so `/api/v1/...` reaches the existing FastAPI router, FastAPI docs remain available on the shared domain, and all other paths serve the SPA.
+- No application source code, API contract, database schema, authentication flow, or approved technology choice was changed.
+
+### Files Created
+- `vercel.json`: root services definition, per-service build/runtime settings, and ordered public rewrites.
+
+### Files Modified
+- `docs/deployment.md`: Added a Vercel Services single-project section, deployment-record rows, checklist items, and a Beta limitation note while preserving the existing two-project runbook.
+- `apps/web/.env.example`: Added a commented production example for the same-origin `/api/v1` value used by Services mode.
+- `progress-tracker.md`: Added this incremental record and corrected the CI fix commit status.
+
+### Configuration Details
+- `api` service: root `apps/api`, framework `fastapi`, entrypoint `app.main:app`, 60-second function duration, and the existing test/virtualenv/cache exclusions.
+- `web` service: root `apps/web`, framework `vite`, build command `npm run build`, output `dist`, SPA fallback to `/index.html`, and the existing frontend security headers.
+- Top-level rewrite order: `/openapi.json`, `/docs/(.*)`, `/docs`, `/redoc`, `/api/(.*)`, then `/(.*)` to `web`.
+- The API service receives the original request path, so no FastAPI prefix change is needed.
+- Production frontend value for the single project is `VITE_API_BASE_URL=/api/v1`; CI continues to use the absolute localhost value required by its Vitest URL assertions.
+- The nested `apps/api/vercel.json` and `apps/web/vercel.json` are retained for standalone-project deployments; the root services configuration is authoritative when deploying from the repository root.
+
+### Binding Decision
+- No `bindings` entries were added.
+- The browser calls the API over public same-origin ingress at `/api/v1`. That is not a server-side service-to-service call.
+- Inspection found no hardcoded internal hostnames, localhost ports, or server-side fetches between the two applications. The backend only builds password-reset URLs from the configured `PASSWORD_RESET_BASE_URL`, and the frontend only calls the API through `VITE_API_BASE_URL`.
+- Vercel bindings inject URLs into server-side functions at runtime, not into browser code or static builds. A binding on the static `web` service would be unused and misleading.
+- If the owner wants the API to be private with a server-side bridge, that requires a new server function and binding and is outside the currently approved scope.
+
+### Verification
+- `Get-Content vercel.json -Raw | ConvertFrom-Json` plus the same check for both nested Vercel JSON files — all three parsed successfully; services are `api` and `web`; rewrite order printed as expected.
+- `$env:VITE_API_BASE_URL = "/api/v1"; $env:VITE_CSRF_COOKIE_NAME = "knowbase_csrf"; npm run build` from `apps/web` — TypeScript check and Vite production build passed with the services-mode relative URL; only pre-existing Zod/Rollup annotation and chunk-size warnings appeared.
+- `$env:VITE_API_BASE_URL = "http://localhost:8000/api/v1"; npm test -- --run` from `apps/web` — 29 test files passed, 67 tests passed, 0 failed.
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+
+### Issues
+- Issue: Vercel Services is Beta; hosted build/deployment has not been executed by the agent and remains with the owner.
+- Issue: Service names, public paths, and the absence of bindings are inferred from the owner-supplied Vercel snippet and codebase inspection; explicit confirmation is requested before treating them as final.
+- Issue: The single project's `CORS_ORIGINS`, `PASSWORD_RESET_BASE_URL`, and Neon variables still require owner-entered values; no secrets were added.
+- Issue: Preview/production database isolation remains an owner decision; this change does not provision Neon resources.
+
+### Decisions Required
+- Pending owner confirmation: service names (`api`, `web`).
+- Pending owner confirmation: public services and paths (`api` on `/api/v1`, `/docs`, `/redoc`, `/openapi.json`; `web` on the SPA catch-all; no service kept fully internal).
+- Pending owner confirmation: no bindings, because no server-side service calls exist in the current code.
+
+### Next Steps
+1. Owner confirms the service names, public paths, and binding decision.
+2. Owner creates/configures the Vercel Services project from the repository root and enters backend/frontend environment values, including `VITE_API_BASE_URL=/api/v1`.
+3. Owner applies Neon migrations, bootstraps the first administrator, deploys, and runs the production smoke checks.
+4. Record final deployment URLs and, after approval, create a release tag or release record.
+
+### Documentation Updated
+- File: `docs/deployment.md`.
+- Changes: Added the single-project Services runbook while preserving the existing two-project reference.
+- File: `apps/web/.env.example`.
+- Changes: Added the Services-mode production value as a comment without changing the local default.
+- File: `progress-tracker.md`.
+- Changes: Added this section and corrected the CI fix record without removing earlier history.
+
+### Approval Status
+- Implementation and local verification: Complete.
+- Commit/push: Explicitly authorized by the owner; performed in the same authorized change set as commit `32ac81e`.
+- Hosted deployment: Not performed by the agent; remains with the project owner.
 
