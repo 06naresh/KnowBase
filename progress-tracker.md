@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented and fully verified locally, with commit/push pending
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
@@ -230,7 +230,7 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 11 | Frontend public website and authentication (authoritative Phase 8) | Completed |
 | 12 | Notifications and supporting functionality | Completed — minimal customer notification APIs/UI from authoritative Phase 9 and agent notification UI from authoritative Phase 10 extended with Phase 12 server-generated notifications, unread bell, and cross-feature cache invalidation; implemented, verified, and committed as `a205ae7` |
 | 13 | Testing, security, and quality assurance | Completed — implemented, fully verified, and committed as `b4868b9` |
-| 14 | Deployment and release verification | In progress — approved deployment artifacts and documentation implemented and verified locally; live Vercel/Neon deployment and smoke tests pending |
+| 14 | Deployment and release verification | In progress locally complete — approved artifacts and documentation implemented, verified, committed as `243a0d8`, and pushed; live Vercel/Neon deployment and smoke tests pending |
 
 **Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, committed as `b6ed83b`, and recorded in section 29; authoritative Phase 11 — admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, committed as `51a1719`, and recorded in sections 31–32; authoritative Phase 12 — notifications and final integration — was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 33–34, and committed as `a205ae7`. Authoritative Phase 13 — testing, security, and quality assurance — was explicitly approved, implemented, fully verified, and committed as `b4868b9`, and is recorded in section 36. Authoritative Phase 14 — deployment and production release — was explicitly approved on 2026-11-29; its local release-preparation scope is recorded in section 37. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
 
@@ -2042,7 +2042,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Implemented the approved Phase 13 scope from `docs/development-phases.md` section 17 (sections 17.1–17.6): review test gaps, review security and performance gaps, fix safe defects, add missing coverage, and report release-readiness findings.
 - No separate Phase 13 feature implementation Markdown was supplied; the authoritative development-phase document and explicit owner approval defined the scope.
 - Preserved all approved API paths, request/response schemas, role definitions, ticket lifecycle rules, attachment rules, and frontend visual direction.
-- Phase 13 changes were committed as `b4868b9` after explicit owner authorization. No push, merge, or deployment was performed as part of Phase 13.
+- Phase 13 changes were committed as `b4868b9` after explicit owner authorization. No push, merge, or deployment was performed immediately as part of Phase 13; `b4868b9` was later pushed to `origin/main` with the approved Phase 14 commit.
 
 ### Files Created
 - Backend migration: `apps/api/alembic/versions/9c1d2e3f4a5b_add_rate_limit_counters.py`.
@@ -2126,7 +2126,8 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 ### Approval Status
 - Phase 13: Implemented, fully verified, and committed as `b4868b9` on 2026-11-29.
 - Commit: Completed for Phase 13 after explicit authorization.
-- Push, merge, and deployment: Not performed as part of Phase 13; later owner authorization covers only a GitHub push of the approved commits, not deployment.
+- Push: Completed later under explicit owner authorization when `b4868b9` and `243a0d8` were pushed to `origin/main`.
+- Merge and deployment: Not performed.
 
 ---
 
@@ -2136,7 +2137,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Implemented the approved Phase 14 scope from `docs/development-phases.md` section 18 for local release preparation: production database guidance, backend deployment configuration, frontend deployment configuration, security headers, secure bootstrap, and release documentation.
 - Explicit owner approval covered implementation and a subsequent GitHub push. Live Vercel deployment, live Neon configuration, and production smoke tests remain owner-controlled and were not performed by the agent.
 - No planning document was rewritten. No approved API path, role, ticket rule, attachment rule, or frontend visual direction was changed.
-- Phase 14 implementation changes are verified locally; commit/push status is recorded after the commit and push operations.
+- Phase 14 implementation changes were verified locally, committed as `243a0d8`, and pushed to `origin/main` with the previously authorized Phase 13 commit `b4868b9`.
 
 ### Files Created
 - Backend deployment: `apps/api/vercel.json` and `apps/api/.python-version`.
@@ -2185,6 +2186,8 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - `npm run build` from `apps/web` — passed; 1829 modules transformed; non-blocking Zod/Rollup annotation and chunk-size warnings only.
 - `npm run test:e2e` from `tests/e2e` — 20 passed, 0 failed, 0 skipped in 25.3s.
 - `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+- `git push origin main` from the repository root — `b418ef3..243a0d8  main -> main`; includes `5d9f1a4`, `b4868b9`, and `243a0d8`.
+- `git status --short --branch` after push — clean working tree and `main...origin/main` in sync before the final tracker record was added.
 
 ### Issues
 - Issue: Live Vercel/Neon deployment and production smoke tests cannot run until the owner enters environment values and deploys.
@@ -2199,7 +2202,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Pending: Owner approval is required before creating a release tag or performing any merge/deploy action.
 
 ### Next Steps
-1. Commit the verified Phase 14 changes and push the approved commits to GitHub.
+1. Commit the verified Phase 14 changes and push the approved commits to GitHub — completed; implementation commit `243a0d8` and Phase 13 commit `b4868b9` reached `origin/main`.
 2. Owner: create the Neon database role/database and copy pooled/direct connection strings from `docs/deployment.md`.
 3. Owner: create separate Vercel projects using roots `apps/api` and `apps/web`, then enter environment values from `docs/deployment.md`.
 4. Owner: apply migrations with the direct Neon URL, seed lookup data, and bootstrap the first administrator.
@@ -2215,7 +2218,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Changes: Incremental status updates and this Phase 14 preparation record; no existing section was removed.
 
 ### Approval Status
-- Phase 14 local deployment preparation: Implemented and fully verified on 2026-11-29.
-- Commit/push: Authorized by the project owner; exact commit hashes and push result recorded after execution.
+- Phase 14 local deployment preparation: Implemented, fully verified, committed as `243a0d8`, and pushed on 2026-11-29.
+- Commit/push: Completed under explicit owner authorization; `b4868b9` and `243a0d8` reached `origin/main`.
 - Live deployment: Not performed; remains with the project owner.
 
