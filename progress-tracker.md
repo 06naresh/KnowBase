@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings; production Neon migrations and lookup seed executed successfully; administrator and agent accounts created; deployed backend 500 root cause confirmed as an incorrect `DATABASE_URL` scheme in the Vercel Production environment; owner connected Vercel CLI access, the Production `DATABASE_URL` and `REFRESH_COOKIE_SECURE` values were corrected, fresh CLI deployments were promoted, and live API/SPA login smoke checks passed
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
@@ -61,7 +61,7 @@ This tracker records progress. It does not independently authorize implementatio
 | Agent portal workflow | Completed | Authoritative Phase 10 agent layout, dashboard, queue/filters, workspace, public replies, internal notes, assignment/status/priority controls, attachments, history, notifications, role guard, and tests implemented, verified, and committed as `b6ed83b` |
 | Admin portal workflow | Completed | Authoritative Phase 11 admin portal explicitly approved on 2026-11-29; guard, layout, dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, and settings fully implemented, verified, and committed as `51a1719` |
 | Automated testing | Completed for Phase 12 | Final clean run: backend 90 passed; frontend typecheck/build passed; Vitest 61 passed across 28 files; Playwright 10 passed (5 customer, 3 agent, 2 admin); `git diff --check` clean |
-| Deployment | In progress — release preparation complete locally | Separate Vercel backend/frontend configurations, Neon connection-string guidance, migration/bootstrap runbook, and hosting security headers are verified locally; live deployment and production smoke tests remain pending owner configuration |
+| Deployment | In progress — single-project Vercel Services deployment restored and smoke-tested | Production Neon migrations, administrator/agent accounts, Vercel environment corrections, and fresh CLI deployments completed; `/api/v1/health`, `/api/v1/ready`, `/openapi.json`, `/docs`, `/`, and admin/agent login returned 200; broader production role workflows remain pending |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
 
@@ -468,7 +468,7 @@ Testing must be recorded based on actual execution.
 | Admin E2E tests | Completed | Phase 13 full Playwright suite: 5 admin tests passed on 2026-11-29, including sign-in, non-admin denial, account management, article publishing, and FAQ publishing |
 | Accessibility tests | Not started | Pending |
 | Performance tests | Not started | Pending |
-| Production smoke tests | Not started | Pending |
+| Production smoke tests | Partial — API/SPA and login checks passed | Live checks on `https://knowbase-three.vercel.app` returned 200 for `/api/v1/health`, `/api/v1/ready`, `/openapi.json`, `/docs`, and `/`; admin and agent login returned 200 with a Secure/HttpOnly/SameSite=Lax refresh cookie; customer, ticket, attachment, KB/FAQ, and admin workflow smoke tests remain pending |
 
 For every completed testing category, record:
 
@@ -521,7 +521,7 @@ Security is a release requirement, not an optional enhancement.
 | Audit logging | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, Phase 7 content-management events, and Phase 11 read-only audit-log access verified |
 | Last-active-admin protection | Completed |
 | Account lifecycle session revocation | Completed |
-| Production HTTPS and cookie configuration | Prepared — production requires HTTPS, `REFRESH_COOKIE_SECURE=true`, explicit CORS, and documented `SameSite` selection; live HTTPS/cookie verification remains pending deployment |
+| Production HTTPS and cookie configuration | Completed for live API — Vercel HTTPS domain active, CORS restricted to `https://knowbase-three.vercel.app`, Production `REFRESH_COOKIE_SECURE=true`, and login responses set `knowbase_refresh` with Secure and HttpOnly flags |
 
 Critical security requirements must be verified with negative tests and direct API tests.
 
@@ -566,13 +566,13 @@ Database schema changes must be performed through approved migrations. Do not ma
 | Backend production configuration | Prepared — `apps/api/vercel.json`, `.python-version`, and `[tool.vercel]` entrypoint are verified locally |
 | Vercel backend project | Pending — root `apps/api` and settings are documented; project creation remains with owner |
 | Python runtime configuration | Completed locally — Python 3.12, FastAPI dependencies from `pyproject.toml`, function duration and bundle exclusions configured |
-| Backend environment variables | Prepared — all required production keys and values are documented with placeholders in `docs/deployment.md`; manual Vercel entry is pending |
+| Backend environment variables | Completed — Production `DATABASE_URL` uses `postgresql+psycopg` and the pooled Neon host; `REFRESH_COOKIE_SECURE=true`; CORS, frontend URL, and all required backend keys are present in Vercel |
 | Neon connection configuration | Prepared — pooled application URL and direct migration URL templates documented; real values remain outside Git |
-| Database migrations | Pending production execution — local database is at Alembic head; direct Neon command documented |
+| Database migrations | Completed — production Neon applied through Alembic to head `9c1d2e3f4a5b`; lookup seed is idempotent and up to date |
 | CORS configuration | Prepared — explicit production origins documented and locally validated; final deployed origins must be entered by owner |
-| Health endpoint | Completed locally — `/api/v1/health` covered by backend tests; live smoke test pending |
-| API documentation availability | Prepared locally — `/openapi.json` is available; live verification pending |
-| Production API smoke tests | Pending — requires deployed backend and real environment values |
+| Health endpoint | Completed — `/api/v1/health` returned 200 in production with `status: ok` |
+| API documentation availability | Completed — `/openapi.json` and `/docs` returned 200 on the production domain |
+| Production API smoke tests | Partial — health, readiness, OpenAPI, docs, and admin/agent login passed; broader endpoint workflow checks remain pending |
 
 ### 10.2 Frontend deployment
 
@@ -580,18 +580,18 @@ Database schema changes must be performed through approved migrations. Do not ma
 |---|---|
 | Frontend production build | Completed locally — `npm run build` passed with 1829 modules transformed |
 | Vercel frontend project | Pending — root `apps/web` and build/output settings are documented; project creation remains with owner |
-| Frontend environment variables | Prepared — `VITE_API_BASE_URL` and `VITE_CSRF_COOKIE_NAME` documented with placeholders |
-| Backend API URL configuration | Prepared — production frontend example points to the deployed backend API base URL |
+| Frontend environment variables | Completed — Production `VITE_API_BASE_URL=/api/v1` and CSRF cookie name are configured in Vercel Services |
+| Backend API URL configuration | Completed — production frontend build uses same-origin `/api/v1` through the Services rewrite |
 | SPA routing configuration | Completed locally — `apps/web/vercel.json` rewrites application routes to `/index.html` |
-| Production frontend smoke tests | Pending — requires deployed frontend and backend |
+| Production frontend smoke tests | Partial — `/` returned 200 and served the KnowBase SPA; authenticated role workflows remain pending |
 | Responsive production verification | Pending — local E2E mobile check passed; live verification pending |
 
 ### 10.3 Production verification
 
 | Task | Status |
 |---|---|
-| HTTPS verification | Pending — Vercel HTTPS is expected; live header/redirect verification remains |
-| Authentication workflow | Pending — production login/logout/refresh checks not yet run |
+| HTTPS verification | Completed — live checks used `https://knowbase-three.vercel.app` and succeeded without certificate or redirect failure |
+| Authentication workflow | Partial — admin and agent login returned 200 and set Secure/HttpOnly refresh cookies; logout and refresh workflows remain pending |
 | Customer ticket workflow | Pending — production customer checks not yet run |
 | Agent ticket workflow | Pending — production agent checks not yet run |
 | Admin workflow | Pending — production administrator checks not yet run |
@@ -599,7 +599,7 @@ Database schema changes must be performed through approved migrations. Do not ma
 | Knowledge base visibility | Pending — production published/draft checks not yet run |
 | FAQ visibility | Pending — production published/draft checks not yet run |
 | Account-management workflow | Pending — production RBAC and last-admin checks not yet run |
-| Production logging review | Pending — requires deployed runtime logs |
+| Production logging review | Completed — Vercel runtime logs isolated the `DATABASE_URL` and `REFRESH_COOKIE_SECURE` startup failures and confirmed the corrected deployment no longer exits during module import |
 | Backup and recovery review | Pending — requires Neon plan/backup configuration review |
 
 ---
@@ -2363,4 +2363,216 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Commit/push: Explicitly authorized by the owner; CI fix committed as `32ac81e` and Vercel Services configuration committed as `919ff4d`; both pushed to `origin/main`.
 - Owner confirmation: Received on 2026-11-29 for service names, public paths, public FastAPI docs routes, and the absence of service bindings.
 - Hosted deployment: Not performed by the agent; remains with the project owner.
+
+---
+
+## 40. Production database migration executed — 2026-11-29
+
+### Scope
+- Applied the existing Alembic migrations to the production Neon database used by the deployed `knowbase-three` Vercel Services project.
+- Ran the idempotent lookup-data seed process after the migration.
+- No application source code, Vercel configuration, Alembic revision, or committed file was changed by this operation.
+
+### Environment Handling
+- The owner added a `DATABASE_URL` to the gitignored local `.env`.
+- Its scheme was verified as `postgresql+psycopg` without printing credentials.
+- The supplied host was the Neon pooled endpoint; the migration command derived the corresponding direct endpoint by removing `-pooler` from the host and used it only for the local process.
+- The Vercel runtime `DATABASE_URL` remains pooled and was not changed.
+- No secret value was printed or committed.
+
+### Commands and Results
+- Masked `.env` inspection from the repository root — confirmed `scheme=postgresql+psycopg` and `endpoint=pooled`; local virtual environment was present.
+- `python -c` SQLAlchemy `SELECT 1` from `apps/api` with the derived direct URL — `connect=ok 1`.
+- `python -m alembic current` before upgrade — no revision applied.
+- `python -m alembic upgrade head` from `apps/api` — applied `65f42c016069` initial schema, `1fff41bb81a7` password reset tokens, and `9c1d2e3f4a5b` shared rate-limit counters.
+- `python -m alembic current` after upgrade — `9c1d2e3f4a5b (head)`.
+- Table verification query — 24 public tables present, including `alembic_version`, `users`, `roles`, `tickets`, `ticket_messages`, `ticket_internal_notes`, `ticket_attachments`, `knowledge_articles`, `faqs`, `audit_logs`, and `rate_limit_counters`.
+- `python ..\..\scripts\seed-database.py` from `apps/api` — `Seed data is up to date.`
+
+### Outstanding Items
+- Resolved: The first administrator was bootstrapped; see section 41. Passwords are not recorded here.
+- Automatic migration on future Vercel pushes has been discussed but not implemented or approved.
+- Live registration/login and admin smoke tests are blocked by a deployed backend 500; see section 41.
+
+### Decisions Required
+- Resolved: Owner supplied the administrator email and password; bootstrap completed.
+- Pending: Owner approval before implementing automatic production migrations on push.
+
+### Next Steps
+1. Bootstrap the first administrator with `scripts/bootstrap_admin.py` — completed; see section 41.
+2. Fix the deployed backend runtime configuration so health/login stop returning 500.
+3. Verify registration, login, refresh, and admin sign-in on `https://knowbase-three.vercel.app`.
+4. If desired, approve and implement the planned `apps/api/scripts/deploy_setup.py` plus Vercel `buildCommand` for automatic migrations.
+
+### Approval Status
+- Production migration and seed: Executed under the owner's explicit instruction on 2026-11-29.
+- Source changes: None.
+- Tracker record: Added incrementally; commit/push not yet authorized for this record.
+
+---
+
+## 41. Administrator and agent account creation — 2026-11-29
+
+### Scope
+- Created the first administrator with the email supplied by the owner.
+- Created one AGENT account through the existing administrator workflow service logic.
+- No source code, Vercel configuration, or schema was changed.
+
+### Accounts Created
+- Administrator: `admin@knowbase.com`, role `ADMIN`.
+- Agent: `agent@knowbase.com`, role `AGENT`, id `c5b80177-4cc8-47ad-b554-66a0b6bc7240`.
+- The owner supplied the administrator password. The agent password was generated with `secrets.token_urlsafe(18)` and displayed once in the conversation.
+- No password or password hash is recorded in this tracker or in Git.
+
+### Commands and Results
+- Administrator bootstrap from `apps/api` using the derived direct Neon URL and `scripts/bootstrap_admin.py` — output confirmed `BOOTSTRAP_ADMIN_EMAIL=admin@knowbase.com`, role `ADMIN`; supplied password was not displayed.
+- Agent creation through `app.services.users.create_user` with `AdminCreateUserRequest(role="AGENT")` and the new administrator as actor — returned id, email, and role above; audit event and account-created notification were written by the service.
+- Local FastAPI import check — `import=ok`, 85 routes, so the source code imports successfully with the local environment.
+- `GET https://knowbase-three.vercel.app/api/v1/health` — `500 FUNCTION_INVOCATION_FAILED`.
+- `POST https://knowbase-three.vercel.app/api/v1/auth/login` — `500 FUNCTION_INVOCATION_FAILED`.
+- After the owner edited `DATABASE_URL`, `VITE_API_BASE_URL`, and `CORS_ORIGINS` and redeployed, `/api/v1/health`, `/api/v1/ready`, and `/openapi.json` still returned `500 FUNCTION_INVOCATION_FAILED`, so the remaining cause is still unresolved runtime configuration.
+- Vercel CLI inspection was attempted but could not resolve the project scope; no environment values were read or printed.
+
+### Blocking Issue
+- The deployed backend was failing before requests could reach application logic because `Settings` validation failed during import.
+- Runtime logs supplied by the owner confirmed the exact cause: Vercel Production `DATABASE_URL` still begins with `postgresql://` instead of the required `postgresql+psycopg://`.
+- The log also showed a duplicated `sslmode=require` query parameter in the runtime value.
+- See section 42 for the confirmed diagnosis and owner-side remediation steps.
+- Resolved in section 43 after the owner connected Vercel CLI access and the Production environment was corrected.
+
+### Decisions Required
+- Resolved: Owner supplied Vercel Runtime Logs; the exact invalid variable value shape was identified without printing credentials.
+- Pending: Owner must correct `DATABASE_URL` in the Production environment of Vercel project `knowbase` under team `naresh-dev1`, then redeploy.
+- Pending: Owner should consider rotating the weak administrator password after login is restored.
+
+### Next Steps
+1. Open Vercel Runtime Logs for the `FUNCTION_INVOCATION_FAILED` request and identify the settings/import error — completed; see section 42.
+2. Add or correct the required backend environment variables in the Vercel project and redeploy.
+3. Verify `GET /api/v1/health`, then sign in as the administrator and agent.
+4. Optionally rotate the administrator password through the authenticated profile/admin workflow.
+
+### Documentation Updated
+- File: `progress-tracker.md`.
+- Changes: Added this account-creation and runtime-failure record without removing prior history.
+
+### Approval Status
+- Account creation: Executed under explicit owner instruction on 2026-11-29.
+- Secrets: Not committed or recorded; agent password displayed once only.
+- Tracker record: Added incrementally; commit/push not yet authorized for this record or the preceding migration record.
+
+---
+
+## 42. Deployed backend failure root cause confirmed — 2026-11-29
+
+### Scope
+- Diagnosed the persisted `500 FUNCTION_INVOCATION_FAILED` responses from the deployed FastAPI service.
+- No source code, Vercel configuration, database, or environment value was changed by the agent.
+
+### Evidence
+- The owner supplied Vercel Runtime Logs for project `knowbase` (`prj_KQsDayC6sVnEu3dqp6pufGz81eWz`), team `naresh-dev1`, domain `knowbase-three.vercel.app`.
+- Every failure occurred during module import in `app/db/session.py` → `app/core/config.py` → `Settings()`.
+- Pydantic reported one validation error for `DATABASE_URL`.
+- The masked input value in the log began with `postgresql://`, not `postgresql+psycopg://`.
+- The masked input value also appeared to contain `sslmode=require` twice.
+- Failures appeared on multiple deployments and domains, including `knowbase-three.vercel.app`, `knowbase-f5vagyrpj-naresh-dev1.vercel.app`, and `knowbase-9gq087urg-naresh-dev1.vercel.app`.
+
+### Diagnosis
+- The backend error is caused by the Vercel Production `DATABASE_URL` value, not by missing tables, authentication, CORS, or frontend routing.
+- The local database migration used the correct `postgresql+psycopg` scheme, so the production schema is present.
+- `VITE_API_BASE_URL` only affects the browser bundle and `CORS_ORIGINS` only affects browser response headers; neither can fix this backend import failure.
+- The approved backend configuration intentionally requires the SQLAlchemy psycopg 3 driver prefix; changing code to accept `postgresql://` would weaken an approved validation boundary and is not recommended.
+
+### Owner-Side Remediation
+1. Open `https://vercel.com/naresh-dev1/knowbase/settings/environment-variables`.
+2. Edit the `DATABASE_URL` variable for the Production environment. The project name is `knowbase`; `knowbase-three` is the domain, not the project name.
+3. Delete or replace any stale `DATABASE_URL` rows still containing `postgresql://`.
+4. Set the value to a single URL with this shape:
+
+   ```text
+   postgresql+psycopg://<USER>:<URL_ENCODED_PASSWORD>@<ENDPOINT_ID>-pooler.<REGION>.aws.neon.tech/<DATABASE>?sslmode=require&channel_binding=require
+   ```
+
+5. Use the Neon pooled host for Vercel runtime. URL-encode special characters in the password. Keep only one `sslmode` parameter.
+6. Redeploy with a fresh build so the corrected environment variable is applied to the runtime.
+7. Recheck `GET https://knowbase-three.vercel.app/api/v1/health`.
+
+### Current Status
+- Root cause: Confirmed.
+- Fix owner: Vercel Production environment value correction and fresh redeploy.
+- Post-diagnosis live check: `GET https://knowbase-three.vercel.app/api/v1/health` still returned `500 FUNCTION_INVOCATION_FAILED` with request id `c7rth-1795945268041-54d1c7565e67`, so the corrected Vercel value has not reached the active production deployment.
+- The owner re-pasted the same `2026-11-29T08:59:00.000Z` to `2026-11-29T09:29:00.000Z` log window; it contains the earlier deployment ids and does not show a corrected deployment.
+- Code/config change required from repository: None.
+- Commit/push: Not applicable.
+- Resolution: Vercel CLI access was connected by the owner; Production `DATABASE_URL` was verified correct, `REFRESH_COOKIE_SECURE` was corrected to `true`, and fresh CLI deployments restored the API. See section 43.
+
+### Approval Status
+- Diagnosis: Performed from owner-supplied runtime logs on 2026-11-29.
+- Secrets: No credentials were printed, copied into this tracker, or committed.
+- Tracker record: Added incrementally; commit/push not yet authorized for this record or the preceding records.
+
+---
+
+## 43. Production runtime restored via Vercel CLI — 2026-11-29
+
+### Scope
+- Diagnosed and fixed the deployed FastAPI `500 FUNCTION_INVOCATION_FAILED` failures after the owner connected Vercel CLI access.
+- Corrected Vercel Production environment values and promoted fresh deployments from a clean Git archive of `HEAD`.
+- No application source code, API contract, schema, migration, dependency, committed Vercel configuration, or Git commit was changed.
+- The only working-tree change from this task is this incremental `progress-tracker.md` update.
+
+### CLI Access and Environment Verification
+- `npx --yes vercel@latest whoami` — `06naresh`.
+- `npx --yes vercel@latest env ls --scope naresh-dev1 --project prj_KQsDayC6sVnEu3dqp6pufGz81eWz` — confirmed project `naresh-dev1/knowbase` and all required Production/Preview variables.
+- Production `vercel env pull` into a temporary ignored file, with values masked after inspection, confirmed:
+  - `DATABASE_URL` scheme: `postgresql+psycopg`.
+  - Host: pooled Neon endpoint.
+  - `sslmode` count: 1.
+  - `channel_binding` present.
+  - `CORS_ORIGINS=https://knowbase-three.vercel.app`.
+  - `VITE_API_BASE_URL=/api/v1`.
+- No secret value was printed, copied into this tracker, or committed.
+
+### Diagnosed Runtime Errors
+- First fresh production deployment: `dpl_8Ww29vgdGFkkaM41Xdoey8yg4r15`.
+- Runtime logs showed the old `DATABASE_URL must use the postgresql+psycopg driver` error was gone.
+- The new import failure was:
+  - `ValidationError: 1 validation error for Settings`
+  - `Value error, REFRESH_COOKIE_SECURE must be enabled in production`
+- `apps/api/app/core/config.py` intentionally rejects non-production-safe cookie settings when `ENVIRONMENT=production`; the code was not weakened.
+
+### Environment Fix and Deployment
+- Corrected the Vercel Production value with:
+  - `npx vercel env add REFRESH_COOKIE_SECURE production --scope naresh-dev1 --project prj_KQsDayC6sVnEu3dqp6pufGz81eWz --force --sensitive --value true`
+  - CLI result: `Overrode REFRESH_COOKIE_SECURE`, Project `naresh-dev1/knowbase`, Environment `Production`, Type `Secret`.
+- Created a clean deployment archive from `git archive HEAD` so uncommitted tracker edits were excluded.
+- Final production deployment: `dpl_45qSEqn7ZjNfXuTHMkqr6q5oEgeo`.
+- Deployment result: `READY`, target `production`, aliased to `https://knowbase-three.vercel.app`.
+
+### Commands and Live Results
+- `GET https://knowbase-three.vercel.app/api/v1/health` — `200`, body `{"status":"ok","service":"knowbase-api","environment":"production"}`.
+- `GET https://knowbase-three.vercel.app/api/v1/ready` — `200`, body `{"status":"ready","service":"knowbase-api","environment":"production"}`.
+- `GET https://knowbase-three.vercel.app/openapi.json` — `200`, OpenAPI `3.1.0`, title `KnowBase API`.
+- `GET https://knowbase-three.vercel.app/docs` — `200`, served Swagger UI HTML.
+- `GET https://knowbase-three.vercel.app/` — `200`, served the KnowBase SPA HTML.
+- `POST https://knowbase-three.vercel.app/api/v1/auth/login` for `admin@knowbase.com` — `200`, response key `data`; `knowbase_refresh` cookie flags: `Secure`, `HttpOnly`, `SameSite=lax`.
+- `POST https://knowbase-three.vercel.app/api/v1/auth/login` for `agent@knowbase.com` — `200`, response key `data`; same refresh-cookie flags.
+- Access tokens and cookie values were not printed or stored.
+
+### Security and Configuration Outcomes
+- The approved `postgresql+psycopg` driver requirement was preserved.
+- Production secure-cookie validation was satisfied with `REFRESH_COOKIE_SECURE=true` rather than by relaxing backend validation.
+- CORS remains restricted to the production domain.
+- Refresh cookies are Secure and HttpOnly in the live login responses.
+- Production database traffic uses the Neon pooled endpoint; migrations continue to use the direct endpoint and are not run automatically by Vercel.
+
+### Outstanding Items
+- Rotate the weak administrator password after first use; the password was owner-supplied and is not recorded here.
+- Run broader production smoke tests for registration, refresh/logout, customer/agent/admin ticket workflows, attachments, KB/FAQ, and account management.
+- Automatic migration on future Vercel pushes remains unapproved and unimplemented.
+- The tracker updates are uncommitted; commit/push requires explicit owner authorization.
+
+### Approval Status
+- Owner explicitly requested log inspection and a fix after connecting Vercel CLI access.
+- Environment correction and production redeploy were executed under that instruction.
+- No Git commit, push, merge, or release tag was performed for this task.
 
