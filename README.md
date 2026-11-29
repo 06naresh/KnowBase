@@ -66,7 +66,7 @@ npm run typecheck --prefix apps/web
 - Frontend: TypeScript check, Vitest suite, and production Vite build.
 - E2E: Playwright Chromium workflow suite with mocked API responses.
 
-CI generates a temporary RSA key and uses only local test databases. No production credentials or Neon connection strings are used.
+CI generates a temporary RSA key and uses only local test databases. No production credentials or Neon connection strings are used. The frontend job uses an absolute localhost API placeholder so URL assertions are valid; the E2E job uses a relative API path with mocked routes.
 
 ## Helper scripts
 
