@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI workflow added locally and awaiting commit/push
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d`, pushed to `origin/main`, and awaiting first hosted-run review
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
@@ -2254,21 +2254,22 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Tests Executed
 - `python -c "import yaml, pathlib; ... yaml.safe_load(...)"` from `apps/api` — workflow YAML parsed successfully with three jobs: backend, frontend, and e2e.
-- GitHub-hosted execution has not yet run because the workflow and this tracker record are not committed or pushed.
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+- `git push origin main` from the repository root — `df7842f..3d5096d  main -> main`; includes the CI workflow and documentation updates.
+- The first GitHub-hosted CI run was triggered by the push but has not been inspected by the agent.
 
 ### Issues
-- Issue: The actual GitHub Actions run cannot be verified until the workflow is committed and pushed.
+- Issue: The first hosted GitHub Actions run still requires review; local verification covered workflow syntax only.
 - Issue: The E2E job downloads Chromium system dependencies on every run; this is intentional for reliability but increases setup time.
 - Issue: No production deployment or smoke test is performed by this pipeline.
 
 ### Decisions Required
-- None for implementation. Explicit authorization is still required before committing or pushing this CI workflow.
+- Resolved: The project owner explicitly authorized committing and pushing the CI workflow.
 
 ### Next Steps
-1. Review the workflow and documentation changes.
-2. Commit and push `.github/workflows/ci.yml`, `README.md`, and `progress-tracker.md` when authorized.
-3. Confirm the first GitHub Actions run on the pushed branch or pull request.
-4. Address any runner-specific failures from the first live CI execution.
+1. Review the first GitHub Actions run for the pushed commit `3d5096d`.
+2. Address any runner-specific failures from the first live CI execution.
+3. No further CI implementation action is pending.
 
 ### Documentation Updated
 - File: `README.md`.
@@ -2277,7 +2278,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Changes: Added this CI record without removing existing project history.
 
 ### Approval Status
-- CI workflow: Implemented and locally YAML-validated on 2026-11-29.
-- Commit/push: Not performed for this CI change; awaiting explicit authorization.
-- GitHub execution: Pending push and first live run.
+- CI workflow: Implemented, locally YAML-validated, committed as `3d5096d`, and pushed to `origin/main` on 2026-11-29.
+- Commit/push: Completed under explicit owner authorization.
+- GitHub execution: Triggered by the push; first hosted run remains to be reviewed.
 
