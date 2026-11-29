@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -63,6 +64,14 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = Field(..., alias="SMTP_PASSWORD")
     smtp_from_email: str = Field(..., alias="SMTP_FROM_EMAIL")
     smtp_use_tls: bool = Field(..., alias="SMTP_USE_TLS")
+
+    @field_validator("database_url")
+    @classmethod
+    def require_approved_driver(cls, value: str) -> str:
+        """Require the approved psycopg driver for every environment."""
+        if not value.startswith("postgresql+psycopg://"):
+            raise ValueError("DATABASE_URL must use the postgresql+psycopg driver")
+        return value
 
     @field_validator("test_database_url")
     @classmethod
@@ -140,8 +149,16 @@ class Settings(BaseSettings):
 
     def model_post_init(self, __context) -> None:
         """Apply production-specific security requirements."""
-        if self.environment == "production" and not self.refresh_cookie_secure:
+        if self.environment != "production":
+            return
+        if not self.refresh_cookie_secure:
             raise ValueError("REFRESH_COOKIE_SECURE must be enabled in production")
+
+        sslmode = parse_qs(urlparse(self.database_url).query).get("sslmode", [""])[0]
+        if sslmode.lower() not in {"require", "verify-full"}:
+            raise ValueError(
+                "DATABASE_URL must include sslmode=require or sslmode=verify-full in production"
+            )
 
 
 @lru_cache

@@ -79,6 +79,33 @@ def test_test_database_url_rejects_production_database() -> None:
         )
 
 
+def test_database_url_requires_psycopg_driver() -> None:
+    with pytest.raises(ValidationError):
+        build_settings(DATABASE_URL="postgresql://user:password@localhost:5432/knowbase")
+
+
+def test_production_requires_tls_database_url() -> None:
+    with pytest.raises(ValidationError):
+        build_settings(
+            ENVIRONMENT="production",
+            DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/knowbase",
+            REFRESH_COOKIE_SECURE=True,
+        )
+
+
+def test_production_accepts_neon_pooled_database_url() -> None:
+    settings = build_settings(
+        ENVIRONMENT="production",
+        DATABASE_URL=(
+            "postgresql+psycopg://user:password@ep-example-pooler.us-east-2.aws.neon.tech/"
+            "knowbase?sslmode=require&channel_binding=require"
+        ),
+        REFRESH_COOKIE_SECURE=True,
+    )
+
+    assert settings.environment == "production"
+
+
 def test_only_rs256_is_accepted() -> None:
     with pytest.raises(ValidationError):
         build_settings(JWT_ALGORITHM="HS256")

@@ -4,8 +4,8 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and uncommitted pending explicit authorization
-**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented and fully verified locally, with commit/push pending
+**Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-29
 
 ---
@@ -61,7 +61,7 @@ This tracker records progress. It does not independently authorize implementatio
 | Agent portal workflow | Completed | Authoritative Phase 10 agent layout, dashboard, queue/filters, workspace, public replies, internal notes, assignment/status/priority controls, attachments, history, notifications, role guard, and tests implemented, verified, and committed as `b6ed83b` |
 | Admin portal workflow | Completed | Authoritative Phase 11 admin portal explicitly approved on 2026-11-29; guard, layout, dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, and settings fully implemented, verified, and committed as `51a1719` |
 | Automated testing | Completed for Phase 12 | Final clean run: backend 90 passed; frontend typecheck/build passed; Vitest 61 passed across 28 files; Playwright 10 passed (5 customer, 3 agent, 2 admin); `git diff --check` clean |
-| Deployment | Not started | Requires implementation approval |
+| Deployment | In progress — release preparation complete locally | Separate Vercel backend/frontend configurations, Neon connection-string guidance, migration/bootstrap runbook, and hosting security headers are verified locally; live deployment and production smoke tests remain pending owner configuration |
 
 **Important:** A design marked Approved does not mean the feature has been implemented.
 
@@ -229,10 +229,10 @@ A phase must not be marked complete until its deliverables and acceptance criter
 | 10 | Admin dashboard and administration features | Completed — authorized Phase 11 scope implemented, verified, and committed as `51a1719` |
 | 11 | Frontend public website and authentication (authoritative Phase 8) | Completed |
 | 12 | Notifications and supporting functionality | Completed — minimal customer notification APIs/UI from authoritative Phase 9 and agent notification UI from authoritative Phase 10 extended with Phase 12 server-generated notifications, unread bell, and cross-feature cache invalidation; implemented, verified, and committed as `a205ae7` |
-| 13 | Testing, security, and quality assurance | Not started |
-| 14 | Deployment and release verification | Not started |
+| 13 | Testing, security, and quality assurance | Completed — implemented, fully verified, and committed as `b4868b9` |
+| 14 | Deployment and release verification | In progress — approved deployment artifacts and documentation implemented and verified locally; live Vercel/Neon deployment and smoke tests pending |
 
-**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, committed as `b6ed83b`, and recorded in section 29; authoritative Phase 11 — admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, committed as `51a1719`, and recorded in sections 31–32; authoritative Phase 12 — notifications and final integration — was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 33–34, and committed as `a205ae7`. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
+**Phase mapping note:** `docs/development-phases.md` is the authoritative phase definition. This tracker retains a finer-grained breakdown (for example, separating ticket messages from ticket management and splitting frontend portals). Authoritative Phase 8 — public website and authentication — is recorded in row 11 and completed; authoritative Phase 9 — customer portal — was explicitly approved on 2026-11-29, implemented, verified, committed as `3b77e13`, and recorded in section 28; authoritative Phase 10 — agent portal — was explicitly approved, implemented, verified, committed as `b6ed83b`, and recorded in section 29; authoritative Phase 11 — admin portal — was explicitly approved on 2026-11-29, implemented, fully verified, committed as `51a1719`, and recorded in sections 31–32; authoritative Phase 12 — notifications and final integration — was explicitly approved on 2026-11-29, implemented, fully verified, recorded in sections 33–34, and committed as `a205ae7`. Authoritative Phase 13 — testing, security, and quality assurance — was explicitly approved, implemented, fully verified, and committed as `b4868b9`, and is recorded in section 36. Authoritative Phase 14 — deployment and production release — was explicitly approved on 2026-11-29; its local release-preparation scope is recorded in section 37. Remaining phase labels still require reconciliation under KB-008. This note does not authorize any scope change.
 
 ### Phase completion rules
 
@@ -461,11 +461,11 @@ Testing must be recorded based on actual execution.
 | Last-active-admin concurrency tests | Completed | Phase 4 PostgreSQL advisory-lock concurrency test passed |
 | KB/FAQ visibility and sanitization tests | Completed | Phase 7 tests cover published-only public reads, administrative authorization, allowlist HTML sanitization, duplicate slugs, search/filtering/pagination, related articles, publication changes, and audit records |
 | Audit logging tests | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, Phase 7 content-management events, and Phase 11 read-only audit-log list/detail/filter/pagination verified |
-| Frontend component tests | Completed | Final clean Phase 12 Vitest/RTL suite: 61 passed across 28 files on 2026-11-29, 0 failed, 0 skipped; Node `--localstorage-file` warnings are non-blocking |
+| Frontend component tests | Completed | Final clean Vitest/RTL suite after Phase 13: 67 passed across 29 files on 2026-11-29, 0 failed, 0 skipped; Node `--localstorage-file` warnings are non-blocking |
 | Admin frontend component tests | Completed | Dashboard, users, roles, tickets, categories, knowledge, FAQs, audit logs, settings, guard, and login-redirect tests all passed in the final 56-test suite |
-| Customer E2E tests | Completed | Phase 9 Playwright customer workflow suite: 5 passed on 2026-11-29 during final Phase 12 verification, including notification-bell visibility |
-| Agent E2E tests | Completed | Phase 10 Playwright agent workflow suite plus Phase 12 unread-bell workflow: 3 passed on 2026-11-29 during final Phase 12 verification |
-| Admin E2E tests | Completed | Phase 11 Playwright admin sign-in redirect and non-admin denial: 2 passed in the final 10-test full suite |
+| Customer E2E tests | Completed | Phase 13 full Playwright suite: 8 customer tests passed on 2026-11-29, including registration, ticket workflow, attachments, isolation, and notification-bell visibility |
+| Agent E2E tests | Completed | Phase 13 full Playwright suite: 3 agent tests passed on 2026-11-29, including filtered queue work and unread-bell navigation |
+| Admin E2E tests | Completed | Phase 13 full Playwright suite: 5 admin tests passed on 2026-11-29, including sign-in, non-admin denial, account management, article publishing, and FAQ publishing |
 | Accessibility tests | Not started | Pending |
 | Performance tests | Not started | Pending |
 | Production smoke tests | Not started | Pending |
@@ -515,13 +515,13 @@ Security is a release requirement, not an optional enhancement.
 | XSS protection | Partial — Phase 7 sanitizes KB/FAQ rich HTML with a backend allowlist; Phase 8 adds a frontend allowlist sanitizer with passing safe-rendering tests; global output-encoding review remains pending |
 | Published-content enforcement | Completed | Phase 7 public KB/FAQ endpoints apply published/active visibility in backend queries and detail checks |
 | Content-management authorization | Completed | Phase 7 management endpoints require `knowledge.manage` or `faq.manage`; customer and agent denial tests pass |
-| Rate limiting | Not started |
-| Secure response headers | Partial — Phase 6 attachment downloads set `X-Content-Type-Options: nosniff` and safe `Content-Disposition`; global headers remain pending |
+| Rate limiting | Completed — Phase 13 added PostgreSQL-backed fixed-window counters for login, password reset, refresh, ticket creation, upload, and search routes; shared counters work across serverless instances |
+| Secure response headers | Completed — Phase 13 added global API security headers and production-only HSTS; Phase 14 added frontend hosting headers in `apps/web/vercel.json` |
 | Secret management | Completed |
 | Audit logging | Completed | Phase 4 account-management, Phase 5 ticket lifecycle/assignment, Phase 6 attachment upload/delete, Phase 7 content-management events, and Phase 11 read-only audit-log access verified |
 | Last-active-admin protection | Completed |
 | Account lifecycle session revocation | Completed |
-| Production HTTPS and cookie configuration | Not started |
+| Production HTTPS and cookie configuration | Prepared — production requires HTTPS, `REFRESH_COOKIE_SECURE=true`, explicit CORS, and documented `SameSite` selection; live HTTPS/cookie verification remains pending deployment |
 
 Critical security requirements must be verified with negative tests and direct API tests.
 
@@ -550,8 +550,8 @@ Critical security requirements must be verified with negative tests and direct A
 | Verify Phase 10 ticket/assignment/note/notification data access | Completed | Phase 10 reused existing API-backed ticket data; no schema change or migration was required |
 | Verify Phase 11 admin/report/audit/category data access | Completed | Phase 11 reused existing user, ticket, assignment, audit, content, and category tables; no schema change or migration was required |
 | Verify Phase 12 notification data access | Completed | Phase 12 reused the existing `notifications` table and owner-scoped API; notification creation is an internal service side effect in the caller's transaction, with no schema change or migration |
-| Configure Neon production database | Not started |
-| Validate production migrations | Not started |
+| Configure Neon production database | Prepared — `docs/deployment.md` documents pooled application and direct migration URLs, TLS requirements, role/database placeholders, and environment separation; manual Neon configuration remains pending |
+| Validate production migrations | Pending — `apps/api` is at local Alembic head and production migration commands are documented for direct Neon URL execution; no production migration was executed |
 
 Database schema changes must be performed through approved migrations. Do not make undocumented production schema changes.
 
@@ -563,44 +563,44 @@ Database schema changes must be performed through approved migrations. Do not ma
 
 | Task | Status |
 |---|---|
-| Backend production configuration | Not started |
-| Vercel backend project | Not started |
-| Python runtime configuration | Not started |
-| Backend environment variables | Not started |
-| Neon connection configuration | Not started |
-| Database migrations | Not started |
-| CORS configuration | Not started |
-| Health endpoint | Not started |
-| API documentation availability | Not started |
-| Production API smoke tests | Not started |
+| Backend production configuration | Prepared — `apps/api/vercel.json`, `.python-version`, and `[tool.vercel]` entrypoint are verified locally |
+| Vercel backend project | Pending — root `apps/api` and settings are documented; project creation remains with owner |
+| Python runtime configuration | Completed locally — Python 3.12, FastAPI dependencies from `pyproject.toml`, function duration and bundle exclusions configured |
+| Backend environment variables | Prepared — all required production keys and values are documented with placeholders in `docs/deployment.md`; manual Vercel entry is pending |
+| Neon connection configuration | Prepared — pooled application URL and direct migration URL templates documented; real values remain outside Git |
+| Database migrations | Pending production execution — local database is at Alembic head; direct Neon command documented |
+| CORS configuration | Prepared — explicit production origins documented and locally validated; final deployed origins must be entered by owner |
+| Health endpoint | Completed locally — `/api/v1/health` covered by backend tests; live smoke test pending |
+| API documentation availability | Prepared locally — `/openapi.json` is available; live verification pending |
+| Production API smoke tests | Pending — requires deployed backend and real environment values |
 
 ### 10.2 Frontend deployment
 
 | Task | Status |
 |---|---|
-| Frontend production build | Not started |
-| Vercel frontend project | Not started |
-| Frontend environment variables | Not started |
-| Backend API URL configuration | Not started |
-| SPA routing configuration | Not started |
-| Production frontend smoke tests | Not started |
-| Responsive production verification | Not started |
+| Frontend production build | Completed locally — `npm run build` passed with 1829 modules transformed |
+| Vercel frontend project | Pending — root `apps/web` and build/output settings are documented; project creation remains with owner |
+| Frontend environment variables | Prepared — `VITE_API_BASE_URL` and `VITE_CSRF_COOKIE_NAME` documented with placeholders |
+| Backend API URL configuration | Prepared — production frontend example points to the deployed backend API base URL |
+| SPA routing configuration | Completed locally — `apps/web/vercel.json` rewrites application routes to `/index.html` |
+| Production frontend smoke tests | Pending — requires deployed frontend and backend |
+| Responsive production verification | Pending — local E2E mobile check passed; live verification pending |
 
 ### 10.3 Production verification
 
 | Task | Status |
 |---|---|
-| HTTPS verification | Not started |
-| Authentication workflow | Not started |
-| Customer ticket workflow | Not started |
-| Agent ticket workflow | Not started |
-| Admin workflow | Not started |
-| Attachment upload and download | Not started |
-| Knowledge base visibility | Not started |
-| FAQ visibility | Not started |
-| Account-management workflow | Not started |
-| Production logging review | Not started |
-| Backup and recovery review | Not started |
+| HTTPS verification | Pending — Vercel HTTPS is expected; live header/redirect verification remains |
+| Authentication workflow | Pending — production login/logout/refresh checks not yet run |
+| Customer ticket workflow | Pending — production customer checks not yet run |
+| Agent ticket workflow | Pending — production agent checks not yet run |
+| Admin workflow | Pending — production administrator checks not yet run |
+| Attachment upload and download | Pending — production BYTEA authorization checks not yet run |
+| Knowledge base visibility | Pending — production published/draft checks not yet run |
+| FAQ visibility | Pending — production published/draft checks not yet run |
+| Account-management workflow | Pending — production RBAC and last-admin checks not yet run |
+| Production logging review | Pending — requires deployed runtime logs |
+| Backup and recovery review | Pending — requires Neon plan/backup configuration review |
 
 ---
 
@@ -2042,7 +2042,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Implemented the approved Phase 13 scope from `docs/development-phases.md` section 17 (sections 17.1–17.6): review test gaps, review security and performance gaps, fix safe defects, add missing coverage, and report release-readiness findings.
 - No separate Phase 13 feature implementation Markdown was supplied; the authoritative development-phase document and explicit owner approval defined the scope.
 - Preserved all approved API paths, request/response schemas, role definitions, ticket lifecycle rules, attachment rules, and frontend visual direction.
-- Phase 13 changes remain uncommitted. No push, merge, or deployment was performed.
+- Phase 13 changes were committed as `b4868b9` after explicit owner authorization. No push, merge, or deployment was performed as part of Phase 13.
 
 ### Files Created
 - Backend migration: `apps/api/alembic/versions/9c1d2e3f4a5b_add_rate_limit_counters.py`.
@@ -2097,7 +2097,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 
 ### Issues
 - Issue: Production HTTPS, frontend hosting security headers, and production smoke tests remain Phase 14/deployment work and are not locally verifiable.
-- Issue: Final release approval has not been obtained.
+- Issue: Final live release approval and production deployment remain pending; Phase 14 local deployment preparation was subsequently approved by the project owner.
 - Issue: A local administrator account was created for manual testing through a one-off controlled bootstrap script outside Git; no public administrator-registration endpoint was added. Credentials were provided directly to the project owner and are intentionally not stored in this tracker.
 - Issue: Local rate-limit values are intentionally high so automated tests are not throttled; deployment values must be set explicitly through environment configuration.
 - Issue: Pytest reports one non-blocking Starlette/AnyIO deprecation warning.
@@ -2105,18 +2105,18 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: Vite build emitted non-blocking Zod/Rollup annotation and chunk-size warnings; no source error was reported.
 - Issue: No configured backend lint or type-check tool was run because none is defined in `apps/api/pyproject.toml`; no lint tool was added in Phase 13.
 - Issue: Playwright workflows use mocked API responses and do not exercise production credentials.
-- Issue: Phase 13 changes are verified but uncommitted. No push, merge, or deployment has been authorized or performed.
+- Issue: Phase 13 changes were verified and subsequently committed as `b4868b9`; no Phase 13 push, merge, or deployment was performed.
 
 ### Decisions Required
-- Decision: Explicit authorization to commit the verified Phase 13 changes, if desired.
-- Decision: Explicit release approval and Phase 14/deployment authorization for production HTTPS, hosting headers, and production smoke tests.
-- Reason: Implementation and verification are complete locally, but project rules require explicit authorization for commits and deployment work.
+- Resolved: Explicit authorization to commit the verified Phase 13 changes was granted, and the commit was created as `b4868b9`.
+- Resolved for local preparation: Explicit Phase 14 deployment authorization was granted for Vercel/Neon configuration, hosting headers, and production smoke-test planning.
+- Pending: Live production deployment and smoke tests require the owner to enter environment values in Vercel and deploy.
 
 ### Next Steps
-1. Commit the Phase 13 changes only if explicitly authorized by the project owner.
-2. Configure production rate-limit and security environment values before any deployment.
-3. Complete Phase 14 deployment checks, including HTTPS, hosting security headers, and production smoke tests, only after explicit approval.
-4. Do not push, merge, or deploy without explicit authorization.
+1. Record the Phase 13 commit in this tracker — completed.
+2. Configure production rate-limit and security environment values before any deployment — documented in `docs/deployment.md`, manual entry pending.
+3. Complete Phase 14 live deployment checks, including HTTPS, hosting security headers, and production smoke tests, after Vercel deployment.
+4. Do not merge or deploy on behalf of the owner; only the explicitly approved GitHub push is authorized.
 
 ### Documentation Updated
 - File: `progress-tracker.md`.
@@ -2124,6 +2124,98 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - No planning document was rewritten and no approved requirement was removed.
 
 ### Approval Status
-- Phase 13: Implemented and fully verified on 2026-11-29; awaiting explicit commit authorization.
-- Commit, push, merge, and deployment: Not authorized or performed for Phase 13.
+- Phase 13: Implemented, fully verified, and committed as `b4868b9` on 2026-11-29.
+- Commit: Completed for Phase 13 after explicit authorization.
+- Push, merge, and deployment: Not performed as part of Phase 13; later owner authorization covers only a GitHub push of the approved commits, not deployment.
+
+---
+
+## 37. Phase 14 Deployment and Production Release Preparation — 2026-11-29
+
+### Feature Scope
+- Implemented the approved Phase 14 scope from `docs/development-phases.md` section 18 for local release preparation: production database guidance, backend deployment configuration, frontend deployment configuration, security headers, secure bootstrap, and release documentation.
+- Explicit owner approval covered implementation and a subsequent GitHub push. Live Vercel deployment, live Neon configuration, and production smoke tests remain owner-controlled and were not performed by the agent.
+- No planning document was rewritten. No approved API path, role, ticket rule, attachment rule, or frontend visual direction was changed.
+- Phase 14 implementation changes are verified locally; commit/push status is recorded after the commit and push operations.
+
+### Files Created
+- Backend deployment: `apps/api/vercel.json` and `apps/api/.python-version`.
+- Backend tests: `apps/api/tests/test_database_engine.py` and `apps/api/tests/test_bootstrap_admin.py`.
+- Secure bootstrap: `scripts/bootstrap_admin.py`.
+- Frontend deployment: `apps/web/vercel.json` and `apps/web/public/theme-init.js`.
+- Deployment runbook: `docs/deployment.md`.
+
+### Files Modified
+- Backend configuration and sessions: `apps/api/app/core/config.py`, `apps/api/app/db/session.py`, and `apps/api/pyproject.toml`.
+- Backend tests: `apps/api/tests/test_config.py`.
+- Frontend entry HTML: `apps/web/index.html`.
+- Environment examples: `.env.example` and `apps/web/.env.example`.
+- Progress record: `progress-tracker.md`.
+
+### Database Changes
+- No new schema migration, table, column, or constraint was introduced in Phase 14.
+- `apps/api/app/db/session.py` now selects `NullPool` in production so Neon's pooled endpoint owns connection reuse across short-lived Vercel function instances; local development retains a pre-pinging SQLAlchemy pool.
+- `apps/api/app/core/config.py` requires the approved `postgresql+psycopg` driver for all environments and requires `sslmode=require` or `verify-full` when `ENVIRONMENT=production`.
+- `docs/deployment.md` documents pooled application and direct migration/bootstrap Neon URL templates with placeholders only.
+- Local `& .\.venv\Scripts\python.exe -m alembic upgrade head` from `apps/api` reported no pending migrations. No production migration was executed.
+- `scripts/bootstrap_admin.py` seeds lookup data, takes a transaction-scoped advisory lock, refuses when an active administrator exists, records an audit event without secrets, and is not exposed as an API endpoint.
+
+### API and Hosting Changes
+- No documented endpoint path, HTTP method, request schema, or response schema was changed.
+- Backend Vercel uses root `apps/api`, Python 3.12 from `.python-version`, and custom entrypoint `app.main:app` from `pyproject.toml`.
+- `apps/api/vercel.json` sets a 60-second function duration and excludes tests, virtual environments, and caches from the bundle.
+- Frontend Vercel uses root `apps/web`, Vite build command `npm run build`, output directory `dist`, SPA rewrite to `/index.html`, and hosting security headers.
+- The inline theme script was moved to a local static file so the production Content Security Policy does not require inline scripts.
+
+### Security Considerations
+- Production secrets remain outside Git; only placeholders are committed.
+- Production configuration requires HTTPS-only refresh cookies, explicit CORS origins, TLS database connections, and shared PostgreSQL-backed rate limits.
+- Production application traffic uses the Neon pooled endpoint; migrations and bootstrap use the direct endpoint.
+- Frontend receives only `VITE_` variables; no database URL, JWT key, SMTP password, or bootstrap password is exposed in the browser bundle.
+- Bootstrap password is generated with `secrets.token_urlsafe`, displayed once only when generated, and never written to audit records or logs.
+- Last-active-administrator protection, RBAC, internal-note isolation, attachment authorization, and audit logging were not weakened.
+
+### Tests Executed
+- `Get-Content vercel.json | ConvertFrom-Json | Out-Null; Get-Content ..\web\vercel.json | ConvertFrom-Json | Out-Null` from `apps/api` — both Vercel JSON files parsed successfully.
+- `& .\.venv\Scripts\python.exe -m pytest -q tests/test_config.py tests/test_database_engine.py tests/test_bootstrap_admin.py` from `apps/api` — 14 passed, 0 failed, 0 skipped after correcting the password-verification argument order in the new bootstrap test.
+- `& .\.venv\Scripts\python.exe -m pytest -o addopts= -q` from `apps/api` — 113 passed, 0 failed, 0 skipped, 1 non-blocking Starlette/AnyIO deprecation warning in 98.64s.
+- `& .\.venv\Scripts\python.exe -m alembic upgrade head` from `apps/api` — successful; no pending migrations.
+- `npm run typecheck` from `apps/web` — passed.
+- `npm test -- --run` from `apps/web` — 29 test files passed, 67 tests passed, 0 failed, 0 skipped; non-blocking Node `--localstorage-file` warnings only.
+- `npm run build` from `apps/web` — passed; 1829 modules transformed; non-blocking Zod/Rollup annotation and chunk-size warnings only.
+- `npm run test:e2e` from `tests/e2e` — 20 passed, 0 failed, 0 skipped in 25.3s.
+- `git diff --check` from the repository root — no whitespace errors; only existing LF-to-CRLF working-copy warnings.
+
+### Issues
+- Issue: Live Vercel/Neon deployment and production smoke tests cannot run until the owner enters environment values and deploys.
+- Issue: Production URLs and release date remain placeholders in `docs/deployment.md`.
+- Issue: A release tag or formal release record still requires owner approval; none was created.
+- Issue: Production SMTP delivery remains disabled unless the owner supplies SMTP variables.
+- Issue: Frontend CSP uses a broad `https:` `connect-src` because Vercel static configuration cannot interpolate environment variables into header values; tighten after final domains are known.
+- Issue: Non-blocking warnings remain from Starlette/AnyIO, Node `--localstorage-file`, Zod/Rollup annotations, Vite chunk size, and LF-to-CRLF working-copy conversion.
+
+### Decisions Required
+- Pending: Owner must create the two Vercel projects, enter backend/frontend environment variables manually, create/configure Neon, apply migrations, bootstrap the first administrator, and run production smoke tests.
+- Pending: Owner approval is required before creating a release tag or performing any merge/deploy action.
+
+### Next Steps
+1. Commit the verified Phase 14 changes and push the approved commits to GitHub.
+2. Owner: create the Neon database role/database and copy pooled/direct connection strings from `docs/deployment.md`.
+3. Owner: create separate Vercel projects using roots `apps/api` and `apps/web`, then enter environment values from `docs/deployment.md`.
+4. Owner: apply migrations with the direct Neon URL, seed lookup data, and bootstrap the first administrator.
+5. Owner: deploy both projects, verify HTTPS/CORS/CSRF/cookies, and complete the production smoke-test checklist.
+6. Record final deployment URLs and, after approval, create a release tag or release record.
+
+### Documentation Updated
+- File: `docs/deployment.md`.
+- Changes: Added the production Neon pooled/direct URL templates, backend/frontend Vercel settings, environment-variable tables, migration/bootstrap commands, verification checklist, deployment URL record, and known limitations.
+- Files: `.env.example` and `apps/web/.env.example`.
+- Changes: Added production placeholder guidance without real credentials.
+- File: `progress-tracker.md`.
+- Changes: Incremental status updates and this Phase 14 preparation record; no existing section was removed.
+
+### Approval Status
+- Phase 14 local deployment preparation: Implemented and fully verified on 2026-11-29.
+- Commit/push: Authorized by the project owner; exact commit hashes and push result recorded after execution.
+- Live deployment: Not performed; remains with the project owner.
 
