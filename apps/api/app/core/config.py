@@ -4,6 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from cryptography.exceptions import UnsupportedAlgorithm
+from cryptography.hazmat.primitives import serialization
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -103,6 +105,12 @@ class Settings(BaseSettings):
         normalized = value.replace("\\n", "\n").strip()
         if "PRIVATE KEY" not in normalized:
             raise ValueError("JWT_PRIVATE_KEY must be a PEM-encoded private key")
+        try:
+            serialization.load_pem_private_key(normalized.encode("utf-8"), password=None)
+        except (ValueError, TypeError, UnsupportedAlgorithm) as exc:
+            raise ValueError(
+                "JWT_PRIVATE_KEY is not a valid unencrypted PEM private key"
+            ) from exc
         return normalized
 
     @field_validator("jwt_algorithm")

@@ -116,6 +116,16 @@ def test_non_pem_jwt_key_is_rejected() -> None:
         build_settings(JWT_PRIVATE_KEY="not-a-private-key")
 
 
+def test_corrupted_pem_jwt_key_is_rejected() -> None:
+    """A truncated or damaged PEM body must fail at startup, not on login."""
+    with pytest.raises(ValidationError, match="not a valid unencrypted PEM private key"):
+        build_settings(
+            JWT_PRIVATE_KEY=(
+                "-----BEGIN PRIVATE KEY-----\nnot-valid-base64!\n-----END PRIVATE KEY-----"
+            )
+        )
+
+
 def test_production_requires_secure_refresh_cookie() -> None:
     with pytest.raises(ValidationError):
         build_settings(ENVIRONMENT="production", REFRESH_COOKIE_SECURE=False)

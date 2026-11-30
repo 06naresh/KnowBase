@@ -4,9 +4,9 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings; production Neon migrations and lookup seed executed successfully; administrator and agent accounts created; deployed backend 500 root cause confirmed as an incorrect `DATABASE_URL` scheme in the Vercel Production environment; owner connected Vercel CLI access, the Production `DATABASE_URL` and `REFRESH_COOKIE_SECURE` values were corrected, fresh CLI deployments were promoted, and live API/SPA login smoke checks passed
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings; production Neon migrations and lookup seed executed successfully; administrator and agent accounts created; deployed backend 500 root cause confirmed as an incorrect `DATABASE_URL` scheme in the Vercel Production environment; owner connected Vercel CLI access, the Production `DATABASE_URL` and `REFRESH_COOKIE_SECURE` values were corrected, fresh CLI deployments were promoted, and live API/SPA login smoke checks passed; local login 500 traced to a corrupted `JWT_PRIVATE_KEY` in `.env` and fixed, with startup key validation, CORS-correct 500 responses, and a complete backend dependency lock recorded on 2026-11-30
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
 ---
 
@@ -267,6 +267,7 @@ Use this section to monitor individual features.
 | Session management | Completed |
 | Password hashing | Completed |
 | Password reset | Completed |
+| JWT signing-key validation | Completed — `Settings` parses `JWT_PRIVATE_KEY` at startup and rejects malformed, truncated, or encrypted PEM values instead of failing on the first login |
 | Inactive-account restrictions | Completed |
 
 ### 6.2 User and role management
@@ -506,7 +507,7 @@ Security is a release requirement, not an optional enhancement.
 | Customer portal role guard | Completed — unauthenticated visitors are redirected to login with `next`; non-CUSTOMER sessions are redirected away from customer routes |
 | Agent portal role guard | Completed — unauthenticated visitors are redirected to login with `next`; non-AGENT sessions are redirected away from agent routes |
 | Admin portal role guard | Completed — `RequireAdmin` redirects unauthenticated visitors to login with `next` and non-ADMIN sessions away from admin routes; backend remains authoritative |
-| CORS restrictions | Completed |
+| CORS restrictions | Completed — configured origins only; unexpected-error 500 responses that bypass `CORSMiddleware` now receive the same origin-checked CORS headers and baseline security headers |
 | CSRF protection | Completed |
 | Frontend access-token storage | Completed — Phase 8 keeps access tokens in memory and verifies no access token is persisted to `localStorage` |
 | Frontend safe HTML rendering | Completed — Phase 8 sanitizes article/FAQ HTML with an allowlist and tests removal of scripts and unsafe links |
@@ -647,6 +648,7 @@ Record significant defects and risks here.
 | KB-R006 | Session remains usable after account deactivation | High | Backend / Security | Mitigated; Phase 4 deactivation, role-change, and soft-delete revocation tests passed |
 | KB-R007 | Attachment storage increases database usage | Medium | Architecture / Backend | Monitor |
 | KB-R008 | Serverless database connection limits | Medium | Backend / DevOps | Validate during deployment |
+| KB-R009 | Corrupted local `JWT_PRIVATE_KEY` caused login 500 and masked CORS error | Medium | Backend / Local environment | Mitigated on 2026-11-30 by replacing the key, adding startup PEM validation, adding regression tests, and making 500 responses CORS-correct |
 
 Update this register when risks are resolved or new risks are discovered.
 
@@ -2575,4 +2577,80 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Owner explicitly requested log inspection and a fix after connecting Vercel CLI access.
 - Environment correction and production redeploy were executed under that instruction.
 - No Git commit, push, merge, or release tag was performed for this task.
+
+---
+
+## 44. Local login 500 — corrupted JWT signing key and CORS error masking — 2026-11-30
+
+### Diagnostic Scope
+- Investigated the reported browser error on `POST http://localhost:8000/api/v1/auth/login`: `CORS Missing Allow Origin` with status 500.
+- Reviewed `app/services/auth.py`, `app/api/v1/endpoints/auth.py`, `app/core/security.py`, `app/core/config.py`, `app/api/deps.py`, and `app/main.py`.
+- Owner explicitly authorized all fixes, dependency-lock completion, debug-artifact cleanup, and this progress record.
+
+### Root Cause
+- The browser CORS error was a symptom, not the cause. A 500 generated by the generic `Exception` handler in `app/main.py` is produced inside Starlette's outermost `ServerErrorMiddleware`, outside `CORSMiddleware`, so it carried no `Access-Control-Allow-Origin` header; the browser then reported a CORS failure.
+- The underlying 500 was `jwt.exceptions.InvalidKeyError: Could not parse the provided public key.` from `create_access_token()`.
+- PyJWT 2.15.1 `RSAAlgorithm.prepare_key` (`jwt/algorithms.py:542-561`) tries `load_pem_private_key()` and then `load_pem_public_key()`; its message names the public-key fallback even for signing keys. The runtime key parsed as neither.
+- The gitignored `.env` value of `JWT_PRIVATE_KEY` was a corrupted, single-line copy of `apps/api/debug.pem`: its base64 body was 1623 characters instead of 1624, with the `/` at index 663 missing. `load_pem_private_key()` failed with `Invalid symbol 61, offset 1621` because the trailing `==` padding was shifted.
+- The earlier standalone script succeeded only because `apps/api/test_jwt.py` read a different, valid key from `D:\Res_project\private.pem`. No differing settings instance, stale `@lru_cache`, startup override, or environment-variable precedence was involved: `get_settings()` is injected through `SettingsDependency` into the login endpoint and passed unchanged to `create_access_token()`, and `JWT_PRIVATE_KEY` was not present in the shell environment.
+
+### Files Modified
+- `.env` (gitignored): replaced only the `JWT_PRIVATE_KEY` value with the valid unencrypted PEM from `D:\Res_project\private.pem`, escaped as one line with `\n`; all other lines were left untouched. No secret was printed or committed.
+- `apps/api/app/core/config.py`: `normalize_private_key` now calls `serialization.load_pem_private_key(..., password=None)` and raises a clear `ValueError` for malformed, truncated, or encrypted keys, so configuration fails at startup instead of on the first login.
+- `apps/api/app/main.py`: the unexpected-error handler now applies the baseline security headers and origin-checked CORS headers (`Access-Control-Allow-Origin`, `Access-Control-Allow-Credentials`, `Vary: Origin`) to 500 responses that bypass the normal middleware stack. Disallowed origins still receive no CORS headers.
+- `apps/api/tests/test_config.py`: added `test_corrupted_pem_jwt_key_is_rejected`.
+- `apps/api/tests/test_security_review.py`: added allowed- and disallowed-origin regression tests for unexpected-error 500 responses, including security-header verification.
+- `apps/api/requirements.lock.txt`: completed the lock file to all 43 installed distributions and verified it matches `pip freeze` exactly.
+- `progress-tracker.md`: incremental status updates, KB-R009, and this record.
+
+### Files Removed
+- `apps/api/debug.pem` — corrupted key copy used during diagnosis.
+- `apps/api/test_jwt.py` — standalone script that read the external valid key and caused the misleading comparison.
+
+### Environment and Dependency Changes
+- Created the missing local `knowbase_test` PostgreSQL database so the backend suite could run; no production database was touched.
+- `requirements.lock.txt` previously omitted six installed and required distributions: `argon2-cffi==25.1.0`, `argon2-cffi-bindings==26.2.0`, `cffi==2.1.1`, `cryptography==50.0.2`, `pycparser==3.12`, and `PyJWT==2.15.1`. All 37 originally supplied pins were preserved, including `psycopg==3.2.13` and `psycopg-binary==3.2.13`.
+- No schema, migration, API path, HTTP method, request schema, or response schema was changed.
+
+### Security Considerations
+- Startup key validation rejects encrypted or damaged keys rather than weakening the RS256 requirement; `JWT_ALGORITHM` still accepts only `RS256`.
+- CORS headers on 500 responses are added only when the request `Origin` is in `settings.allowed_cors_origins`; no wildcard origin and no trust of arbitrary origins was introduced.
+- Backend authorization, RBAC, session handling, internal-note isolation, and attachment rules were not changed.
+- The JWT private key remains in the gitignored `.env`; no key value appears in source, tests, the lock file, or this tracker.
+
+### Tests Executed
+- `& ./.venv/Scripts/python.exe -c "from app.core.config import get_settings; from app.core.security import create_access_token, decode_token; ..."` from `apps/api` — valid RS256 token created and decoded successfully after the key replacement.
+- `& ./.venv/Scripts/python.exe -m pytest -q tests/test_config.py tests/test_security_review.py` from `apps/api` — 16 passed, 0 failed, 0 skipped; one non-blocking Starlette/AnyIO deprecation warning.
+- `& ./.venv/Scripts/python.exe -m pytest -q` from `apps/api` — 116 passed, 0 failed, 0 skipped; one non-blocking Starlette/AnyIO deprecation warning.
+- `& ./.venv/Scripts/python.exe -m pytest --collect-only -q -o addopts=""` from `apps/api` — 116 tests collected.
+- `& ./.venv/Scripts/python.exe -m pip freeze` compared with `requirements.lock.txt` (sorted) — no differences.
+- `git diff --check` from the repository root — no whitespace errors; only the pre-existing LF-to-CRLF working-copy warning for `requirements.lock.txt`.
+
+### Issues
+- Issue: The first targeted test run failed because `knowbase_test` did not exist locally; the database was created and the same tests then passed. No application defect was involved.
+- Issue: `apps/api/pyproject.toml` still pins `psycopg[binary]==3.2.6` while the supplied and completed lock file uses `3.2.13`; owner confirmation is required before changing the project dependency declaration.
+- Issue: No separate feature implementation Markdown was supplied; work followed the owner's explicit authorization, `AGENTS.md`, and the approved planning documents.
+- Issue: No configured backend lint or type-check tool exists in `apps/api/pyproject.toml`; no tool was added.
+- Issue: No Git commit, push, merge, or deployment had been performed when these fixes were first verified; the owner subsequently authorized commit and push on 2026-11-30.
+
+### Decisions Required
+- Decision: Whether to align `apps/api/pyproject.toml` from `psycopg==3.2.6` to the locked `3.2.13`.
+- Reason: The attached lock file and local environment use 3.2.13; changing the project dependency declaration is a separate dependency decision.
+
+### Next Steps
+1. Restart the local backend process so it reloads the corrected ignored `.env` value through the cached `get_settings()`.
+2. Confirm in the browser that login succeeds and no CORS error appears.
+3. Align `psycopg` in `pyproject.toml` only if the owner approves.
+4. Commit these verified changes and push to `origin/main`; explicitly authorized by the project owner on 2026-11-30.
+
+### Documentation Updated
+- File: `progress-tracker.md`.
+- Changes: Incremental header, authentication, CORS security, defect-register, and testing status updates plus this completion record; no existing section was removed or shortened.
+- No planning document was rewritten; no database migration was added.
+
+### Approval Status
+- All fixes, dependency-lock completion, and debug-artifact cleanup: Explicitly authorized by the project owner on 2026-11-30.
+- Verification: Completed locally with the results recorded above.
+- Commit/push: Explicitly authorized by the project owner on 2026-11-30; commit and push in progress at the time of this tracker update.
+- Deployment: Not authorized and not performed.
 

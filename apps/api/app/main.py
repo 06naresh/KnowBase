@@ -99,13 +99,24 @@ def create_app() -> FastAPI:
         return _error_response(exc.status_code, code, str(exc.detail))
 
     @app.exception_handler(Exception)
-    async def unexpected_error_handler(_: Request, exc: Exception) -> JSONResponse:
+    async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("Unhandled API error", exc_info=exc)
-        return _error_response(
+        response = _error_response(
             500,
             ErrorCode.INTERNAL_SERVER_ERROR,
             "An unexpected error occurred",
         )
+        # This handler runs in Starlette's outermost ServerErrorMiddleware, outside
+        # CORSMiddleware and the security-header middleware, so their response
+        # headers must be applied here as well.
+        for name, value in security_headers.items():
+            response.headers.setdefault(name, value)
+        origin = request.headers.get("origin")
+        if origin and origin in get_settings().allowed_cors_origins:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Credentials"] = "true"
+            response.headers["Vary"] = "Origin"
+        return response
 
     app.include_router(api_router, prefix="/api/v1")
     return app
