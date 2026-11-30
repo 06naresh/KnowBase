@@ -4,7 +4,7 @@
 
 **Project:** KnowBase  
 **Document:** `progress-tracker.md`  
-**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings; production Neon migrations and lookup seed executed successfully; administrator and agent accounts created; deployed backend 500 root cause confirmed as an incorrect `DATABASE_URL` scheme in the Vercel Production environment; owner connected Vercel CLI access, the Production `DATABASE_URL` and `REFRESH_COOKIE_SECURE` values were corrected, fresh CLI deployments were promoted, and live API/SPA login smoke checks passed; local login 500 traced to a corrupted `JWT_PRIVATE_KEY` in `.env` and fixed, with startup key validation, CORS-correct 500 responses, and a complete backend dependency lock recorded on 2026-11-30
+**Status:** Phases 9, 10, 11, and 12 committed as `3b77e13`, `b6ed83b`, `51a1719`, and `a205ae7`; authoritative Phase 12 notifications and final integration implemented, fully verified, and committed; configuration source-of-truth and password-visibility fixes committed as `5d9f1a4`; approved Phase 13 QA/security work implemented, fully verified, and committed as `b4868b9`; approved Phase 14 deployment preparation implemented, fully verified locally, committed as `243a0d8`, and pushed to `origin/main`; final tracker record commit also pushed; GitHub Actions CI pipeline committed as `3d5096d` and pushed; hosted frontend URL-env failure fixed and committed as `32ac81e`; Vercel Services root configuration committed as `919ff4d` and pushed; owner confirmed service names, public paths, docs routes, and no bindings; production Neon migrations and lookup seed executed successfully; administrator and agent accounts created; deployed backend 500 root cause confirmed as an incorrect `DATABASE_URL` scheme in the Vercel Production environment; owner connected Vercel CLI access, the Production `DATABASE_URL` and `REFRESH_COOKIE_SECURE` values were corrected, fresh CLI deployments were promoted, and live API/SPA login smoke checks passed; local login 500 traced to a corrupted `JWT_PRIVATE_KEY` in `.env` and fixed, with startup key validation, CORS-correct 500 responses, and a complete backend dependency lock committed as `490d2f8` and pushed to `origin/main` on 2026-11-30
 **Development status:** Backend Phases 3–7 plus approved minimal Phase 9 category/notification endpoints, documented Phase 11 admin APIs, and Phase 12 notification creation/integration implemented and verified; frontend Phases 8–11 committed and Phase 12 notification bell/cache integration implemented and verified; all configuration values are now supplied from `.env` and password fields expose accessible show/hide controls; Phase 13 added API security headers, shared PostgreSQL-backed rate limiting, expanded RBAC/security tests, E2E workflow coverage, and a fix for public queries being cancelled by anonymous session restore; Phase 14 added Vercel project configuration, Neon pooled/direct URL documentation, serverless database pooling, TLS validation, a secure one-time admin bootstrap script, and frontend hosting security headers
 **Last updated:** 2026-11-30
 
@@ -2631,7 +2631,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 - Issue: `apps/api/pyproject.toml` still pins `psycopg[binary]==3.2.6` while the supplied and completed lock file uses `3.2.13`; owner confirmation is required before changing the project dependency declaration.
 - Issue: No separate feature implementation Markdown was supplied; work followed the owner's explicit authorization, `AGENTS.md`, and the approved planning documents.
 - Issue: No configured backend lint or type-check tool exists in `apps/api/pyproject.toml`; no tool was added.
-- Issue: No Git commit, push, merge, or deployment had been performed when these fixes were first verified; the owner subsequently authorized commit and push on 2026-11-30.
+- Issue: No Git commit, push, merge, or deployment had been performed when these fixes were first verified; the owner subsequently authorized commit and push on 2026-11-30. The six tracked files were committed as `490d2f8` and pushed to `origin/main`; no merge or deployment was performed.
 
 ### Decisions Required
 - Decision: Whether to align `apps/api/pyproject.toml` from `psycopg==3.2.6` to the locked `3.2.13`.
@@ -2641,7 +2641,7 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 1. Restart the local backend process so it reloads the corrected ignored `.env` value through the cached `get_settings()`.
 2. Confirm in the browser that login succeeds and no CORS error appears.
 3. Align `psycopg` in `pyproject.toml` only if the owner approves.
-4. Commit these verified changes and push to `origin/main`; explicitly authorized by the project owner on 2026-11-30.
+4. Commit these verified changes and push to `origin/main` — completed as `490d2f8` on 2026-11-30.
 
 ### Documentation Updated
 - File: `progress-tracker.md`.
@@ -2651,6 +2651,6 @@ Every contributor and AI coding agent must keep it accurate, distinguish planned
 ### Approval Status
 - All fixes, dependency-lock completion, and debug-artifact cleanup: Explicitly authorized by the project owner on 2026-11-30.
 - Verification: Completed locally with the results recorded above.
-- Commit/push: Explicitly authorized by the project owner on 2026-11-30; commit and push in progress at the time of this tracker update.
+- Commit/push: Explicitly authorized by the project owner on 2026-11-30; six tracked files committed as `490d2f8` and pushed to `origin/main`.
 - Deployment: Not authorized and not performed.
 
